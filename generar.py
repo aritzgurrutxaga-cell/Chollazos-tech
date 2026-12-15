@@ -735,16 +735,16 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
    «🎲 Regalo random [Pulsa para otro]». La acción dice sin rodeos
    que hay que pulsar ahí para ver el siguiente regalo, con el
    efecto de pulsar y la háptica de siempre. */
-.random-titbtn{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:52px;padding:6px 6px 6px 13px;border:2px solid #f3c2c2;border-radius:999px;background:#fff;color:#171717;font:inherit;font-size:1.08rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 4px 14px rgba(200,30,30,.10);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .2s ease}
+.random-cab h2{flex:1;width:100%;min-width:0}.random-titbtn{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:8px;min-height:52px;padding:6px 6px 6px 13px;border:2px solid #f3c2c2;border-radius:999px;background:#fff;color:#171717;font:inherit;font-size:1.08rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 4px 14px rgba(200,30,30,.10);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .2s ease}
 .random-titbtn:hover{border-color:#f0a3a3;box-shadow:0 6px 18px rgba(200,30,30,.16)}
 .random-titbtn:active{transform:scale(.94)}
-.tit-otro{background:#c81e1e;color:#fff;border-radius:999px;padding:8px 12px;font-size:.88rem;font-weight:800;white-space:nowrap}
+.tit-otro{margin-left:auto;background:#c81e1e;color:#fff;border-radius:999px;padding:8px 12px;font-size:.88rem;font-weight:800;white-space:nowrap}
 @media(max-width:430px){.random-titbtn{gap:6px;padding-left:11px;font-size:1rem}.tit-otro{padding:8px 10px;font-size:.82rem}}
 .dado-btn{display:inline-block;will-change:transform;animation:invita 2.6s ease-in-out infinite}
-@keyframes invita{0%,100%{transform:rotate(0) scale(1)}8%{transform:rotate(-14deg) scale(1.18)}16%{transform:rotate(12deg) scale(1.12)}24%{transform:rotate(0) scale(1)}}
-.random-titbtn.gira .dado-btn{animation:dado .55s cubic-bezier(.22,1,.36,1)}
-@keyframes dado{0%{transform:rotate(0) scale(1)}40%{transform:rotate(180deg) scale(1.4)}100%{transform:rotate(360deg) scale(1)}}
-.rres.pulso::after{content:'';position:absolute;inset:0;border-radius:14px;border:2px solid rgba(200,30,30,.5);pointer-events:none;animation:anillo .55s ease-out forwards}
+@keyframes invita{0%,100%{transform:rotate(0) scale(1)}8%{transform:rotate(-22deg) scale(1.3)}16%{transform:rotate(18deg) scale(1.22)}24%{transform:rotate(-8deg) scale(1.08)}32%{transform:rotate(0) scale(1)}}
+.random-titbtn.gira .dado-btn{animation:dado .9s cubic-bezier(.22,1,.36,1)}
+@keyframes dado{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(1.65)}70%{transform:rotate(320deg) scale(1.25)}100%{transform:rotate(360deg) scale(1)}}
+.rres.pulso::after{content:'';position:absolute;inset:0;border-radius:14px;border:2px solid rgba(200,30,30,.5);pointer-events:none;animation:anillo .95s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes anillo{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.015,1.03)}}
 /* Resultado justo encima del botón, con altura reservada: al tocar
    «Otro» el regalo se ve entero sobre el dedo y el botón no se mueve. */
@@ -755,8 +755,8 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
    creciendo un poco en el cambio. */
 .rres{position:relative;margin:2px 0 0;min-height:252px;padding:12px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;align-items:stretch;overflow:hidden;touch-action:pan-y;transform-origin:center;transition:box-shadow .25s ease}
 .rres:has(.rcard){border-style:solid;border-color:#e5e5e0;background:#fff}
-.rres.cambio{animation:crece .55s cubic-bezier(.22,1,.36,1)}
-@keyframes crece{0%{transform:scale(.985);box-shadow:0 0 0 rgba(200,30,30,0)}45%{transform:scale(1.012);box-shadow:0 12px 30px rgba(200,30,30,.15)}100%{transform:scale(1);box-shadow:0 0 0 rgba(200,30,30,0)}}
+.rres.cambio{animation:crece .95s cubic-bezier(.22,1,.36,1)}
+@keyframes crece{0%{transform:scale(.992);box-shadow:0 0 0 rgba(200,30,30,0)}45%{transform:scale(1.006);box-shadow:0 10px 26px rgba(200,30,30,.12)}100%{transform:scale(1);box-shadow:0 0 0 rgba(200,30,30,0)}}
 .rslide{flex:1 1 auto;width:100%;display:flex;flex-direction:column;gap:10px;min-width:0;will-change:opacity,transform,filter}
 /* Cambio de regalo por difuminado cruzado dentro del recuadro: el
    anterior se desvanece y el nuevo aparece enfocándose, sin scroll. */
@@ -764,16 +764,16 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rslide.difuminado .rcard,.rslide.difuminado .rcard .rtop,.rslide.difuminado .rcard .cupon-card,.rslide.difuminado .rcard .racciones{animation:none}
 .rvacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a8a;font-size:.9rem;text-align:center}
 .rvacio .dado{font-size:1.9rem;line-height:1}
-.rcard{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:192px;animation:entra .5s cubic-bezier(.22,1,.36,1) both}
+.rcard{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:192px;animation:entra .9s cubic-bezier(.22,1,.36,1) both}
 .rtop{display:flex;gap:14px;flex:1;min-width:0;align-items:stretch}
 .rcard .cupon-card{margin:0}
-@keyframes entra{0%{opacity:0;transform:scale(.975);filter:blur(5px)}60%{opacity:1}100%{opacity:1;transform:none;filter:none}}
-.rcard .rtop{animation:sube .5s cubic-bezier(.22,1,.36,1) both}
-.rcard .cupon-card{animation:sube .5s cubic-bezier(.22,1,.36,1) .07s both}
-.rcard .racciones{animation:sube .5s cubic-bezier(.22,1,.36,1) .13s both}
+@keyframes entra{0%{opacity:0;transform:scale(.955);filter:blur(7px)}60%{opacity:1;transform:scale(1.01)}100%{opacity:1;transform:none;filter:none}}
+.rcard .rtop{animation:sube .85s cubic-bezier(.22,1,.36,1) both}
+.rcard .cupon-card{animation:sube .85s cubic-bezier(.22,1,.36,1) .12s both}
+.rcard .racciones{animation:sube .85s cubic-bezier(.22,1,.36,1) .22s both}
 @keyframes sube{from{opacity:0;transform:scale(.992)}to{opacity:1;transform:none}}
-.rfoto img{animation:foto .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes foto{from{transform:scale(1.07)}to{transform:scale(1)}}
+.rfoto img{animation:foto 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes foto{from{transform:scale(1.1)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.rres.cambio,.rcard,.rcard .rtop,.rcard .cupon-card,.rcard .racciones,.rfoto img,.dado-btn,.random-titbtn.gira .dado-btn,.rres.pulso::after{animation:none}.rres,.random-titbtn{transition:none}.random-titbtn:active{transform:none}}
 .rfoto{position:relative;flex:none;width:124px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#bbb;overflow:hidden}
 .rfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
@@ -903,8 +903,8 @@ nueva.classList.add('difuminado');anterior.classList.add('rsale');r.appendChild(
 const trans=(parseInt(r.dataset.trans||'0',10)+1);r.dataset.trans=trans;
 r.style.minHeight=(Math.max(altoAnterior,nueva.offsetHeight)+24)+'px';
 const curva='cubic-bezier(.22,1,.36,1)';
-nueva.animate([{transform:'scale(.965)',opacity:0,filter:'blur(7px) saturate(.85)'},{transform:'scale(1.012)',opacity:1,filter:'blur(0) saturate(1.05)',offset:.58},{transform:'scale(1)',opacity:1,filter:'blur(0) saturate(1)'}],{duration:560,easing:curva});
-anterior.animate([{transform:'scale(1)',opacity:1,filter:'blur(0)'},{transform:'scale(1.018)',opacity:0,filter:'blur(5px)'}],{duration:420,easing:'ease-out'}).onfinish=()=>{anterior.remove();if(+r.dataset.trans===trans)r.style.minHeight=''}}}
+nueva.animate([{transform:'scale(.95)',opacity:0,filter:'blur(9px) saturate(.88)'},{transform:'scale(1.014)',opacity:1,filter:'blur(0) saturate(1.04)',offset:.62},{transform:'scale(1)',opacity:1,filter:'blur(0) saturate(1)'}],{duration:950,easing:curva});
+anterior.animate([{transform:'scale(1)',opacity:1,filter:'blur(0)'},{transform:'scale(1.008)',opacity:0,filter:'blur(6px)'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{anterior.remove();if(+r.dataset.trans===trans)r.style.minHeight=''}}}
 actualizaCuentaRandom()}
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
