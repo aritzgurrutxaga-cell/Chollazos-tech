@@ -1,26 +1,41 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>MerkeMerke — ideas de regalo al mejor precio</title>
 <meta name="description" content="Ideas de regalo para él, para ella, niños, hogar y tech, con los mejores precios y códigos de descuento, actualizadas a diario.">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f6f4;color:#171717;-webkit-font-smoothing:antialiased}
-header{position:relative;padding:22px 16px 16px;text-align:center;background:#fff;border-bottom:1px solid #e5e5e0}
-.logo{display:inline-flex;align-items:center;gap:10px}
-.mark{width:34px;height:34px;border-radius:8px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:800;letter-spacing:-.05em}
-h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.045em;color:#171717;line-height:1}
+/* MerkeMerke: smartphone primero. La base es el móvil (390px);
+   el escritorio es una mejora centrada, no al revés. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f6f4;color:#171717;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+header{position:relative;padding:14px 16px 10px;background:#fff;border-bottom:1px solid #e5e5e0}
+.bar{display:flex;align-items:center;min-height:44px}
+.lang{display:flex;align-items:center;gap:2px;font-size:.78rem;flex:1}
+.lang button{min-width:36px;min-height:44px;padding:2px 4px;border:0;background:none;color:#a3a3a3;cursor:pointer;font-weight:600;font-size:.78rem;letter-spacing:.04em}
+.lang button.on{color:#171717;text-decoration:underline;text-underline-offset:3px}
+.lang span{color:#d6d6d0}
+.logo{display:flex;align-items:center;gap:8px}
+.mark{width:30px;height:30px;border-radius:8px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;letter-spacing:-.05em}
+h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.045em;color:#171717;line-height:1}
 h1 span{color:#c81e1e}
-.sub{color:#525252;margin:8px 0 2px;font-size:.95rem}
-.fecha{color:#8a8a8a;font-size:.78rem;margin:2px 0 0}
-main{max-width:1080px;margin:auto;padding:14px 12px 40px}
-h2{margin:4px 0 10px;font-size:1.05rem;font-weight:750;letter-spacing:-.02em;color:#171717}
-input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid #d6d6d0;background:#fff;color:#171717;font-size:.95rem}
+.espacio{flex:1}
+.sub{color:#525252;margin:2px 0 4px;font-size:.9rem;text-align:center}
+main{padding:12px 10px calc(28px + env(safe-area-inset-bottom))}
+.cab{display:flex;align-items:baseline;gap:8px;margin:2px 2px 10px}
+h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
+.cuenta{color:#8a8a8a;font-size:.8rem}
+input{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;border:1px solid #d6d6d0;background:#fff;color:#171717;font-size:16px;appearance:none}
 input:focus{outline:2px solid #171717;outline-offset:1px;border-color:#171717}
-.filtros{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
-.filtros button{padding:6px 12px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.85rem}
+/* Filtros: barra pegajosa deslizable con el pulgar, sin envolver */
+.toolbar{position:sticky;top:0;z-index:20;margin:0 -10px;padding:8px 0 8px 10px;background:rgba(246,246,244,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.filtros{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-right:10px;-webkit-overflow-scrolling:touch}
+.filtros::-webkit-scrollbar{display:none}
+.filtros button{flex:none;scroll-snap-align:start;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.9rem;font-family:inherit}
+.filtros button:active{transform:scale(.97)}
 .filtros button.on{background:#171717;color:#fff;border-color:#171717;font-weight:650}
 .filtros button.esp{border-color:#c81e1e;color:#c81e1e;font-weight:650}
 .filtros button.esp.on{background:#c81e1e;color:#fff;border-color:#c81e1e}
-.badge{position:absolute;top:6px;left:6px;z-index:1;padding:3px 7px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.03em;color:#fff}
+.badge{position:absolute;top:6px;left:6px;z-index:1;padding:3px 7px;border-radius:999px;font-size:.64rem;font-weight:800;letter-spacing:.03em;color:#fff}
 .badge.minimo,.badge.iguala{background:#15803d}
 .badge.chollazo{background:#e11d48}
 .badge.casi{background:#fde68a;color:#92400e}
@@ -28,38 +43,52 @@ input:focus{outline:2px solid #171717;outline-offset:1px;border-color:#171717}
 .card.minimo,.card.iguala{border-color:#15803d;box-shadow:0 0 0 1px #15803d}
 .card.chollazo{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
 .card.casi{border-color:#d97706}
-.hist{color:#737373;font-size:.72rem;line-height:1.4;margin:-3px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
-.card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:10px;display:flex;flex-direction:column}
-.foto{position:relative;height:118px;border-radius:8px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;margin-bottom:8px;overflow:hidden}
+.hist{color:#737373;font-size:.7rem;line-height:1.4;margin:-2px 0 8px}
+/* Tarjetas: 2 columnas en el móvil, pensadas para escanear con el pulgar */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:14px;padding:8px;display:flex;flex-direction:column}
+.foto{position:relative;aspect-ratio:4/3;border-radius:10px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;margin-bottom:8px;overflow:hidden}
 .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
-.card h3{margin:0 0 4px;font-size:.86rem;font-weight:600;color:#262626;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tienda{color:#8a8a8a;font-size:.75rem}
-.card .fila{margin:5px 0 8px}
-.precio{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
-a.ver{margin-top:auto;display:block;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.85rem;padding:8px 10px;border-radius:8px;text-decoration:none}
-a.ver:active{background:#404040}
-.cupon-card{display:flex;align-items:center;gap:5px;background:#fffbeb;border:1px dashed #d97706;border-radius:7px;padding:3px 5px;margin:0 0 8px;font-size:.72rem;color:#78350f;white-space:nowrap;overflow:hidden}
+.card h3{margin:0 0 4px;font-size:.84rem;font-weight:600;color:#262626;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tienda{color:#8a8a8a;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .fila{margin:4px 0 8px}
+.precio{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
+a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.88rem;padding:10px;border-radius:12px;text-decoration:none}
+a.ver:active{background:#404040;transform:scale(.98)}
+.cupon-card{display:flex;align-items:center;gap:4px;background:#fffbeb;border:1px dashed #d97706;border-radius:8px;padding:2px 4px 2px 6px;margin:0 0 8px;font-size:.68rem;color:#78350f;white-space:nowrap;overflow:hidden}
 .cupon-card .dto{font-weight:800;color:#c81e1e}
-.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#92400e}
+.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-size:.64rem;letter-spacing:-.02em;font-weight:700;color:#92400e}
 .cupon-card .final{color:#15803d;font-weight:750}
-.copiar{margin-left:auto;background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;padding:2px 7px;border-radius:999px;cursor:pointer;font-size:.7rem;flex:none}
+.copiar{margin-left:auto;background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;min-height:36px;padding:6px 7px;border-radius:999px;cursor:pointer;font-size:.72rem;flex:none;font-family:inherit}
+.copiar:active{transform:scale(.96)}
 .copiar.copiado{background:#15803d;border-color:#15803d;color:#fff}
-footer{color:#8a8a8a;text-align:center;padding:20px;font-size:.8rem}
-.lang{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:2px;font-size:.78rem}
-.lang button{padding:2px 4px;border:0;background:none;color:#a3a3a3;cursor:pointer;font-weight:600;font-size:.78rem;letter-spacing:.04em}
-.lang button.on{color:#171717;text-decoration:underline;text-underline-offset:3px}
-.lang span{color:#d6d6d0}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:8px}.foto{height:104px}.card{padding:8px}.precio{font-size:1.12rem}h1{font-size:1.5rem}.mark{width:30px;height:30px}main{padding:12px 8px 36px}header{padding-top:18px}}
-@media(max-width:360px){.grid{gap:6px}.foto{height:92px}.card h3{font-size:.8rem}}
+footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));font-size:.8rem}
+/* Pantallas algo mayores: 3 columnas */
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr);gap:10px}main{padding-left:16px;padding-right:16px}.toolbar{margin:0 -16px;padding-left:16px}}
+/* Escritorio: centrado y digno, sin mandar */
+@media(min-width:900px){
+ header{padding:26px 16px 18px;text-align:center}
+ .bar{justify-content:center}
+ .lang{position:absolute;top:18px;left:20px;flex:none}
+ .espacio{display:none}
+ .mark{width:34px;height:34px}
+ h1{font-size:1.7rem}
+ .sub{font-size:.95rem}
+ main{max-width:1080px;margin:auto;padding:16px 16px 44px}
+ .toolbar{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;margin:0;padding:10px 0 12px}
+ .filtros{flex-wrap:wrap;justify-content:center;overflow:visible;padding-right:0}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+ .card{padding:10px}
+ .card h3{font-size:.88rem}
+}
 </style></head><body>
-<header><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div>
+<header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div><div class="espacio"></div></div>
 <p class="sub" id="sub"></p>
 </header>
 <main>
-<h2 id="tit-ofertas"></h2>
-<input id="busca" type="search">
-<div class="filtros" id="filtros"></div>
+<input id="busca" type="search" enterkeyhint="search" autocomplete="off">
+<div class="toolbar"><nav class="filtros" id="filtros" aria-label="Categorías"></nav></div>
+<div class="cab"><h2 id="tit-ofertas"></h2><span class="cuenta" id="cuenta"></span></div>
 <div class="grid" id="grid"></div>
 </main>
 <footer id="pie"></footer>
@@ -69,31 +98,31 @@ const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","S
 let cat="Todo";
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',busca:'Buscar regalos: para él, niños, tech…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],cats:{Todo:'Todo',Chollazos:'Chollazos',Minimos:'Mínimos',Novedades:'Novedades','Para él':'Para él','Para ella':'Para ella',Niños:'Niños',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',busca:'Bilatu opariak: berarentzat, haurrak, tech…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],cats:{Todo:'Guztiak',Chollazos:'Eskaintza handiak',Minimos:'Minimoak',Novedades:'Berriak','Para él':'Gizonentzat','Para ella':'Emakumeentzat',Niños:'Haurrak',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',busca:'Buscar regalos: para él, niños, tech…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],cats:{Todo:'Todo',Chollazos:'Chollazos',Minimos:'Mínimos',Novedades:'Novedades','Para él':'Para él','Para ella':'Para ella',Niños:'Niños',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',busca:'Bilatu opariak: berarentzat, haurrak, tech…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],cats:{Todo:'Guztiak',Chollazos:'Eskaintza handiak',Minimos:'Minimoak',Novedades:'Berriak','Para él':'Gizonentzat','Para ella':'Emakumeentzat',Niños:'Haurrak',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const especiales=["Chollazos","Minimos","Novedades"];
 const cats=["Todo",...especiales,...new Set(ofertas.map(o=>o.c))];
 const f=document.getElementById('filtros');
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function pintaFiltros(){f.innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.textContent=T[lang].cats[c]||c;if(especiales.includes(c))b.className='esp';if(c===cat)b.classList.add('on');b.onclick=()=>{cat=c;pintaFiltros();pinta()};f.appendChild(b)})}
+function pintaFiltros(){f.innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.textContent=T[lang].cats[c]||c;if(especiales.includes(c))b.className='esp';if(c===cat)b.classList.add('on');b.onclick=()=>{cat=c;pintaFiltros();pinta();const g=document.getElementById('grid');if(window.scrollY>g.offsetTop-140)window.scrollTo({top:g.offsetTop-76,behavior:'smooth'})};f.appendChild(b)});const act=f.querySelector('.on');if(act)act.scrollIntoView({inline:'center',block:'nearest'})}
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
 function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
 function histHtml(o){const partes=[];if(o.h)partes.push(T[lang].habitual+' '+fmt(o.h)+(o.d>0?' · −'+o.d+'%':''));if(o.m)partes.push(T[lang].minimoVisto+': '+fmt(o.m)+' · '+fechaCorta(o.mf));return partes.length?`<div class="hist">${esc(partes.join(' · '))}</div>`:''}
 const cuponesVigentes=new Date()<=new Date('2026-12-18T23:59:59');
 function cuponHtml(o){if(!cuponesVigentes||o.t!=='AliExpress')return'';
 const aplicables=cupones.filter(c=>o.p>=c[3]);
-if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}">🎟 <span class="dto">−${dto}€</span> <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
+if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 const [c,alt,dto,min]=aplicables[aplicables.length-1];
-return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}">🎟 <span class="dto">−${dto}€</span> <span class="codigo">${c}</span> <span class="final">→ ${fmt(Math.max(o.p-dto,0))}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
+return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span> <span class="final">→${Math.round(Math.max(o.p-dto,0))}€</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 function pinta(){const q=document.getElementById('busca').value.toLowerCase();
 let lista=ofertas.filter(o=>o.n.toLowerCase().includes(q));
 if(cat==='Chollazos')lista=lista.filter(o=>['chollazo','minimo','iguala'].includes(o.b));
 else if(cat==='Minimos')lista=lista.filter(o=>['minimo','iguala','casi'].includes(o.b));
 else if(cat==='Novedades')lista=[...lista].sort((a,b)=>b.f.localeCompare(a.f));
 else if(cat!=='Todo')lista=lista.filter(o=>o.c===cat);
-document.getElementById('grid').innerHTML=lista
+document.getElementById('cuenta').textContent=lista.length;document.getElementById('grid').innerHTML=lista
 .map(o=>`<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
