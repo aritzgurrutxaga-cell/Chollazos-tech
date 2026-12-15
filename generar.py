@@ -646,10 +646,11 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 .badge.chollazo{background:#e11d48}
 .badge.casi{background:#fde68a;color:#92400e}
 .badge.bajada{background:#64748b}
-/* Marca de cupón: pastilla ámbar con estrella sobre la foto, arriba a
-   la izquierda; si hay distintivo de mínimo/chollazo, va debajo de él. */
-.badge-cupon{position:absolute;top:6px;left:6px;text-align:center;z-index:1;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#3f2a00;font-size:.68rem;font-weight:800;letter-spacing:.02em;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.badge+.badge-cupon{top:34px}
+/* Marca de cupón: pastilla ámbar con estrella encajada en la esquina
+   superior izquierda de la foto; si hay distintivo de
+   mínimo/chollazo, va justo debajo de él, también encajada. */
+.badge-cupon{position:absolute;top:0;left:0;text-align:center;z-index:1;padding:4px 9px 5px;border-radius:0 0 10px 0;background:#f59e0b;color:#3f2a00;font-size:.68rem;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.badge+.badge-cupon{top:26px;border-radius:0 10px 10px 0}
 .card.minimo,.card.iguala{border-color:#15803d;box-shadow:0 0 0 1px #15803d}
 .card.chollazo{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
 .card.casi{border-color:#d97706}
@@ -662,16 +663,16 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 .card h3{overflow-wrap:break-word;margin:0 0 4px;font-size:.84rem;font-weight:600;color:#262626;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tienda{color:#8a8a8a;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .fila{margin:4px 0 8px}
+.fila{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
 .precio{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
+/* Con cupón: precio tachado y, al lado, el precio bueno en verde. */
+.precio-antes{color:#8a8a8a;text-decoration:line-through;font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
+.precio.bueno{color:#15803d}
 a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.88rem;padding:10px;border-radius:12px;text-decoration:none}
 a.ver:active{background:#404040;transform:scale(.98)}
 /* Cupón AliExpress: una sola línea limpia — descuento, código legible
    y botón de copiar sólido. Sin letra diminuta ni elementos apretados. */
 .cupon-card{min-width:0;display:flex;flex-direction:column;gap:4px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 8px;margin:0 0 8px;white-space:nowrap;transition:background .2s,border-color .2s}
-.cupon-precios{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 6px;font-size:.72rem;color:#737373}
-.cupon-precios b{color:#171717;font-size:.8rem}
-.cupon-precios .antes b{text-decoration:line-through;color:#8a8a8a}
-.cupon-precios .finalprecio b{color:#15803d;font-size:.92rem}
 .cupon-fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .cupon-card .dto{flex:none;font-size:.76rem;font-weight:800;color:#c81e1e;font-variant-numeric:tabular-nums}
 .cupon-card .codigo{flex:1 0 auto;min-width:max-content;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem;letter-spacing:0;font-weight:700;color:#171717;text-align:center}
@@ -798,13 +799,16 @@ function cuponHtml(o){if(!cuponesVigentes||o.t!=='AliExpress')return'';
 const aplicables=cupones.filter(c=>o.p>=c[3]);
 if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card falta" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}"><div class="cupon-fila"><span class="dto">−${dto} €</span><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div></div>`}
 const [c,alt,dto,min]=aplicables[aplicables.length-1];
-return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><div class="cupon-precios"><span class="antes">${T[lang].antes} <b>${fmt(o.p)}</b></span><span class="dto">−${dto} €</span><span class="finalprecio">${T[lang].conCupon} <b>${fmt(Math.max(o.p-dto,0))}</b></span></div><div class="cupon-fila"><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div></div>`}
+return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><div class="cupon-fila"><span class="dto">−${dto} €</span><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div></div>`}
+/* Precio de la tarjeta: con cupón aplicable, el precio tachado y al
+   lado el precio bueno en verde; sin cupón, el precio normal. */
+function precioHtml(o){if(cuponesVigentes&&o.t==='AliExpress'){const a=cupones.filter(c=>o.p>=c[3]);if(a.length){const dto=a[a.length-1][2];return `<span class="precio-antes">${fmt(o.p)}</span><span class="precio bueno">${fmt(Math.max(o.p-dto,0))}</span>`}}return `<span class="precio">${fmt(o.p)}</span>`}
 function cuponBadgeHtml(o){if(!cuponesVigentes||o.t!=='AliExpress'||!cupones.some(c=>o.p>=c[3]))return'';return `<span class="badge-cupon">${esc(T[lang].cuponBadge)}</span>`}
 function pinta(){
 let lista=ofertas;
 if(interesesSel.size)lista=lista.filter(o=>[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)));
 document.getElementById('cuenta').textContent=lista.length;const fc=document.getElementById('fcuenta');if(fc)fc.textContent=interesesSel.size?T[lang].res(lista.length):'';document.getElementById('grid').innerHTML=lista
-.map(o=>`<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
+.map(o=>`<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
 
 /* Regalo random por franjas de precio, con barra: el regalo del día de
    cada franja viene precargado al abrir y al cambiar de franja; «Otro»
@@ -857,7 +861,7 @@ regaloRandom=listaRandom[indiceActualRandom];
 pintaRandomLista(indiceActualRandom,true)}
 function tarjetaRandom(o){const esDia=o===diaActual;
 const banner=esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:'';
-return `<div class="rslide">${banner}<article class="rcard"><div class="rtop"><div class="rfoto">${esDia?'':badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}</div></div>${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article></div>`}
+return `<div class="rslide">${banner}<article class="rcard"><div class="rtop"><div class="rfoto">${esDia?'':badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila">${precioHtml(o)}</div>${histHtml(o)}</div></div>${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article></div>`}
 function pintaRandomLista(indice,crece){pintaBotonRandom();const r=document.getElementById('rres');
 indiceActualRandom=Math.min(listaRandom.length-1,Math.max(0,indice||0));
 regaloRandom=listaRandom[indiceActualRandom]||null;
