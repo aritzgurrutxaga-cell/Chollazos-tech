@@ -288,43 +288,46 @@ PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta 
 <meta name="description" content="Chollos de tecnología, ropa, hogar y regalos, y códigos de descuento de AliExpress, actualizados a diario.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff8f0;color:#334155}
-header{padding:30px 16px 18px;text-align:center;background:linear-gradient(135deg,#fff1d6,#ffe4ec 55%,#dff6f1)}
-h1{margin:0;font-size:2.1rem;color:#1e293b}h1 span{color:#f43f5e}
-.sub{color:#64748b;margin:6px 0}.fecha{color:#94a3b8;font-size:.85rem}
-main{max-width:960px;margin:auto;padding:16px 16px 44px}
-input{width:100%;padding:13px 16px;border-radius:999px;border:2px solid #fde68a;background:#fff;color:#1e293b;font-size:1rem;box-shadow:0 2px 10px rgba(251,191,36,.15)}
-input:focus{outline:2px solid #fbbf24;border-color:#fbbf24}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.filtros button{padding:8px 15px;border-radius:999px;border:2px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;font-size:.95rem}
-.filtros button.on{background:#f43f5e;color:#fff;border-color:#f43f5e;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card{background:#fff;border:1px solid #f1e7d7;border-radius:20px;padding:14px;box-shadow:0 4px 16px rgba(100,80,40,.08);display:flex;flex-direction:column}
-.foto{position:relative;height:180px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#fdf2f8);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:12px;overflow:hidden}
-.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:8px}
-.card h3{margin:0 0 6px;font-size:1rem;color:#1e293b;line-height:1.35}
-.tienda{color:#94a3b8;font-size:.85rem}
-.precio{font-size:1.7rem;font-weight:800;color:#f43f5e}
-a.ver{margin-top:auto;display:inline-block;text-align:center;background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;font-weight:700;padding:11px 16px;border-radius:999px;text-decoration:none}
-.card .fila{margin:8px 0 12px}
-h2{margin:26px 0 6px;color:#1e293b}
-.cupon-card{background:#fffbeb;border:1.5px dashed #fbbf24;border-radius:12px;padding:8px 10px;margin:0 0 12px;font-size:.85rem;color:#92400e}
-.cupon-card .dto{font-weight:800;color:#f43f5e}
-.cupon-card .codigo{font-family:monospace;font-weight:800;color:#d97706;background:#fff;border-radius:8px;padding:2px 6px}
-.cupon-card .alt{color:#94a3b8;font-size:.72rem;display:block;margin-top:2px}
-.cupon-card .final{display:block;margin-top:4px;color:#334155}
-.cupon-card .final strong{color:#059669;font-size:1.05rem}
-.copiar{background:#14b8a6;border:0;color:#fff;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;font-size:.78rem;margin-left:4px}
-.copiar:active{transform:scale(.97)}
-footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f6f4;color:#171717;-webkit-font-smoothing:antialiased}
+header{position:relative;padding:22px 16px 16px;text-align:center;background:#fff;border-bottom:1px solid #e5e5e0}
+.logo{display:inline-flex;align-items:center;gap:10px}
+.mark{width:34px;height:34px;border-radius:8px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:800;letter-spacing:-.05em}
+h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.045em;color:#171717;line-height:1}
+h1 span{color:#c81e1e}
+.sub{color:#525252;margin:8px 0 2px;font-size:.95rem}
+.fecha{color:#8a8a8a;font-size:.78rem;margin:2px 0 0}
+main{max-width:1080px;margin:auto;padding:14px 12px 40px}
+h2{margin:4px 0 10px;font-size:1.05rem;font-weight:750;letter-spacing:-.02em;color:#171717}
+input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid #d6d6d0;background:#fff;color:#171717;font-size:.95rem}
+input:focus{outline:2px solid #171717;outline-offset:1px;border-color:#171717}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.filtros button{padding:6px 12px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.85rem}
+.filtros button.on{background:#171717;color:#fff;border-color:#171717;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:10px;display:flex;flex-direction:column}
+.foto{position:relative;height:118px;border-radius:8px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;margin-bottom:8px;overflow:hidden}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
+.card h3{margin:0 0 4px;font-size:.86rem;font-weight:600;color:#262626;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tienda{color:#8a8a8a;font-size:.75rem}
+.card .fila{margin:5px 0 8px}
+.precio{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
+a.ver{margin-top:auto;display:block;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.85rem;padding:8px 10px;border-radius:8px;text-decoration:none}
+a.ver:active{background:#404040}
+.cupon-card{background:#fffbeb;border:1px dashed #d97706;border-radius:8px;padding:6px 8px;margin:0 0 8px;font-size:.76rem;color:#78350f;line-height:1.45}
+.cupon-card .dto{font-weight:800;color:#c81e1e}
+.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#92400e;background:#fff;border:1px solid #fde68a;border-radius:5px;padding:1px 5px}
+.cupon-card .alt{color:#a3a3a3;font-size:.68rem;display:block;margin-top:2px}
+.cupon-card .final{display:block;margin-top:3px;color:#404040}
+.cupon-card .final strong{color:#15803d;font-size:.95rem}
+.copiar{background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;padding:3px 8px;border-radius:999px;cursor:pointer;font-size:.72rem;margin-left:4px}
+footer{color:#8a8a8a;text-align:center;padding:20px;font-size:.8rem}
 .lang{position:absolute;top:14px;right:14px;display:flex;gap:4px}
-.lang button{padding:6px 12px;border-radius:999px;border:2px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;font-weight:700}
-.lang button.on{background:#f43f5e;color:#fff;border-color:#f43f5e}
-header{position:relative}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.foto{height:130px}.card{padding:10px}.precio{font-size:1.35rem}h1{font-size:1.8rem}}
-@media(max-width:380px){.grid{grid-template-columns:1fr}.foto{height:190px}}
+.lang button{padding:5px 10px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#525252;cursor:pointer;font-weight:650;font-size:.8rem}
+.lang button.on{background:#171717;color:#fff;border-color:#171717}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:8px}.foto{height:104px}.card{padding:8px}.precio{font-size:1.12rem}h1{font-size:1.5rem}.mark{width:30px;height:30px}main{padding:12px 8px 36px}header{padding-top:18px}}
+@media(max-width:360px){.grid{gap:6px}.foto{height:92px}.card h3{font-size:.8rem}}
 </style></head><body>
-<header><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><button id="btn-es" onclick="ponLang('es')">ES</button></div><h1>🔥 Merke<span>Merke</span></h1>
+<header><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div>
 <p class="sub" id="sub"></p>
 <p class="fecha"><span id="actualizado"></span>: __FECHA__ · <span id="aviso-precio"></span></p></header>
 <main>
@@ -340,8 +343,8 @@ const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","S
 let cat="Todo";
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Chollos de tecnología, ropa, hogar y regalos',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',cupon:(dto,min)=>'🎟️ Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'🎟️ Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'🔥 Ofertas de hoy',busca:'Buscar chollos: móvil, ropa, regalo…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo',Ropa:'Ropa',Regalos:'Regalos',Belleza:'Belleza',Deporte:'Deporte','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
-eu:{sub:'Teknologia, arropa, etxea eta oparietako eskaintzak',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',cupon:(dto,min)=>'🎟️ AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'🎟️ Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'🔥 Gaurko eskaintzak',busca:'Bilatu eskaintzak: mugikorra, arropa, oparia…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak',Ropa:'Arropa',Regalos:'Opariak',Belleza:'Edertasuna',Deporte:'Kirola','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
+es:{sub:'Chollos de tecnología, ropa, hogar y regalos',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Ofertas de hoy',busca:'Buscar chollos: móvil, ropa, regalo…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo',Ropa:'Ropa',Regalos:'Regalos',Belleza:'Belleza',Deporte:'Deporte','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
+eu:{sub:'Teknologia, arropa, etxea eta oparietako eskaintzak',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',busca:'Bilatu eskaintzak: mugikorra, arropa, oparia…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak',Ropa:'Arropa',Regalos:'Opariak',Belleza:'Edertasuna',Deporte:'Kirola','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
 };
 const cats=["Todo",...new Set(ofertas.map(o=>o.c))];
 const f=document.getElementById('filtros');
