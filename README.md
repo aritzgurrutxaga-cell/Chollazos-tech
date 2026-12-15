@@ -25,8 +25,11 @@ anuncio), con ruta «merkemerke · No sé qué regalar», el precio y las
 categorías elegidos, distintivo de chollo comprobado/regalo del día
 y una fila de ahorro clara: precio anterior tachado, % de descuento
 y euros que se ahorran, con el origen del descuento explicado. No
-avanza automáticamente: solo cambia con Siguiente/Anterior y
-«← Cambiar» (o Esc) vuelve al paso 1.
+avanza automáticamente ni cambia deslizando: solo con los botones
+Anterior/Siguiente, y «← Cambiar» (o Esc) vuelve al paso 1. En móvil
+el paso 2 cabe de una vez en la pantalla, sin scroll de página: la
+foto se ajusta al alto visible y los controles quedan siempre a la
+vista.
 
 ## Regalos del día por precio máximo
 

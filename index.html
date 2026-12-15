@@ -149,9 +149,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 /* Random sin scroll: un solo regalo ocupa todo el recuadro y no se
    mueve; solo cambia al pulsar «Otro/Beste bat», con el recuadro
    creciendo un poco en el cambio. */
-.rres{position:relative;margin:2px 0 0;min-height:252px;padding:12px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;align-items:stretch;overflow:hidden;touch-action:pan-y;transform-origin:center;transition:box-shadow .25s ease;cursor:grab;-webkit-user-select:none;user-select:none}
-.rres.arrastrando{cursor:grabbing}
-.rfoto img{-webkit-user-drag:none}
+.rres{position:relative;margin:2px 0 0;min-height:252px;padding:12px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;align-items:stretch;overflow:hidden;transform-origin:center;transition:box-shadow .25s ease}
 .rres:has(.rcard){border-style:solid;border-color:#e5e5e0;background:#fff}
 /* Revamp del cambio de regalo (solo lo de abajo; el botón de arriba
    no se toca): coreografía lenta tipo ASMR. El recuadro «respira»,
@@ -348,6 +346,58 @@ footer{color:#8b8882;line-height:1.55}
 .r-chollo{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:#15803d;color:#fff;font-weight:850;letter-spacing:.05em;padding:6px 12px;border-radius:999px;font-size:.86rem}
 .r-chollo.suave{background:#ece9e4;color:#6f6c66}
 .r-chollo .r-dto{background:rgba(255,255,255,.22);border-radius:999px;padding:1px 8px}
+
+/* Paso 2 de una vez en móvil, sin scroll de página: la vista ocupa
+   exactamente el alto visible (100dvh) y la foto es la pieza flexible
+   que absorbe la diferencia entre pantallas. Cabecera, pestañas,
+   chollo/descuento, botón de tienda y Anterior/Siguiente quedan
+   siempre a la vista; el pie se oculta solo en este paso. */
+@media(max-width:899px){
+body.paso2{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body.paso2 header{flex:none;padding:5px 16px 4px}
+body.paso2 .bar{min-height:34px}
+body.paso2 main{flex:1;min-height:0;display:flex;flex-direction:column;padding:7px 10px calc(8px + env(safe-area-inset-bottom))}
+body.paso2 .pestanas{flex:none;margin:0 0 8px;padding:3px}
+body.paso2 .pestana{min-height:40px;padding:6px}
+body.paso2 footer{display:none}
+body.paso2 .fs{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px;margin:0}
+body.paso2 .fs-cab{flex:none;align-items:center;margin:0 0 8px}
+body.paso2 .fs-ruta{margin:0 0 1px;font-size:.62rem}
+body.paso2 .fs-tit{font-size:.96rem}
+body.paso2 .fs-meta{display:none}
+body.paso2 .fs-cab .rcuenta{padding:0}
+body.paso2 .fs-salir{min-height:36px;margin:0;padding:0 11px}
+body.paso2 .fs .rres{flex:1;min-height:0;padding:10px}
+body.paso2 .rslide{height:100%;min-height:0;gap:7px}
+body.paso2 .rslide.rsale{top:10px;left:10px;right:10px}
+body.paso2 .rcard{height:100%;min-height:0;gap:7px}
+body.paso2 .rtop{flex:1;min-height:0;gap:7px}
+body.paso2 .fs .rfoto{flex:1 1 auto;min-height:56px;height:auto}
+body.paso2 .rinfo{flex:none}
+body.paso2 .fs .rinfo h3{font-size:.98rem;line-height:1.28;-webkit-line-clamp:2;margin:0 0 2px}
+body.paso2 .fs .rinfo .precio{font-size:1.45rem}
+body.paso2 .fs .precio-antes{font-size:.98rem}
+body.paso2 .fs .hist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.76rem;margin:0}
+body.paso2 .r-chollo{padding:5px 10px;font-size:.8rem}
+body.paso2 .r-ahorro{padding:6px 8px;margin:1px 0 0;gap:6px;font-size:.8rem}
+body.paso2 .r-ahorro strong{font-size:.9rem}
+body.paso2 .r-ahorro-origen{display:none}
+body.paso2 .cupon-card{padding:3px 3px 3px 8px}
+body.paso2 .copiar{min-height:32px}
+body.paso2 .fs a.ver{min-height:44px;padding:7px 14px;font-size:.9rem}
+body.paso2 .fs .rauto{flex:none;margin:7px 0 0}
+body.paso2 .rcontrol{min-height:42px}
+}
+/* Pantallas bajas: se recorta lo accesorio antes que la foto y los
+   controles, para que siga cabiendo todo sin scroll. */
+@media(max-width:899px) and (max-height:640px){
+body.paso2 .fs-ruta{display:none}
+body.paso2 .fs .rinfo h3{-webkit-line-clamp:1;font-size:.92rem}
+body.paso2 .rinfo .tienda{display:none}
+body.paso2 .r-chollo{padding:4px 9px;font-size:.76rem}
+body.paso2 .fs a.ver{min-height:40px}
+body.paso2 .rcontrol{min-height:40px}
+}
 @media(prefers-reduced-motion:reduce){.btn-sugerir{animation:none}}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
@@ -484,8 +534,8 @@ document.getElementById('rango').oninput=e=>ponPresupuesto(hitos[+e.target.value
 function pintaVacioRandom(){listaRandom=[];diaActual=null;indiceActualRandom=0;regaloRandom=null;historialRandom=[];document.getElementById('rcuenta').textContent='';document.getElementById('rres').innerHTML='<div class="rslide"><div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].randomVacio)+'</span></div></div>';sincronizaAuto()}
 function indiceRandom(){return Math.min(listaRandom.length-1,Math.max(0,indiceActualRandom))}
 function actualizaCuentaRandom(){const c=document.getElementById('rcuenta');if(c)c.textContent=listaRandom.length>1?(indiceRandom()+1)+' / '+listaRandom.length:''}
-/* Sin avance automático: el regalo solo cambia cuando el usuario
-   pulsa Siguiente/Anterior (o desliza sobre él, sin pista visual).
+/* Sin avance automático ni gesto de deslizar: el regalo solo cambia
+   cuando el usuario pulsa Siguiente o Anterior.
    bloqueaAuto/desbloqueaAuto quedan como no-ops para el resto del
    código (cupón, pestañas) sin temporizador alguno. */
 function pintaAuto(){const fila=document.getElementById('rauto');if(!fila)return;
@@ -503,9 +553,8 @@ function desbloqueaAuto(){}
 function reiniciaAuto(){pintaAuto()}
 document.getElementById('r-anterior').addEventListener('click',anteriorRandom);
 document.getElementById('r-siguiente').addEventListener('click',e=>eligeRandom(e));
-/* Pulsar de nuevo la pestaña activa cambia el regalo: el ↻ gira,
-   vibración háptica y el regalo entra con su suspense y su
-   animación lenta de siempre. */
+/* Siguiente: vibración háptica y el regalo entra con su suspense y
+   su animación lenta de siempre. */
 function eligeRandom(e,automatico){if(e)e.stopPropagation();const r=document.getElementById('rres');const b=document.getElementById('tab-random');r.classList.remove('pulso');if(b)b.classList.remove('gira');void r.offsetWidth;r.classList.add('pulso');if(b)b.classList.add('gira');if(!automatico&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&navigator.vibrate)navigator.vibrate(8);
 if(!listaRandom.length){precargaDia();return}
 historialRandom.push(indiceRandom());if(historialRandom.length>100)historialRandom.shift();
@@ -513,88 +562,13 @@ indiceActualRandom=(indiceRandom()+1)%listaRandom.length;
 regaloRandom=listaRandom[indiceActualRandom];
 pintaRandomLista(indiceActualRandom,true,automatico)}
 /* Volver al regalo anterior realmente visto (historial), no al
-   anterior de la lista: funciona tras avance automático, pestaña,
-   deslizar o botón Siguiente, y se puede retroceder varias veces. */
+   anterior de la lista: se puede retroceder varias veces seguidas. */
 function anteriorRandom(e){if(e)e.stopPropagation();if(!historialRandom.length||!listaRandom.length)return;
 const r=document.getElementById('rres');r.classList.remove('pulso');void r.offsetWidth;r.classList.add('pulso');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&navigator.vibrate)navigator.vibrate(8);
 indiceActualRandom=historialRandom.pop();
 regaloRandom=listaRandom[indiceActualRandom];
 pintaRandomLista(indiceActualRandom,true,false)}
-/* Deslizar hacia arriba sobre el propio regalo también da el
-   siguiente, con el mismo suspense, animación y háptica que la
-   pestaña «Otro regalo ↻». Solo se captura un flick vertical
-   rápido y decidido: un arrastre lento, hacia abajo o lateral
-   sigue siendo el scroll normal de la página. Los enlaces y
-   botones internos (tienda, copiar cupón) quedan fuera. */
-(function instalaDeslizaRandom(){
-const r=document.getElementById('rres');if(!r)return;
-let gesto=null,ultimoGesto=0;
-const esInteractivo=el=>!!(el&&el.closest&&el.closest('a,button,input,select,textarea,label'));
-const slideActual=()=>r.querySelector('.rslide:not(.rsale)');
-function limpiaSlide(slide){
- if(!slide)return;
- slide.style.transition='transform .28s cubic-bezier(.22,1,.36,1),opacity .28s ease';
- slide.style.transform='';slide.style.opacity='';
- setTimeout(()=>{slide.style.transition=''},300)}
-function mueveSlide(slide,dyUp){
- if(!slide||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const desplazamiento=Math.min(dyUp*.42,54);
- slide.style.transition='none';
- slide.style.transform='translateY('+(-desplazamiento)+'px) scale('+(1-Math.min(dyUp,140)*.00012)+')';
- slide.style.opacity=String(1-Math.min(dyUp,160)*.0016)}
-function empieza(x,y,id,tipo){
- gesto={id,tipo,x0:x,y0:y,x,y,t0:performance.now(),capturado:false,slide:slideActual()}}
-function mueve(x,y,ev){
- if(!gesto)return;
- gesto.x=x;gesto.y=y;
- const dx=x-gesto.x0,dyUp=gesto.y0-y,dt=performance.now()-gesto.t0;
- if(!gesto.capturado){
-  if(dyUp>14&&dyUp>Math.abs(dx)*1.35&&dt<420){
-   gesto.capturado=true;r.classList.add('arrastrando')}
-  else if(dt>=420||dyUp<-14||Math.abs(dx)>26){gesto=null;return}
-  else return}
- if(ev&&ev.cancelable)ev.preventDefault();
- mueveSlide(gesto.slide,dyUp)}
-function termina(x,y,ev){
- if(!gesto)return;
- const g=gesto;gesto=null;r.classList.remove('arrastrando');
- if(!g.capturado)return;
- if(ev&&ev.cancelable)ev.preventDefault();
- const dyUp=g.y0-y,dt=performance.now()-g.t0;
- limpiaSlide(g.slide);
- const ahora=performance.now();
- if(dyUp>=58&&dt<=800&&ahora-ultimoGesto>700){
-  ultimoGesto=ahora;eligeRandom()}}
-function cancela(){
- if(gesto)limpiaSlide(gesto.slide);
- gesto=null;r.classList.remove('arrastrando')}
-r.addEventListener('touchstart',e=>{
- if(pestana!=='random'||!paso2||e.touches.length!==1||esInteractivo(e.target)){gesto=null;return}
- const t=e.touches[0];empieza(t.clientX,t.clientY,t.identifier,'touch')},{passive:true});
-r.addEventListener('touchmove',e=>{
- if(!gesto||gesto.tipo!=='touch')return;
- const t=[...e.touches].find(x=>x.identifier===gesto.id);
- if(t)mueve(t.clientX,t.clientY,e)},{passive:false});
-r.addEventListener('touchend',e=>{
- if(!gesto||gesto.tipo!=='touch')return;
- const t=[...e.changedTouches].find(x=>x.identifier===gesto.id);
- if(t)termina(t.clientX,t.clientY,e);else cancela()},{passive:false});
-r.addEventListener('touchcancel',cancela,{passive:true});
-/* Con ratón, arrastrar hacia arriba sobre el regalo hace lo mismo;
-   no interfiere con la rueda ni con el scroll de la página. */
-r.addEventListener('pointerdown',e=>{
- if(e.pointerType!=='mouse'||e.button!==0||pestana!=='random'||!paso2||esInteractivo(e.target))return;
- empieza(e.clientX,e.clientY,e.pointerId,'mouse');
- try{r.setPointerCapture(e.pointerId)}catch(err){}});
-r.addEventListener('pointermove',e=>{
- if(gesto&&gesto.tipo==='mouse'&&e.pointerId===gesto.id)mueve(e.clientX,e.clientY,e)});
-r.addEventListener('pointerup',e=>{
- if(gesto&&gesto.tipo==='mouse'&&e.pointerId===gesto.id)termina(e.clientX,e.clientY,e)});
-r.addEventListener('pointercancel',()=>{
- if(gesto&&gesto.tipo==='mouse')cancela()});
-r.addEventListener('dragstart',e=>e.preventDefault());
-})();
 function tarjetaRandom(o){const esDia=o===diaActual;
 const rvDia=rebajaVisible(o);const dtoDia=(rvDia?rvDia.dto:0)||o.d||0;
 const esChollo=esDia||['minimo','iguala','chollazo'].includes(o.b)||dtoDia>=30;
@@ -612,7 +586,6 @@ regaloRandom=listaRandom[indiceActualRandom]||null;
    identidad legible sobre 1,2 s, asentado completo sobre 2,2 s.
    Sin scroll de página. */
 const anterior=crece?r.querySelector('.rslide:not(.rsale)'):null;
-const altoAnterior=anterior?anterior.offsetHeight:0;
 r.querySelectorAll('.rsale,.velo-suspense').forEach(el=>el.remove());
 r.innerHTML=regaloRandom?tarjetaRandom(regaloRandom):'';
 if(crece){r.classList.remove('cambio');void r.offsetWidth;r.classList.add('cambio');
@@ -620,7 +593,7 @@ const nueva=r.querySelector('.rslide');
 if(anterior&&nueva&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
 nueva.classList.add('difuminado');anterior.classList.add('rsale');r.appendChild(anterior);
 const trans=(parseInt(r.dataset.trans||'0',10)+1);r.dataset.trans=trans;
-r.style.minHeight=(Math.max(altoAnterior,nueva.offsetHeight)+24)+'px';
+r.style.minHeight='';
 const velo=document.createElement('div');velo.className='velo-suspense';velo.setAttribute('aria-hidden','true');
 velo.innerHTML='<span class="velo-regalo">🎁</span><span class="velo-texto">'+esc(T[lang].suspense)+'</span><span class="velo-pista">'+esc(T[lang].cats[regaloRandom.c]||regaloRandom.c)+'</span><span class="velo-puntos"><i></i><i></i><i></i></span>';
 r.appendChild(velo);
@@ -677,11 +650,11 @@ document.getElementById('fs-tit').textContent=t.franjas[franjaActual]+' · '+cat
 document.getElementById('fs-meta').textContent=t.fsMeta;
 document.getElementById('fs-salir').textContent=t.salir}
 function sugerirRegalos(){precargaDia();if(!listaRandom.length)return;
-paso2=true;document.getElementById('panel-random').hidden=true;
+paso2=true;document.body.classList.add('paso2');document.getElementById('panel-random').hidden=true;
 const fs=document.getElementById('fs');fs.hidden=false;pintaFsTit();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&navigator.vibrate)navigator.vibrate(12);
 pintaRandomLista(0,true,false);sincronizaAuto();window.scrollTo(0,0)}
-function cerrarSugerencias(){if(!paso2)return;paso2=false;
+function cerrarSugerencias(){if(!paso2)return;paso2=false;document.body.classList.remove('paso2');
 document.getElementById('fs').hidden=true;
 if(pestana==='random')document.getElementById('panel-random').hidden=false;
 sincronizaAuto()}
@@ -698,7 +671,7 @@ pintaFsTit();
 document.getElementById('tit-ofertas').textContent=t.titOfertas;pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
 pintaIntereses();pinta()}
 async function copiar(btn,codigo){bloqueaAuto('cupon',6000);try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const caja=btn.closest('.cupon-card');btn.textContent=T[lang].copiado;btn.classList.add('copiado');if(caja)caja.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado');if(caja)caja.classList.remove('copiado')},1800)}
-function ponPestana(p){if(p==='random'&&pestana==='random'){if(paso2)eligeRandom();return}if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';['random','chollos'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':'#random')}catch(e){}window.scrollTo(0,0)}
+function ponPestana(p){if(p==='random'&&pestana==='random')return;if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';['random','chollos'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':'#random')}catch(e){}window.scrollTo(0,0)}
 ponLang(lang);
 ponPestana(location.hash==='#chollos'?'chollos':'random');
 </script></body></html>
