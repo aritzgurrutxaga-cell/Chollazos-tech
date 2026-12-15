@@ -24,9 +24,9 @@ con la cabecera visible (nada de pantalla completa: parecía un
 anuncio), con ruta «merkemerke · No sé qué regalar», el precio y las
 categorías elegidos, distintivo de chollo comprobado/regalo del día
 y una fila de ahorro clara: precio anterior tachado, % de descuento
-y euros que se ahorran, con el origen del descuento explicado. Pasa
-solo cada 7 segundos o con Siguiente; también Anterior,
-Pausar/Seguir, deslizar ↑ y «← Cambiar» (o Esc) para volver al paso 1.
+y euros que se ahorran, con el origen del descuento explicado. No
+avanza automáticamente: solo cambia con Siguiente/Anterior y
+«← Cambiar» (o Esc) vuelve al paso 1.
 
 ## Regalos del día por precio máximo
 
@@ -45,20 +45,7 @@ combinación no hay ninguna, esa combinación no tiene regalo del día.
 Sin botón grande abajo: la pestaña «No sé qué regalar», al estar
 activa, cambia su texto a «Otro regalo ↻» latiendo, y pulsarla de
 nuevo muestra el siguiente regalo, con suspense, háptica y la
-animación lenta de siempre. También se puede deslizar hacia arriba
-sobre el propio regalo (flick rápido) para ver el siguiente; un
-arrastre lento sigue haciendo el scroll normal de la página. Además,
-el regalo pasa solo al siguiente tras 7 segundos de regalo ya visible
-(tras el suspense y el revelado, para dar tiempo a ver cupón y botón),
-con una barra de progreso fina y cuenta atrás bajo la tarjeta. Se
-pausa al mantener el dedo sobre el regalo, al pasar el ratón, al
-enfocar o copiar el cupón, al tocar la tienda, al usar filtros o
-precio, y al salir de la pestaña o de la pantalla. Debajo hay
-controles manuales grandes y claros —Anterior (vuelve al regalo
-anterior realmente visto, con historial), Pausar/Seguir y
-Siguiente— en una pastilla segmentada. Sin avance automático si el
-sistema pide movimiento reducido, pero los controles manuales
-quedan. La
+animación lenta de siempre. La
 elección es automática al regenerar,
 por fuerza de la rebaja, distintivo, ahorro y recencia.
 

@@ -824,7 +824,6 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 /* Resultado justo encima del botón, con altura reservada: al tocar
    «Otro» el regalo se ve entero sobre el dedo y el botón no se mueve. */
 .rdisp-fila{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.rdesliza{margin-left:auto;color:#a8a29e;font-size:.72rem;font-weight:650;white-space:nowrap}
 .rcuenta{color:#a3a3a3;font-size:.74rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Random sin scroll: un solo regalo ocupa todo el recuadro y no se
    mueve; solo cambia al pulsar «Otro/Beste bat», con el recuadro
@@ -967,23 +966,12 @@ a.ver:active{background:#e5bd2f}
 .velo-suspense .velo-puntos i:nth-child(2){background:#c47a3a}
 .velo-suspense .velo-puntos i:nth-child(3){background:#d9a441}
 footer{color:#8b8882;line-height:1.55}
-/* Avance automático en 7 segundos: progreso fino y gustoso bajo la
-   tarjeta, con punto luminoso en la punta y cuenta atrás discreta.
-   El relleno lo mueve el JS según el tiempo real restante, así al
-   pausar (tocar, mantener, hover, foco, cupón o botón) se congela
-   justo donde iba y al reanudar sigue desde ahí. Debajo, controles
-   manuales grandes y claros —Anterior, Pausar/Seguir y Siguiente—
-   en una pastilla segmentada como las pestañas, sin parecer anuncio. */
+/* Sin avance automático: solo controles manuales grandes y claros
+   —Anterior y Siguiente— en una pastilla segmentada como las
+   pestañas, sin parecer anuncio. */
 .rauto{margin:9px 2px 0}
 .rauto[hidden]{display:none}
-.rauto-progreso{display:flex;align-items:center;gap:9px;margin:0 4px 8px}
-.rauto-txt{flex:none;min-width:82px;font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#96928c;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rauto-track{position:relative;flex:1;height:5px;border-radius:999px;background:#ece9e4}
-.rauto-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#a52a24,#c47a3a 62%,#d9a441);box-shadow:0 1px 6px rgba(165,42,36,.28);transition:filter .25s ease}
-.rauto-fill::after{content:'';position:absolute;right:-3px;top:50%;width:9px;height:9px;border-radius:50%;background:#d9a441;transform:translateY(-50%);box-shadow:0 0 0 3px rgba(217,164,65,.18),0 1px 5px rgba(165,42,36,.35)}
-.rauto.pausado .rauto-fill{filter:saturate(.4)}
-.rauto.pausado .rauto-txt{color:#a52a24}
-.rcontroles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#eeeeeb;border:1px solid #e3e1dc;border-radius:999px;padding:4px}
+.rcontroles{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eeeeeb;border:1px solid #e3e1dc;border-radius:999px;padding:4px}
 .rcontrol{min-height:44px;border:0;border-radius:999px;background:transparent;color:#4a4843;font-family:inherit;font-size:.78rem;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .18s ease,color .18s ease,transform .12s cubic-bezier(.34,1.56,.64,1)}
 .rcontrol:active{transform:scale(.97);background:#fff}
 .rcontrol:disabled{opacity:.38;cursor:default;transform:none;background:transparent}
@@ -992,8 +980,7 @@ footer{color:#8b8882;line-height:1.55}
 #r-siguiente{background:#20201e;color:#fff;box-shadow:0 3px 10px rgba(32,32,30,.14)}
 #r-siguiente:active{background:#33322f}
 #r-siguiente .rcontrol-ico{font-size:.95rem;color:#f0b429}
-.rauto.reducido .rauto-progreso{display:none}
-@media(prefers-reduced-motion:reduce){.rauto-progreso{display:none}.rcontrol{transition:none}}
+@media(prefers-reduced-motion:reduce){.rcontrol{transition:none}}
 
 /* Dos pasos: 1 elegir precio máximo y categorías; 2 sugerencias
    dentro de la propia web (nada de pantalla completa: parecía un
@@ -1063,7 +1050,7 @@ footer{color:#8b8882;line-height:1.55}
 <section class="fs" id="fs" hidden aria-labelledby="fs-tit">
 <div class="fs-cab"><div class="fs-tit-bloque"><p class="fs-ruta">merkemerke · <b id="fs-ruta"></b></p><span class="fs-tit" id="fs-tit"></span><p class="fs-meta" id="fs-meta"></p></div><span class="rcuenta" id="rcuenta"></span><button type="button" class="fs-salir" id="fs-salir" onclick="salirSugerencias()"></button></div>
 <div class="rres" id="rres" aria-live="polite"></div>
-<div class="rauto" id="rauto"><div class="rauto-progreso"><span class="rauto-txt" id="rauto-txt"></span><div class="rauto-track" aria-hidden="true"><span class="rauto-fill" id="rauto-fill"></span></div></div><div class="rcontroles" role="group" aria-label="Controles del regalo"><button type="button" class="rcontrol" id="r-anterior" disabled></button><button type="button" class="rcontrol rauto-pausa" id="rauto-pausa" aria-pressed="false"></button><button type="button" class="rcontrol" id="r-siguiente"></button></div></div>
+<div class="rauto" id="rauto"><div class="rcontroles" role="group" aria-label="Controles del regalo"><button type="button" class="rcontrol" id="r-anterior" disabled></button><button type="button" class="rcontrol" id="r-siguiente"></button></div></div>
 </section>
 <section id="panel-chollos" role="tabpanel" aria-labelledby="tab-chollos" hidden>
 <div class="intereses intereses-chollos" id="intereses-chollos" role="group" aria-label="Intereses"></div>
@@ -1077,8 +1064,8 @@ const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pasan solos cada 7 segundos · desliza ↑ o pulsa Siguiente',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',desliza:'Desliza ↑ para otro',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'7 segundoro pasatzen dira · irristatu ↑ edo sakatu Hurrengoa',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',desliza:'Irristatu ↑ beste bat ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -1176,93 +1163,25 @@ document.getElementById('rango').oninput=e=>ponPresupuesto(hitos[+e.target.value
 function pintaVacioRandom(){listaRandom=[];diaActual=null;indiceActualRandom=0;regaloRandom=null;historialRandom=[];document.getElementById('rcuenta').textContent='';document.getElementById('rres').innerHTML='<div class="rslide"><div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].randomVacio)+'</span></div></div>';sincronizaAuto()}
 function indiceRandom(){return Math.min(listaRandom.length-1,Math.max(0,indiceActualRandom))}
 function actualizaCuentaRandom(){const c=document.getElementById('rcuenta');if(c)c.textContent=listaRandom.length>1?(indiceRandom()+1)+' / '+listaRandom.length:''}
-/* Avance automático: el siguiente regalo llega solo tras 7 segundos
-   de regalo ya visible. Tras pulsar «Otro» o deslizar, la cuenta no
-   arranca hasta que el suspense se levanta y cupón y botón ya han
-   entrado (AUTO_REVELADO_MS), para no robar tiempo de lectura.
-   El progreso se congela al interactuar: mantener el dedo sobre el
-   regalo, hover, foco en cupón/botón, copiar el cupón, tocar la
-   tienda, usar filtros o precio, salir de la pestaña o de la
-   pantalla. Debajo hay controles manuales grandes y claros:
-   Anterior (vuelve al regalo anterior visto, con historial),
-   Pausar/Seguir y Siguiente. Sin avance automático si el sistema
-   pide movimiento reducido, pero los controles manuales quedan. */
-const AUTO_MS=7000,AUTO_REVELADO_MS=1400;
-let autoRestante=AUTO_MS,autoUltimo=null,autoRaf=null,autoPausaManual=false,autoEstadoPintado='';
-const autoBloqueos=new Map();
-const autoMediaReducido=matchMedia('(prefers-reduced-motion: reduce)');
-let autoReducido=autoMediaReducido.matches;
-function autoPausado(){return autoPausaManual||autoBloqueos.size>0||pestana!=='random'||!paso2||listaRandom.length<=1||!regaloRandom}
-function autoPausaVisible(){return autoPausaManual||[...autoBloqueos.keys()].some(m=>!['animacion','pestana','oculto','fuera','reducido'].includes(m))}
+/* Sin avance automático: el regalo solo cambia cuando el usuario
+   pulsa Siguiente/Anterior (o desliza sobre él, sin pista visual).
+   bloqueaAuto/desbloqueaAuto quedan como no-ops para el resto del
+   código (cupón, pestañas) sin temporizador alguno. */
 function pintaAuto(){const fila=document.getElementById('rauto');if(!fila)return;
 const disponible=listaRandom.length>1&&!!regaloRandom;fila.hidden=!disponible;if(!disponible)return;
-fila.classList.toggle('reducido',autoReducido);
-document.getElementById('rauto-fill').style.width=Math.max(0,Math.min(100,(1-autoRestante/AUTO_MS)*100))+'%';
-const pausado=autoPausaVisible();const segundos=Math.max(1,Math.ceil(autoRestante/1000));
-const estado=(pausado?'p':'r')+(autoPausaManual?'m':'')+(autoReducido?'x':'')+segundos+'|'+historialRandom.length+'|'+lang;
-if(estado!==autoEstadoPintado){autoEstadoPintado=estado;fila.classList.toggle('pausado',pausado);
-document.getElementById('rauto-txt').textContent=pausado?T[lang].enPausa:T[lang].siguiente+' · '+segundos+'s';
 const ant=document.getElementById('r-anterior');
 ant.innerHTML='<span class="rcontrol-ico" aria-hidden="true">‹</span>'+esc(T[lang].anterior);
 ant.disabled=!historialRandom.length;
 ant.setAttribute('aria-label',T[lang].anterior);ant.title=T[lang].anterior;
-const b=document.getElementById('rauto-pausa');
-if(autoReducido){b.innerHTML='<span class="rcontrol-ico" aria-hidden="true">✋</span>'+esc(T[lang].manual);b.disabled=true;
-b.setAttribute('aria-label',T[lang].manual);b.title=T[lang].manual}
-else{b.innerHTML='<span class="rcontrol-ico" aria-hidden="true">'+(autoPausaManual?'▶':'❚❚')+'</span>'+esc(autoPausaManual?T[lang].seguir:T[lang].pausa);b.disabled=false;
-b.setAttribute('aria-label',autoPausaManual?T[lang].seguir:T[lang].pausa);
-b.title=autoPausaManual?T[lang].seguir:T[lang].pausa}
-b.setAttribute('aria-pressed',autoPausaManual);
 const sig=document.getElementById('r-siguiente');
 sig.innerHTML=esc(T[lang].siguiente)+'<span class="rcontrol-ico" aria-hidden="true">›</span>';
-sig.setAttribute('aria-label',T[lang].siguiente+' — '+T[lang].otroSub);sig.title=T[lang].otroSub}}
-function pasoAuto(ts){autoRaf=null;if(autoPausado()){autoUltimo=null;pintaAuto();return}
-if(autoUltimo===null)autoUltimo=ts;
-autoRestante-=ts-autoUltimo;autoUltimo=ts;
-if(autoRestante<=0){autoRestante=0;autoUltimo=null;pintaAuto();eligeRandom(null,true);return}
-pintaAuto();autoRaf=requestAnimationFrame(pasoAuto)}
-function sincronizaAuto(){pintaAuto();
-if(autoPausado()){if(autoRaf)cancelAnimationFrame(autoRaf);autoRaf=null;autoUltimo=null;return}
-if(!autoRaf){autoUltimo=null;autoRaf=requestAnimationFrame(pasoAuto)}}
-function bloqueaAuto(motivo,ms){const previo=autoBloqueos.get(motivo);if(previo)clearTimeout(previo);
-autoBloqueos.set(motivo,ms?setTimeout(()=>{autoBloqueos.delete(motivo);sincronizaAuto()},ms):null);sincronizaAuto()}
-function desbloqueaAuto(motivo){const previo=autoBloqueos.get(motivo);if(previo)clearTimeout(previo);
-autoBloqueos.delete(motivo);sincronizaAuto()}
-function reiniciaAuto(conSuspense){autoRestante=AUTO_MS;autoUltimo=null;
-if(conSuspense&&!autoReducido)bloqueaAuto('animacion',AUTO_REVELADO_MS);else desbloqueaAuto('animacion');
-sincronizaAuto()}
-(function instalaPausaAuto(){
-const panel=document.getElementById('panel-random');const r=document.getElementById('rres');const btn=document.getElementById('rauto-pausa');
-if(!panel||!r||!btn)return;
-btn.addEventListener('click',()=>{autoPausaManual=!autoPausaManual;sincronizaAuto()});
+sig.setAttribute('aria-label',T[lang].siguiente+' — '+T[lang].otroSub);sig.title=T[lang].otroSub}
+function sincronizaAuto(){pintaAuto()}
+function bloqueaAuto(){}
+function desbloqueaAuto(){}
+function reiniciaAuto(){pintaAuto()}
 document.getElementById('r-anterior').addEventListener('click',anteriorRandom);
 document.getElementById('r-siguiente').addEventListener('click',e=>eligeRandom(e));
-const esPausa=e=>!!(e.target.closest&&e.target.closest('.rcontroles'));
-panel.addEventListener('pointerdown',e=>{if(!esPausa(e))bloqueaAuto('interaccion')},{passive:true});
-window.addEventListener('pointerup',()=>{if(autoBloqueos.has('interaccion'))bloqueaAuto('interaccion',1400)},{passive:true});
-window.addEventListener('pointercancel',()=>{if(autoBloqueos.has('interaccion'))bloqueaAuto('interaccion',1400)},{passive:true});
-panel.addEventListener('touchstart',e=>{if(!esPausa(e))bloqueaAuto('interaccion')},{passive:true});
-window.addEventListener('touchend',()=>{if(autoBloqueos.has('interaccion'))bloqueaAuto('interaccion',1400)},{passive:true});
-window.addEventListener('touchcancel',()=>{if(autoBloqueos.has('interaccion'))bloqueaAuto('interaccion',1400)},{passive:true});
-panel.addEventListener('wheel',()=>bloqueaAuto('interaccion',1600),{passive:true});
-panel.addEventListener('keydown',()=>bloqueaAuto('interaccion',2000));
-r.addEventListener('mouseenter',()=>bloqueaAuto('hover'));
-r.addEventListener('mouseleave',()=>desbloqueaAuto('hover'));
-r.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('a,button')){
-let teclado=false;try{teclado=e.target.matches(':focus-visible')}catch(err){}
-bloqueaAuto('foco',teclado?0:6000)}});
-r.addEventListener('focusout',e=>{if(!r.contains(e.relatedTarget))desbloqueaAuto('foco')});
-r.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.copiar'))bloqueaAuto('cupon',6000);
-else if(e.target.closest&&e.target.closest('a.ver'))bloqueaAuto('tienda',6000)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)bloqueaAuto('oculto');else desbloqueaAuto('oculto')});
-if(document.hidden)bloqueaAuto('oculto');
-if('IntersectionObserver' in window){new IntersectionObserver(entradas=>{entradas.forEach(en=>{
-if(en.intersectionRatio<.35)bloqueaAuto('fuera');else desbloqueaAuto('fuera')})},{threshold:[0,.35,.6]}).observe(r)}
-const alCambiarMovimiento=()=>{autoReducido=autoMediaReducido.matches;
-if(autoReducido)bloqueaAuto('reducido');else desbloqueaAuto('reducido');sincronizaAuto()};
-if(autoMediaReducido.addEventListener)autoMediaReducido.addEventListener('change',alCambiarMovimiento);
-if(autoReducido)bloqueaAuto('reducido');
-})();
 /* Pulsar de nuevo la pestaña activa cambia el regalo: el ↻ gira,
    vibración háptica y el regalo entra con su suspense y su
    animación lenta de siempre. */
