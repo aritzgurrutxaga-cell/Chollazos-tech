@@ -670,13 +670,20 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .random{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:12px;margin:0 0 4px}
 .random h2{font-size:1.05rem}
 .random .rsub{color:#525252;font-size:.86rem;margin:2px 0 8px}
-.presus{display:flex;gap:5px}
-.presus button{flex:1;min-width:0;padding:5px 1px;min-height:38px;border-radius:11px;border:1px solid #d6d6d0;background:#fff;color:#404040;font-size:.8rem;font-weight:650;cursor:pointer;font-family:inherit;white-space:nowrap}
-.presus button:active{transform:scale(.97)}
-.presus button.on{background:#c81e1e;border-color:#c81e1e;color:#fff}
-.rango{display:flex;align-items:center;gap:10px;margin-top:2px}
-.rango output{font-weight:800;color:#c81e1e;min-width:52px;text-align:right;font-size:1rem}
-.rango input[type=range]{flex:1;min-width:0;width:auto;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#c81e1e;-webkit-appearance:none;appearance:none;cursor:pointer;vertical-align:middle}
+.rango{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
+.rango output{font-weight:800;color:#c81e1e;min-width:64px;text-align:right;font-size:.95rem;padding-top:11px;white-space:nowrap}
+/* Hitos integrados en la propia barra: 20, 50, 100, 200 y 200+ €.
+   La barra va por pasos (un paso por franja) para que los hitos queden
+   repartidos y se puedan tocar bien en el móvil. */
+.barra{position:relative;flex:1;min-width:0;height:66px}
+.barra input[type=range]{width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#c81e1e;-webkit-appearance:none;appearance:none;cursor:pointer;vertical-align:middle}
+.hito{position:absolute;top:0;width:44px;height:66px;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:#737373;-webkit-tap-highlight-color:transparent}
+.hito::before{content:'';position:absolute;left:50%;top:22px;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2px solid #f0a3a3;box-sizing:border-box}
+.hito span{position:absolute;left:50%;top:42px;transform:translateX(-50%);font-size:.72rem;font-weight:600;white-space:nowrap}
+.hito:active span{transform:translateX(-50%) scale(.94)}
+.hito.on{color:#c81e1e}
+.hito.on::before{width:14px;height:14px;background:#c81e1e;border-color:#fff;box-shadow:0 0 0 2px #c81e1e}
+.hito.on span{font-weight:800}
 .rango input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#fecaca}
 .rango input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
@@ -711,8 +718,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <section class="random" aria-labelledby="tit-random">
 <h2 id="tit-random"></h2>
 <p class="rsub" id="sub-random"></p>
-<div class="presus" id="presus"></div>
-<div class="rango"><input type="range" id="rango" min="5" max="500" step="5" value="50" aria-label="Presupuesto"><output id="rango-val">50 €</output></div>
+<div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">20–50 €</output></div>
 <p class="rdisp" id="rdisp"></p>
 <div class="rres" id="rres" aria-live="polite"></div>
 <button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button>
@@ -760,15 +766,16 @@ const enFranjaRandom=o=>{const p=precioEfectivo(o),fr=franjaActual;
  return fr==='0-20'?p<=presupuesto:fr==='20-50'?(p>20&&p<=presupuesto):fr==='50-100'?(p>50&&p<=presupuesto):fr==='100-200'?(p>100&&p<=presupuesto):(p>200&&p<=presupuesto)};
 const poolRandom=()=>ofertas.filter(enFranjaRandom);
 function pintaBotonRandom(){document.getElementById('sorpresa').textContent=regaloRandom?T[lang].otro:T[lang].sorprendeme}
-function pintaPresupuesto(){const c=document.getElementById('presus');c.innerHTML='';[[20,'0-20'],[50,'20-50'],[100,'50-100'],[200,'100-200'],[500,'200+']].forEach(([x,fr])=>{const b=document.createElement('button');b.textContent=T[lang].franjas[fr];if(franjaActual===fr)b.className='on';b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
-document.getElementById('rango').value=presupuesto;document.getElementById('rango-val').textContent=presupuesto+' €';
+const hitos=[[20,'0-20','20 €'],[50,'20-50','50 €'],[100,'50-100','100 €'],[200,'100-200','200 €'],[500,'200+','200+ €']];
+function pintaPresupuesto(){const c=document.getElementById('hitos');c.innerHTML='';hitos.forEach(([x,fr,etiqueta],i)=>{const b=document.createElement('button');b.type='button';b.className='hito'+(franjaActual===fr?' on':'');b.style.left='calc(15px + (100% - 30px) * '+(i/4)+')';b.setAttribute('aria-label',T[lang].franjas[fr]);b.setAttribute('aria-pressed',franjaActual===fr);const s=document.createElement('span');s.textContent=etiqueta;b.appendChild(s);b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
+const paso=hitos.findIndex(h=>h[1]===franjaActual);const r=document.getElementById('rango');r.value=paso;r.setAttribute('aria-valuetext',T[lang].franjas[franjaActual]);document.getElementById('rango-val').textContent=T[lang].franjas[franjaActual];
 document.getElementById('rdisp').textContent=T[lang].rdisp(poolRandom().length)}
 function precargaDia(){regaloRandom=ofertas.find(o=>o.dia===franjaActual)||null;
  if(regaloRandom)pintaRandom();else{pintaBotonRandom();pintaVacioRandom()}}
 function ponPresupuesto(x){presupuesto=x;const fr=franjaDe(x);
  if(fr!==franjaActual){franjaActual=fr;pintaPresupuesto();precargaDia()}
  else pintaPresupuesto()}
-document.getElementById('rango').oninput=e=>ponPresupuesto(+e.target.value);
+document.getElementById('rango').oninput=e=>ponPresupuesto(hitos[+e.target.value][0]);
 function pintaVacioRandom(){document.getElementById('rres').innerHTML='<div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].randomVacio)+'</span></div>'}
 function aseguraResultadoVisible(){requestAnimationFrame(()=>{const r=document.getElementById('rres').getBoundingClientRect();if(r.top<12)window.scrollBy({top:r.top-12,behavior:'smooth'})})}
 function eligeRandom(){const pool=poolRandom();const r=document.getElementById('rres');
