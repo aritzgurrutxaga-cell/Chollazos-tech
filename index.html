@@ -79,7 +79,8 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .fcuenta{align-self:center;color:#8a8a8a;font-size:.74rem;margin-left:2px;white-space:nowrap}
 /* Regalo random: banner compacto, entero al abrir en móvil */
 .random{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:12px;margin:0 0 4px}
-.random h2{font-size:1.05rem;margin-bottom:4px}
+.random-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.random h2{font-size:1.05rem}
 .rango{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
 .rango output{font-weight:800;color:#c81e1e;min-width:64px;text-align:right;font-size:.95rem;padding-top:11px;white-space:nowrap}
 /* Hitos integrados en la propia barra: 20, 50, 100, 200 y 200+ €.
@@ -99,11 +100,11 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
 .rango input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rdisp{color:#8a8a8a;font-size:.78rem;margin:0 0 8px}
-.sorpresa{width:100%;min-height:50px;border:0;border-radius:14px;background:#c81e1e;color:#fff;font-size:1.02rem;font-weight:750;cursor:pointer;font-family:inherit}
+.sorpresa{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c81e1e;color:#fff;font-size:.95rem;font-weight:750;cursor:pointer;font-family:inherit;white-space:nowrap}
 .sorpresa:active{transform:scale(.98);background:#a81616}
 /* Resultado justo encima del botón, con altura reservada: al tocar
    «Otro» el regalo se ve entero sobre el dedo y el botón no se mueve. */
-.rres{margin:2px 0 8px;min-height:196px;padding:8px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;align-items:stretch}
+.rres{margin:2px 0 0;min-height:196px;padding:8px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;align-items:stretch}
 .rres:has(.rcard){border-style:solid;border-color:#e5e5e0;background:#fff}
 .rvacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a8a;font-size:.9rem;text-align:center}
 .rvacio .dado{font-size:1.9rem;line-height:1}
@@ -118,7 +119,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rinfo .precio{font-size:1.3rem}
 .racciones{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .racciones a.ver{flex:1;margin-top:0}
-@media(min-width:900px){.random{padding:20px}.rfoto{width:150px}.sorpresa{max-width:360px}}
+@media(min-width:900px){.random{padding:20px}.rfoto{width:150px}}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div><div class="espacio"></div></div>
 <p class="sub" id="sub"></p>
@@ -126,11 +127,10 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <main>
 <div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
 <section class="random" aria-labelledby="tit-random">
-<h2 id="tit-random"></h2>
+<div class="random-cab"><h2 id="tit-random"></h2><button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button></div>
 <div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">20–50 €</output></div>
 <p class="rdisp" id="rdisp"></p>
 <div class="rres" id="rres" aria-live="polite"></div>
-<button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button>
 </section>
 <div class="cab"><h2 id="tit-ofertas"></h2><span class="cuenta" id="cuenta"></span></div>
 <div class="grid" id="grid"></div>
