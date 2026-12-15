@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chollazos tech — ofertas agresivas de móviles y tecnología</title>
+<meta name="description" content="Ofertas agresivas de móviles y tecnología en España y códigos de descuento de AliExpress, actualizados a diario.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+header{padding:28px 16px 12px;text-align:center}h1{margin:0;font-size:2rem}h1 span{color:#facc15}
+.sub{color:#94a3b8;margin:6px 0}.fecha{color:#64748b;font-size:.85rem}
+main{max-width:900px;margin:auto;padding:12px 16px 40px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:1rem}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filtros button{padding:8px 14px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer}
+.filtros button.on{background:#facc15;color:#111;border-color:#facc15;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px}
+.card h3{margin:0 0 8px;font-size:1rem}.tienda{color:#94a3b8;font-size:.85rem}
+.precio{font-size:1.6rem;font-weight:800;color:#facc15}.antes{text-decoration:line-through;color:#94a3b8;margin-left:8px}
+.off{background:#dc2626;color:#fff;border-radius:8px;padding:2px 8px;font-weight:700;font-size:.85rem}
+a.ver{display:inline-block;margin-top:10px;background:#facc15;color:#111;font-weight:700;padding:9px 16px;border-radius:10px;text-decoration:none}
+h2{margin:32px 0 12px}.cupon{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1px dashed #facc15;border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.codigo{font-family:monospace;font-size:1.2rem;font-weight:800;color:#facc15}
+.copiar{background:#facc15;border:0;color:#111;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer}
+footer{color:#64748b;text-align:center;padding:20px;font-size:.85rem}
+</style></head><body>
+<header><h1>🔥 Chollazos <span>tech</span></h1>
+<p class="sub">Ofertas agresivas de móviles y tecnología en España</p>
+<p class="fecha">Actualizado: 15 de diciembre de 2026 · Precios comprobados en las fuentes enlazadas; pueden cambiar o agotarse.</p></header>
+<main>
+<input id="busca" type="search" placeholder="Buscar móvil, auriculares, consola…">
+<div class="filtros" id="filtros"></div>
+<div class="grid" id="grid"></div>
+<h2>🎟️ Códigos AliExpress — Ofertas de Nieve (15–18 dic)</h2>
+<div id="cupones"></div>
+<p class="fecha">Válidos en pedidos enviados a España, productos con etiqueta Promo. Introduce el código antes de pagar.</p>
+</main>
+<footer>Chollazos tech · Los precios y cupones pueden caducar o agotarse sin aviso.</footer>
+<script>
+const ofertas=[
+{n:"Google Pixel 10a 128 GB",c:"Móviles",t:"MediaMarkt",p:449,a:649,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"iPhone Air 256 GB",c:"Móviles",t:"MediaMarkt",p:899,a:1219,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"Xiaomi 17T Pro 512 GB",c:"Móviles",t:"MediaMarkt",p:799,a:999,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"Motorola moto g87 256 GB",c:"Móviles",t:"MediaMarkt",p:329,a:429,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"Nothing Phone 3a Pro 256 GB",c:"Móviles",t:"MediaMarkt",p:359,a:429,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"Xiaomi Redmi 15C 5G 256 GB",c:"Móviles",t:"MediaMarkt",p:179,a:199,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"Realme Note 70T 128 GB",c:"Móviles",t:"MediaMarkt",p:139,a:169,u:"https://www.mediamarkt.es/es/category/smartphones-263.html?page=9"},
+{n:"Sony WH-1000XM6 (blanco)",c:"Audio",t:"Amazon",p:298,a:349,u:"https://sircompare.com/es-es/news/ofertas-tras-el-cyber-monday-ssd-pixel-11-sony-y-switch-2?lang=en"},
+{n:"SSD Kioxia Exceria G3 1 TB PCIe 5.0",c:"Informática",t:"PcComponentes",p:159.95,a:210.90,u:"https://sircompare.com/es-es/news/ofertas-tras-el-cyber-monday-ssd-pixel-11-sony-y-switch-2?lang=en"},
+{n:"Google Pixel 11 (con cupón ESBF68)",c:"AliExpress",t:"AliExpress",p:592,a:799,u:"https://sircompare.com/es-es/news/ofertas-tras-el-cyber-monday-ssd-pixel-11-sony-y-switch-2?lang=en"},
+{n:"Nintendo Switch 2 + juego (cupón ESBF68)",c:"AliExpress",t:"AliExpress",p:385.85,a:478,u:"https://sircompare.com/es-es/news/ofertas-tras-el-cyber-monday-ssd-pixel-11-sony-y-switch-2?lang=en"}
+];
+const cupones=[["SNNES02","2 € desde 19 €"],["SNNES07","7 € desde 59 €"],["SNNES13","13 € desde 109 €"],["SNNES29","29 € desde 239 €"],["SNNES39","39 € desde 329 €"]];
+let cat="Todo";
+const cats=["Todo",...new Set(ofertas.map(o=>o.c))];
+const f=document.getElementById('filtros');
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;[...f.children].forEach(x=>x.classList.toggle('on',x.textContent===c));pinta()};f.appendChild(b)});
+const fmt=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+function pinta(){const q=document.getElementById('busca').value.toLowerCase();
+document.getElementById('grid').innerHTML=ofertas.filter(o=>(cat==='Todo'||o.c===cat)&&o.n.toLowerCase().includes(q))
+.map(o=>`<article class="card"><span class="off">-${Math.round((1-o.p/o.a)*100)}%</span><h3>${o.n}</h3><div class="tienda">${o.t} · ${o.c}</div><div><span class="precio">${fmt(o.p)}</span><span class="antes">${fmt(o.a)}</span></div><a class="ver" href="${o.u}" target="_blank" rel="noopener nofollow">Ver oferta</a></article>`).join('')||'<p>Sin resultados.</p>'}
+document.getElementById('busca').oninput=pinta;pinta();
+document.getElementById('cupones').innerHTML=cupones.map(([c,d])=>`<div class="cupon"><div><div class="codigo">${c}</div><div class="tienda">${d}</div></div><button class="copiar" onclick="navigator.clipboard.writeText('${c}');this.textContent='¡Copiado!'">Copiar</button></div>`).join('');
+</script></body></html>
