@@ -624,9 +624,9 @@ PLANTILLA = r"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta
    regalo por pantalla y deslizar hacia arriba para el siguiente. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;height:100%}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#e9e9e4;color:#171717;-webkit-font-smoothing:antialiased}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#e9e9e4;color:#171717;-webkit-font-smoothing:antialiased}
 /* Barra superior compacta: marca, idioma y configuración rápida. */
-header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:30;width:min(520px,100%);padding:calc(6px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.88));backdrop-filter:blur(14px);border-bottom:1px solid rgba(23,23,23,.08)}
+header{position:relative;z-index:30;flex:none;width:min(520px,100%);margin:0 auto;padding:calc(5px + env(safe-area-inset-top)) 12px 8px;background:rgba(255,255,255,.97);border-bottom:1px solid rgba(23,23,23,.1);box-shadow:0 8px 24px rgba(0,0,0,.06)}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:38px}
 .lang{display:flex;align-items:center;gap:2px;font-size:.76rem;justify-self:start}
 .lang button{min-width:34px;min-height:38px;padding:2px 4px;border:0;background:none;color:#a3a3a3;cursor:pointer;font-weight:650;font-size:.76rem;letter-spacing:.04em}
@@ -637,33 +637,47 @@ header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:30;width
 h1{margin:0;font-size:1.28rem;font-weight:800;letter-spacing:-.045em;line-height:1}
 h1 span{color:#c81e1e}
 .sub{display:none}
-.config{margin-top:2px}
+.config{margin-top:1px}
 .config-fila{display:flex;align-items:center;gap:7px}
-.config-fila+.config-fila{margin-top:5px}
-.config-etq{flex:none;width:48px;font-size:.72rem;font-weight:750;color:#525252}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid #d6d6d0;background:rgba(255,255,255,.92);color:#404040;cursor:pointer;font-size:.78rem;font-family:inherit;white-space:nowrap}
+.config-fila+.config-fila{margin-top:6px;align-items:flex-start}
+.config-etq{flex:none;width:44px;padding-top:3px;font-size:.7rem;font-weight:750;color:#525252}
+/* Precio: barra con hitos seleccionables integrados (∞/20/50/100/200/200+). */
+.precio-barra{position:relative;flex:1;height:38px;margin:0 15px 0 2px}
+.precio-pista,.precio-relleno{position:absolute;left:0;top:12px;height:5px;border-radius:999px;pointer-events:none}
+.precio-pista{right:0;background:#e3e3dc}
+.precio-relleno{background:#c81e1e;width:0}
+.hito{position:absolute;top:0;transform:translateX(-50%);width:44px;height:38px;padding:0;border:0;background:none;color:#737373;cursor:pointer;font-family:inherit;font-size:.66rem;font-weight:650;line-height:1}
+.hito i{position:absolute;left:50%;top:8px;width:13px;height:13px;transform:translateX(-50%);border-radius:50%;background:#fff;border:2px solid #c9c9c1;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.hito span{position:absolute;left:50%;top:25px;transform:translateX(-50%);white-space:nowrap}
+.hito.on{color:#c81e1e;font-weight:850}
+.hito.on i{width:19px;height:19px;top:5px;background:#c81e1e;border-color:#fff;box-shadow:0 0 0 2px #c81e1e,0 5px 14px rgba(200,30,30,.35)}
+.precio-barra input{position:absolute;left:-8px;right:-8px;top:0;width:calc(100% + 16px);height:28px;margin:0;opacity:0;cursor:pointer;z-index:3}
+.precio-valor{flex:none;width:70px;text-align:right;font-size:.72rem;font-weight:800;color:#c81e1e;white-space:nowrap}
+/* Tags: todos visibles, pequeños y excluyentes. */
+.chips{flex:1;display:flex;flex-wrap:wrap;gap:4px;padding:0;overflow:visible}
+.chips button{flex:none;min-height:25px;padding:3px 7px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.67rem;font-family:inherit;white-space:nowrap;line-height:1.15}
 .chips button:active{transform:scale(.96)}
-.chips button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
-main{height:100vh;height:100dvh}
+.chips button.on{background:#171717;border-color:#171717;color:#fff;font-weight:750}
+main{position:relative;flex:1;min-height:0;width:min(520px,100%);margin:0 auto}
 .cab{display:none}
-.aviso{position:fixed;top:calc(142px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:25;width:min(492px,calc(100% - 24px));color:#92400e;background:rgba(255,251,235,.96);border:1px solid #fde68a;border-radius:12px;padding:8px 10px;font-size:.8rem;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
-/* Feed vertical a pantalla completa con scroll-snap. */
-.grid{height:100vh;height:100dvh;width:min(520px,100%);margin:0 auto;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:#f6f6f4}
+.aviso{position:absolute;top:8px;left:12px;right:12px;z-index:25;color:#92400e;background:rgba(255,251,235,.97);border:1px solid #fde68a;border-radius:12px;padding:8px 10px;font-size:.8rem;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+/* Feed tipo Reels: cada regalo en un recuadro centrado y la siguiente
+   tarjeta asoma por abajo, para que el scroll se vea sin dudar. */
+.grid{height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scroll-padding-top:10px;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:#ecece7;padding:10px 12px 18px}
 .grid::-webkit-scrollbar{display:none}
-.card{position:relative;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:radial-gradient(circle at 50% 38%,#ffffff 0,#f7f7f3 58%,#ecece7 100%)}
-.card.dia{background:radial-gradient(circle at 50% 38%,#ffffff 0,#fff7f7 58%,#f3e7e7 100%)}
+.card{position:relative;width:100%;max-width:496px;height:calc(100% - 48px);min-height:430px;margin:0 auto 16px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:radial-gradient(circle at 50% 34%,#ffffff 0,#f8f8f5 58%,#efefea 100%);border:1.5px solid #d4d4cc;border-radius:28px;box-shadow:0 18px 42px rgba(0,0,0,.16),inset 0 1px 0 #fff}
+.card.dia{background:radial-gradient(circle at 50% 34%,#ffffff 0,#fff7f7 58%,#f4e8e8 100%);border-color:#e7caca}
 .foto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;color:#bbb}
-.foto img{width:100%;height:100%;object-fit:contain;padding:calc(146px + env(safe-area-inset-top)) 18px 288px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.16))}
-.badge{position:absolute;top:calc(146px + env(safe-area-inset-top));left:14px;z-index:3;padding:5px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.03em;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.foto img{width:100%;height:100%;object-fit:contain;padding:48px 18px 292px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.16))}
+.badge{position:absolute;top:13px;left:13px;z-index:3;padding:5px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.03em;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.16)}
 .badge.minimo,.badge.iguala{background:#15803d}
 .badge.chollazo{background:#e11d48}
 .badge.casi{background:#fde68a;color:#92400e}
 .badge.bajada{background:#64748b}
-.pos{position:absolute;right:14px;top:calc(146px + env(safe-area-inset-top));z-index:3;background:rgba(23,23,23,.72);color:#fff;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
-.desliza{position:absolute;left:50%;bottom:calc(292px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;color:#525252;background:rgba(255,255,255,.78);border:1px solid rgba(23,23,23,.08);border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:650;backdrop-filter:blur(8px);white-space:nowrap}
-.info{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid rgba(23,23,23,.08);border-radius:22px;padding:14px 15px;box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.pos{position:absolute;right:13px;top:13px;z-index:3;background:rgba(23,23,23,.72);color:#fff;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
+.desliza{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;color:#c81e1e;font-size:.74rem;font-weight:850;letter-spacing:.02em;white-space:nowrap;animation:desliza 1.6s ease-in-out infinite}
+@keyframes desliza{0%,100%{transform:translate(-50%,0);opacity:.72}50%{transform:translate(-50%,-5px);opacity:1}}
+.info{position:absolute;left:12px;right:12px;bottom:36px;z-index:4;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border:1px solid rgba(23,23,23,.08);border-radius:22px;padding:14px 15px;box-shadow:0 18px 44px rgba(0,0,0,.18)}
 .dia-banner{display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:750;letter-spacing:.08em;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35;margin-bottom:7px}
 .tienda{color:#737373;font-size:.78rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card h3{overflow-wrap:break-word;margin:3px 0 7px;font-size:1.28rem;font-weight:750;color:#171717;line-height:1.22;letter-spacing:-.025em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -679,27 +693,26 @@ main{height:100vh;height:100dvh}
 .precio{flex:none;font-size:1.85rem;font-weight:850;letter-spacing:-.04em;color:#c81e1e}
 a.ver{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;text-align:center;background:#171717;color:#fff;font-weight:700;font-size:.95rem;padding:12px;border-radius:15px;text-decoration:none}
 a.ver:active{background:#404040;transform:scale(.98)}
-.fin{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:150px 28px 40px;color:#525252;background:#f6f6f4}
+.fin{width:100%;max-width:496px;height:calc(100% - 48px);min-height:430px;margin:0 auto 16px;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px;color:#525252;background:#f8f8f5;border:1.5px solid #d4d4cc;border-radius:28px;box-shadow:0 18px 42px rgba(0,0,0,.14)}
 .fin .mark{width:46px;height:46px;border-radius:13px;font-size:1.5rem}
 .fin strong{font-size:1.35rem;color:#171717;letter-spacing:-.03em}
 .fin p{margin:0;max-width:340px;line-height:1.5;font-size:.9rem}
 footer{display:none}
 @media(max-height:700px){
- .foto img{padding-bottom:248px}
- .desliza{bottom:calc(252px + env(safe-area-inset-bottom))}
+ .foto img{padding-bottom:252px}
  .card h3{font-size:1.12rem;-webkit-line-clamp:2}
  .precio{font-size:1.55rem}
  a.ver{min-height:48px}
 }
 @media(min-width:700px){
  body{background:#dcdcd6}
- .grid,.card,.fin{box-shadow:0 0 0 1px rgba(23,23,23,.08),0 24px 70px rgba(0,0,0,.18)}
+ header,main{box-shadow:0 0 0 1px rgba(23,23,23,.08),0 24px 70px rgba(0,0,0,.16)}
 }
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div><div class="espacio"></div></div>
 <p class="sub" id="sub"></p>
 <section class="config" aria-label="Configuración">
-<div class="config-fila"><span class="config-etq" id="etq-precio"></span><div class="chips" id="precios" role="group"></div></div>
+<div class="config-fila"><span class="config-etq" id="etq-precio"></span><div class="precio-barra" id="precios" role="group"></div><span class="precio-valor" id="precio-valor"></span></div>
 <div class="config-fila"><span class="config-etq" id="etq-tags"></span><div class="chips" id="intereses" role="group"></div></div>
 </section>
 </header>
@@ -719,16 +732,27 @@ eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <s
 };
 Object.assign(T.es,{etqPrecio:'Precio',etqTags:'Gustos',sinLimite:'Sin límite',cualquiera:'Cualquiera',hasta:x=>'hasta '+x+' €',mas200:'200 € +',desliza:'Desliza ↑',fin:'Eso es todo por hoy'});Object.assign(T.eu,{etqPrecio:'Prezioa',etqTags:'Gustuak',sinLimite:'Mugarik gabe',cualquiera:'Edozein',hasta:x=>x+' € arte',mas200:'200 € +',desliza:'Irristatu ↑',fin:'Hori da dena gaurkoz'});
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
-const interesesSel=new Set();
-/* Configuración: precio «hasta» (null = sin límite, por defecto;
-   '200+' = más de 200) y tags (vacío = cualquiera, por defecto). */
+let interesSel=null;
+/* Configuración: precio «hasta» con hitos en la barra (∞ = sin límite,
+   por defecto; '200+' = más de 200) y un solo tag excluyente
+   (null = cualquiera, por defecto). */
 let precioSel=null;
 const opcionesPrecio=[null,20,50,100,200,'200+'];
 const etiquetaPrecio=x=>x===null?T[lang].sinLimite:x==='200+'?T[lang].mas200:T[lang].hasta(x);
-function pintaPrecios(){const c=document.getElementById('precios');c.innerHTML='';opcionesPrecio.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=etiquetaPrecio(x);b.setAttribute('aria-pressed',precioSel===x);if(precioSel===x)b.className='on';b.onclick=()=>{precioSel=x;pintaPrecios();pinta()};c.appendChild(b)})}
+const etiquetaHito=x=>x===null?'∞':x==='200+'?'200+':x+' €';
+function pintaPrecios(){const c=document.getElementById('precios');
+if(!c.firstChild){
+c.innerHTML='<div class="precio-pista"></div><div class="precio-relleno"></div>';
+opcionesPrecio.forEach((x,idx)=>{const b=document.createElement('button');b.type='button';b.className='hito';b.style.left=(idx*20)+'%';b.dataset.idx=idx;b.innerHTML='<i></i><span></span>';b.onclick=()=>{precioSel=x;pintaPrecios();pinta()};c.appendChild(b)});
+const barra=document.createElement('input');barra.type='range';barra.min=0;barra.max=opcionesPrecio.length-1;barra.step=1;barra.id='precio-rango';barra.oninput=()=>{precioSel=opcionesPrecio[+barra.value];pintaPrecios();pinta()};c.appendChild(barra)}
+const idx=opcionesPrecio.indexOf(precioSel);
+c.querySelector('.precio-relleno').style.width=(idx*20)+'%';
+const barra=document.getElementById('precio-rango');barra.value=idx;barra.setAttribute('aria-label',T[lang].etqPrecio+': '+etiquetaPrecio(precioSel));
+c.querySelectorAll('.hito').forEach((b,i)=>{const x=opcionesPrecio[i];b.classList.toggle('on',i===idx);b.setAttribute('aria-pressed',i===idx);b.setAttribute('aria-label',etiquetaPrecio(x));b.querySelector('span').textContent=etiquetaHito(x)});
+document.getElementById('precio-valor').textContent=etiquetaPrecio(precioSel)}
 function pintaIntereses(){const c=document.getElementById('intereses');c.innerHTML='';
-const cualquiera=document.createElement('button');cualquiera.type='button';cualquiera.textContent=T[lang].cualquiera;cualquiera.setAttribute('aria-pressed',!interesesSel.size);if(!interesesSel.size)cualquiera.className='on';cualquiera.onclick=()=>{interesesSel.clear();pintaIntereses();pinta()};c.appendChild(cualquiera);
-interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesesSel.has(i));if(interesesSel.has(i))b.className='on';b.onclick=()=>{interesesSel.has(i)?interesesSel.delete(i):interesesSel.add(i);pintaIntereses();pinta()};c.appendChild(b)})}
+const cualquiera=document.createElement('button');cualquiera.type='button';cualquiera.textContent=T[lang].cualquiera;cualquiera.setAttribute('aria-pressed',interesSel===null);if(interesSel===null)cualquiera.className='on';cualquiera.onclick=()=>{interesSel=null;pintaIntereses();pinta()};c.appendChild(cualquiera);
+interesesLista.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesSel===i);if(interesSel===i)b.className='on';b.onclick=()=>{interesSel=interesSel===i?null:i;pintaIntereses();pinta()};c.appendChild(b)})}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
@@ -742,18 +766,17 @@ const [c,alt,dto,min]=aplicables[aplicables.length-1];
 return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span> <span class="final">→${Math.round(Math.max(o.p-dto,0))}€</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 const precioEfectivo=o=>{if(!cuponesVigentes||o.t!=='AliExpress')return o.p;const a=cupones.filter(c=>o.p>=c[3]);return a.length?Math.max(o.p-a[a.length-1][2],0):o.p};
 const enPrecio=o=>precioSel===null||(precioSel==='200+'?precioEfectivo(o)>200:precioEfectivo(o)<=precioSel);
-const conTags=o=>!interesesSel.size||[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i));
+const conTags=o=>interesSel===null||(o.tg||[]).includes('int:'+interesSel);
 const claveFranja=()=>precioSel===null||precioSel==='200+'?'200+':precioSel<=20?'0-20':precioSel<=50?'20-50':precioSel<=100?'50-100':'100-200';
-/* Regalo del día de la combinación precio+tags: sin tags manda el
-   general del tope; con tags, el de esa categoría+tope (con varios,
-   el mejor de los ganadores). Si ninguno está marcado en el pool
-   (p. ej. más de 200), manda el de mayor calidad del pool. */
+/* Regalo del día de la combinación precio+tag: sin tag manda el
+   general del tope; con tag, el de esa categoría+tope. Si ninguno
+   está marcado en el pool, manda el de mayor calidad del pool. */
 function eligeDia(pool){if(!pool.length)return null;
-const claves=interesesSel.size?[...interesesSel].map(i=>i+'|'+claveFranja()):[claveFranja()];
+const claves=[interesSel===null?claveFranja():interesSel+'|'+claveFranja()];
 const ganadores=pool.filter(o=>claves.some(c=>(o.dia||[]).includes(c)));
 const base=ganadores.length?ganadores:pool;
 return base.reduce((mejor,o)=>((o.q||0)>(mejor.q||0)?o:mejor),base[0])}
-function tarjeta(o,esDia,idx,total){return `<article class="card ${o.b||''}${esDia?' dia':''}"><div class="foto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="${idx<2?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>${idx===0?`<div class="desliza">${esc(T[lang].desliza)}</div>`:''}<div class="pos">${idx+1} / ${total}</div><div class="info">${esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:''}<div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><h3>${esc(o.n)}</h3>${histHtml(o)}${cuponHtml(o)}<div class="compra"><span class="precio">${fmt(o.p)}</span><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article>`}
+function tarjeta(o,esDia,idx,total){return `<article class="card ${o.b||''}${esDia?' dia':''}"><div class="foto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="${idx<2?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>${idx<total-1?`<div class="desliza">${esc(T[lang].desliza)}</div>`:''}<div class="pos">${idx+1} / ${total}</div><div class="info">${esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:''}<div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><h3>${esc(o.n)}</h3>${histHtml(o)}${cuponHtml(o)}<div class="compra"><span class="precio">${fmt(o.p)}</span><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article>`}
 function pinta(mantener=false){
 const grid=document.getElementById('grid');const indice=mantener&&grid.clientHeight?Math.round(grid.scrollTop/grid.clientHeight):0;
 let lista=ofertas.filter(o=>enPrecio(o)&&conTags(o));
