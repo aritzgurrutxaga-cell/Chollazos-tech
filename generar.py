@@ -655,14 +655,14 @@ main{height:100vh;height:100dvh}
 .card{position:relative;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:radial-gradient(circle at 50% 38%,#ffffff 0,#f7f7f3 58%,#ecece7 100%)}
 .card.dia{background:radial-gradient(circle at 50% 38%,#ffffff 0,#fff7f7 58%,#f3e7e7 100%)}
 .foto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;color:#bbb}
-.foto img{width:100%;height:100%;object-fit:contain;padding:calc(146px + env(safe-area-inset-top)) 18px 252px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.16))}
+.foto img{width:100%;height:100%;object-fit:contain;padding:calc(146px + env(safe-area-inset-top)) 18px 288px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.16))}
 .badge{position:absolute;top:calc(146px + env(safe-area-inset-top));left:14px;z-index:3;padding:5px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.03em;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.16)}
 .badge.minimo,.badge.iguala{background:#15803d}
 .badge.chollazo{background:#e11d48}
 .badge.casi{background:#fde68a;color:#92400e}
 .badge.bajada{background:#64748b}
-.pos{position:absolute;right:14px;bottom:calc(238px + env(safe-area-inset-bottom));z-index:3;background:rgba(23,23,23,.72);color:#fff;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
-.desliza{position:absolute;left:50%;bottom:calc(238px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;color:#525252;background:rgba(255,255,255,.78);border:1px solid rgba(23,23,23,.08);border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:650;backdrop-filter:blur(8px);white-space:nowrap}
+.pos{position:absolute;right:14px;top:calc(146px + env(safe-area-inset-top));z-index:3;background:rgba(23,23,23,.72);color:#fff;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
+.desliza{position:absolute;left:50%;bottom:calc(292px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;color:#525252;background:rgba(255,255,255,.78);border:1px solid rgba(23,23,23,.08);border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:650;backdrop-filter:blur(8px);white-space:nowrap}
 .info{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid rgba(23,23,23,.08);border-radius:22px;padding:14px 15px;box-shadow:0 18px 44px rgba(0,0,0,.18)}
 .dia-banner{display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:750;letter-spacing:.08em;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35;margin-bottom:7px}
 .tienda{color:#737373;font-size:.78rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -685,8 +685,8 @@ a.ver:active{background:#404040;transform:scale(.98)}
 .fin p{margin:0;max-width:340px;line-height:1.5;font-size:.9rem}
 footer{display:none}
 @media(max-height:700px){
- .foto img{padding-bottom:224px}
- .pos,.desliza{bottom:calc(212px + env(safe-area-inset-bottom))}
+ .foto img{padding-bottom:248px}
+ .desliza{bottom:calc(252px + env(safe-area-inset-bottom))}
  .card h3{font-size:1.12rem;-webkit-line-clamp:2}
  .precio{font-size:1.55rem}
  a.ver{min-height:48px}
