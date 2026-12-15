@@ -9,6 +9,7 @@ import html
 import json
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -64,7 +65,51 @@ def precio(titulo):
         return None
 
 
-def tienda(titulo, categorias=""):
+TIENDAS_DOMINIO = [
+    ("amazon.", "Amazon"), ("amzn.", "Amazon"),
+    ("aliexpress.", "AliExpress"), ("s.click.aliexpress", "AliExpress"),
+    ("pccomponentes.", "PcComponentes"), ("mediamarkt.", "MediaMarkt"),
+    ("mi.com", "Xiaomi"), ("xiaomi.", "Xiaomi"), ("miravia.", "Miravia"),
+    ("elcorteingles.", "El Corte Inglés"), ("carrefour.", "Carrefour"),
+    ("lidl.", "Lidl"), ("fnac.", "Fnac"), ("worten.", "Worten"),
+    ("ebay.", "eBay"), ("temu.", "Temu"), ("shein.", "SHEIN"),
+    ("decathlon.", "Decathlon"), ("ikea.", "IKEA"),
+    ("leroymerlin.", "Leroy Merlin"), ("alcampo.", "Alcampo"),
+    ("eroski.", "Eroski"), ("phonehouse.", "Phone House"),
+    ("samsung.", "Samsung"), ("apple.", "Apple"), ("lg.", "LG"),
+    ("sony.", "Sony"), ("movistar.", "Movistar"), ("orange.", "Orange"),
+    ("vodafone.", "Vodafone"), ("yoigo.", "Yoigo"), ("digi.", "Digi"),
+    ("coolmod.", "Coolmod"), ("aussar.", "Aussar"), ("neobyte.", "Neobyte"),
+    ("ldlc.", "LDLC"), ("alternate.", "Alternate"), ("caseking.", "Caseking"),
+    ("cex.", "CeX"), ("game.", "GAME"), ("xtralife.", "Xtralife"),
+    ("banggood.", "Banggood"), ("gearbest.", "Gearbest"),
+    ("dhgate.", "DHgate"), ("wish.", "Wish"), ("etsy.", "Etsy"),
+    ("alibaba.", "Alibaba"), ("taobao.", "Taobao"),
+]
+
+
+def tienda(enlace, titulo="", categorias=""):
+    # Redirecciones de afiliación: la tienda va en la URL destino embebida.
+    destino = urllib.parse.unquote(enlace or "")
+    m = re.search(r"https?://[^\s\"'()]+", destino.split("url(", 1)[-1]) if "url(" in destino else None
+    if m:
+        destino = m.group(0)
+    else:
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(enlace or "").query)
+        for clave in ("url", "u", "ued", "destination", "target"):
+            if qs.get(clave):
+                destino = qs[clave][0]
+                break
+    dominio = urllib.parse.urlparse(destino).netloc.lower()
+    if any(x in dominio for x in ("tradedoubler", "tradetracker", "awin1", "admitad")):
+        dominio = ""
+    for clave, nombre in TIENDAS_DOMINIO:
+        if clave in dominio:
+            return nombre
+    if dominio:
+        etiqueta = dominio.removeprefix("www.").split(".")[0]
+        if etiqueta:
+            return etiqueta.capitalize()
     texto = (titulo + " " + categorias).lower()
     for nombre in ("AliExpress", "Amazon", "MediaMarkt", "PcComponentes",
                    "Xiaomi", "Miravia", "El Corte Inglés", "Carrefour", "Lidl"):
@@ -92,6 +137,28 @@ def categoria(titulo):
 
 
 
+def limpia_afiliacion(url):
+    u = urllib.parse.urlparse(url)
+    qs = {k: v for k, v in urllib.parse.parse_qs(u.query).items()
+          if k not in ("tag", "linkCode", "awc", "origin")
+          and not k.startswith(("utm_", "sv_", "sv1"))}
+    return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(qs, doseq=True)))
+
+
+def resuelve_redireccion(url):
+    class SinRedireccion(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            return None
+    try:
+        req = urllib.request.Request(url, headers=UA, method="GET")
+        with urllib.request.build_opener(SinRedireccion).open(req, timeout=15) as r:
+            return r.headers.get("Location", "") or url
+    except urllib.error.HTTPError as e:
+        return e.headers.get("Location", "") or url
+    except Exception:
+        return url
+
+
 def enlace_tienda(contenido):
     """Primer enlace externo (a la tienda) del contenido, sin afiliación ajena."""
     for href in re.findall(r'href="([^"]+)"', contenido or ""):
@@ -100,12 +167,16 @@ def enlace_tienda(contenido):
             continue
         u = urllib.parse.urlparse(href)
         qs = urllib.parse.parse_qs(u.query)
-        if "awin1.com" in u.netloc and qs.get("ued"):
-            return qs["ued"][0]
-        if "amazon." in u.netloc:
-            qs.pop("tag", None); qs.pop("linkCode", None)
-            return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(qs, doseq=True)))
-        return href
+        for clave in ("ued", "url", "u"):
+            if qs.get(clave) and qs[clave][0].startswith("http"):
+                return limpia_afiliacion(qs[clave][0])
+        if "url(" in href:
+            m = re.search(r"url\((https?%3A[^)]+)\)", href)
+            if m:
+                return limpia_afiliacion(urllib.parse.unquote(m.group(1)))
+        if any(x in u.netloc for x in ("awin1.com", "tradedoubler.com", "tradetracker.net", "admitad.com")):
+            return limpia_afiliacion(resuelve_redireccion(href))
+        return limpia_afiliacion(href)
     return ""
 
 
@@ -162,7 +233,7 @@ def recoge():
                 continue
             ofertas.append({
                 "n": limpia(titulo), "c": categoria(titulo),
-                "t": tienda(titulo, cats), "p": p, "u": enlace,
+                "t": tienda(enlace, titulo, cats), "p": p, "u": enlace,
                 "f": fecha[:10],
             })
         if ofertas:
@@ -217,7 +288,7 @@ const fmt=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function pinta(){const q=document.getElementById('busca').value.toLowerCase();
 document.getElementById('grid').innerHTML=ofertas.filter(o=>(cat==='Todo'||o.c===cat)&&o.n.toLowerCase().includes(q))
-.map(o=>`<article class="card"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(o.c)}</div><div><span class="precio">${fmt(o.p)}</span></div><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">Ver oferta</a></article>`).join('')||'<p>Sin resultados.</p>'}
+.map(o=>`<article class="card"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(o.c)}</div><div><span class="precio">${fmt(o.p)}</span></div><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">Ver en ${esc(o.t)}</a></article>`).join('')||'<p>Sin resultados.</p>'}
 document.getElementById('busca').oninput=pinta;pinta();
 document.getElementById('cupones').innerHTML=cupones.map(([c,d])=>`<div class="cupon"><div><div class="codigo">${c}</div><div class="tienda">${d}</div></div><button class="copiar" onclick="navigator.clipboard.writeText('${c}');this.textContent='¡Copiado!'">Copiar</button></div>`).join('');
 </script></body></html>
