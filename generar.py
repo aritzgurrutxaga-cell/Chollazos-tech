@@ -709,7 +709,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .intereses button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
 .fcuenta{align-self:center;color:#8a8a8a;font-size:.74rem;margin-left:2px;white-space:nowrap}
 /* Regalo random: banner compacto, entero al abrir en móvil */
-.random{background:#fffafa;border:2px solid #f3c2c2;border-radius:16px;padding:16px 14px;margin:0 0 4px}
+.random{background:#fffdfd;border:1px solid #f0d8d8;border-radius:18px;padding:16px 14px;margin:0 0 4px;box-shadow:0 10px 30px rgba(120,40,40,.045)}
 .random-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .random h2{font-size:1.15rem}
 .rango{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
@@ -735,11 +735,13 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
    «🎲 Regalo random [Pulsa para otro]». La acción dice sin rodeos
    que hay que pulsar ahí para ver el siguiente regalo, con el
    efecto de pulsar y la háptica de siempre. */
-.random-cab h2{flex:1;width:100%;min-width:0}.random-titbtn{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:8px;min-height:52px;padding:6px 6px 6px 13px;border:2px solid #f3c2c2;border-radius:999px;background:#fff;color:#171717;font:inherit;font-size:1.08rem;font-weight:800;letter-spacing:-.02em;cursor:pointer;box-shadow:0 4px 14px rgba(200,30,30,.10);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .2s ease}
-.random-titbtn:hover{border-color:#f0a3a3;box-shadow:0 6px 18px rgba(200,30,30,.16)}
-.random-titbtn:active{transform:scale(.94)}
-.tit-otro{margin-left:auto;background:#c81e1e;color:#fff;border-radius:999px;padding:8px 12px;font-size:.88rem;font-weight:800;white-space:nowrap}
-@media(max-width:430px){.random-titbtn{gap:6px;padding-left:11px;font-size:1rem}.tit-otro{padding:8px 10px;font-size:.82rem}}
+.random-cab h2{flex:1;width:100%;min-width:0;margin:0;font-weight:500}.random-titbtn{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:8px;min-height:50px;padding:5px 5px 5px 14px;border:1px solid #efd3d3;border-radius:999px;background:rgba(255,255,255,.78);color:#3f3a3a;font:inherit;font-size:1rem;font-weight:500;letter-spacing:.005em;cursor:pointer;box-shadow:0 3px 12px rgba(200,30,30,.055);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,border-color .25s ease,background .25s ease;animation:tit-respira 2.9s ease-in-out infinite}
+.random-titbtn:hover{border-color:#e8b8b8;background:#fff;box-shadow:0 5px 16px rgba(200,30,30,.09)}
+.random-titbtn:active{transform:scale(.965)}
+.tit-otro{margin-left:auto;background:#fdf0f0;color:#b91c1c;border:1px solid #f3cccc;border-radius:999px;padding:7px 11px;font-size:.84rem;font-weight:600;letter-spacing:.01em;white-space:nowrap;animation:accion-pulso 2.9s ease-in-out infinite;will-change:transform,box-shadow}
+@keyframes tit-respira{0%,100%{border-color:#efd3d3;box-shadow:0 3px 12px rgba(200,30,30,.045)}50%{border-color:#e9bcbc;box-shadow:0 5px 18px rgba(200,30,30,.10)}}
+@keyframes accion-pulso{0%,100%{transform:translateY(0) scale(1);box-shadow:0 0 0 rgba(200,30,30,0)}50%{transform:translateY(-.5px) scale(1.025);box-shadow:0 3px 10px rgba(200,30,30,.12)}}
+@media(max-width:430px){.random-titbtn{gap:6px;padding-left:12px;font-size:.97rem}.tit-otro{padding:7px 9px;font-size:.8rem}}
 .dado-btn{display:inline-block;will-change:transform;animation:invita 2.6s ease-in-out infinite}
 @keyframes invita{0%,100%{transform:rotate(0) scale(1)}8%{transform:rotate(-22deg) scale(1.3)}16%{transform:rotate(18deg) scale(1.22)}24%{transform:rotate(-8deg) scale(1.08)}32%{transform:rotate(0) scale(1)}}
 .random-titbtn.gira .dado-btn{animation:dado .9s cubic-bezier(.22,1,.36,1)}
@@ -779,7 +781,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 @keyframes flota{0%{opacity:0;transform:translateY(14px) scale(.985);filter:blur(5px)}55%{opacity:1;filter:blur(0)}78%{transform:translateY(-2px) scale(1.004)}100%{opacity:1;transform:none;filter:none}}
 .rfoto img{animation:foto 1.9s cubic-bezier(.16,1,.3,1) both}
 @keyframes foto{0%{transform:scale(1.15) rotate(.6deg)}62%{transform:scale(1.018) rotate(-.15deg)}100%{transform:scale(1) rotate(0)}}
-@media(prefers-reduced-motion:reduce){.rres.cambio,.rres.cambio::before,.rcard,.rcard .rtop,.rcard .cupon-card,.rcard .racciones,.rfoto img,.dado-btn,.random-titbtn.gira .dado-btn,.rres.pulso::after{animation:none}.rres,.random-titbtn{transition:none}.random-titbtn:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.rres.cambio,.rres.cambio::before,.rcard,.rcard .rtop,.rcard .cupon-card,.rcard .racciones,.rfoto img,.dado-btn,.random-titbtn,.random-titbtn.gira .dado-btn,.tit-otro,.rres.pulso::after{animation:none}.rres,.random-titbtn{transition:none}.random-titbtn:active{transform:none}}
 .rfoto{position:relative;flex:none;width:124px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#bbb;overflow:hidden}
 .rfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
 .rinfo{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
