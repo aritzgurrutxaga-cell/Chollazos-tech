@@ -15,6 +15,22 @@ El generador prueba la API REST de WordPress de la fuente, luego su RSS
 y por último la portada, respetando `robots.txt`, y regenera `index.html`
 con las ofertas recientes que llevan precio en el título.
 
+## Regalos del día
+
+Arriba de la web se destaca el mejor chollo del día en cada franja de
+precio: hasta 20 €, 20–40 €, 40–100 € y más de 100 € (precio con cupón
+AliExpress cuando aplica). La elección es automática al regenerar, por
+calidad de la oferta: distintivo de mínimo visto/chollazo, descuento
+frente al precio habitual, ahorro, bajada reciente y recencia.
+
+Para fijar una franja a mano un día concreto, edita
+`regalo_del_dia.json`: pon `fecha` de hoy (`AAAA-MM-DD`) y el `id` de la
+oferta en su franja (`hasta20`, `20-40`, `40-100`, `mas100`). El `id`
+sale en el registro de `generar.py` («Regalo del día … [id: …]») y en los
+datos de la página. La elección manual tiene prioridad si esa oferta
+sigue hoy entre las recogidas y dentro de su franja; si no, esa franja
+se elige automáticamente.
+
 ## Refresco diario automático
 
 Hay que crear en este repo el archivo `.github/workflows/actualizar.yml`
@@ -50,7 +66,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add index.html historico_precios.json
+          git add index.html historico_precios.json regalo_del_dia.json
           if git diff --cached --quiet; then
             echo "Sin cambios"
             exit 0
