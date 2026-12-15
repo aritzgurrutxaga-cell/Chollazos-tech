@@ -18,7 +18,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 BASE = "https://nolodejesescapar.com"
-UA = {"User-Agent": "ChollazosTech/1.0 (+https://aritzgurrutxaga-cell.github.io/Chollazos-tech/)"}
+UA = {"User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)"}
 OUT = Path(__file__).with_name("index.html")
 MAX_OFERTAS = 60
 
@@ -281,7 +281,7 @@ def recoge():
 
 
 PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chollazos tech — ofertas agresivas de móviles y tecnología</title>
+<title>MerkeMerke — chollos de móviles y tecnología</title>
 <meta name="description" content="Ofertas agresivas de móviles y tecnología en España y códigos de descuento de AliExpress, actualizados a diario.">
 <style>
 *{box-sizing:border-box}
@@ -321,8 +321,8 @@ footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.foto{height:130px}.card{padding:10px}.precio{font-size:1.35rem}h1{font-size:1.8rem}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.foto{height:190px}}
 </style></head><body>
-<header><h1>🔥 Chollazos <span>tech</span></h1>
-<p class="sub">Ofertas agresivas de móviles y tecnología en España</p>
+<header><h1>🔥 Merke<span>Merke</span></h1>
+<p class="sub">Merke es «barato» en euskera. Chollos de móviles y tecnología en España</p>
 <p class="fecha">Actualizado: __FECHA__ · El precio final y la disponibilidad se confirman en la tienda.</p></header>
 <main>
 <section id="seccion-cupones">
@@ -339,7 +339,7 @@ footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
 <div class="filtros" id="filtros"></div>
 <div class="grid" id="grid"></div>
 </main>
-<footer>Chollazos tech · Los precios y cupones pueden caducar o agotarse sin aviso.</footer>
+<footer>MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.</footer>
 <script>
 const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];

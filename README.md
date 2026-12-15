@@ -1,4 +1,4 @@
-# Chollazos tech
+# MerkeMerke (merkemerke.com)
 
 Ofertas recogidas de [nolodejesescapar.com](https://nolodejesescapar.com/)
 (producto, precio del título, tienda, enlace a la tienda y foto destacada
