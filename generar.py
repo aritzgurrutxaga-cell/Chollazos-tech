@@ -304,10 +304,19 @@ input:focus{outline:2px solid #fbbf24;border-color:#fbbf24}
 .precio{font-size:1.7rem;font-weight:800;color:#f43f5e}
 a.ver{margin-top:auto;display:inline-block;text-align:center;background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;font-weight:700;padding:11px 16px;border-radius:999px;text-decoration:none}
 .card .fila{margin:8px 0 12px}
-h2{margin:36px 0 12px;color:#1e293b}
-.cupon{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px dashed #fbbf24;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(251,191,36,.12)}
-.codigo{font-family:monospace;font-size:1.2rem;font-weight:800;color:#d97706}
-.copiar{background:#14b8a6;border:0;color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer}
+h2{margin:26px 0 6px;color:#1e293b}
+.condiciones{color:#94a3b8;font-size:.85rem;margin:0 0 14px}
+#cupones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cupon{background:#fff;border:2px dashed #fbbf24;border-radius:18px;padding:14px;text-align:center;box-shadow:0 2px 10px rgba(251,191,36,.12);display:flex;flex-direction:column;gap:4px}
+.cupon .dto{font-size:1.7rem;font-weight:800;color:#f43f5e}
+.cupon .desde{color:#64748b;font-size:.9rem}
+.codigo{font-family:monospace;font-size:1.15rem;font-weight:800;color:#d97706;background:#fffbeb;border-radius:10px;padding:7px 4px;letter-spacing:.5px}
+.cupon .alt{color:#94a3b8;font-size:.78rem}
+.copiar{margin-top:auto;background:#14b8a6;border:0;color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;font-size:.95rem}
+.copiar:active{transform:scale(.97)}
+.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.extra .cupon{border-style:solid;border-color:#bae6fd;text-align:left}
+.extra .dto{font-size:1.25rem;color:#0284c7}
 footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.foto{height:130px}.card{padding:10px}.precio{font-size:1.35rem}h1{font-size:1.8rem}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.foto{height:190px}}
@@ -316,17 +325,24 @@ footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
 <p class="sub">Ofertas agresivas de móviles y tecnología en España</p>
 <p class="fecha">Actualizado: __FECHA__ · El precio final y la disponibilidad se confirman en la tienda.</p></header>
 <main>
+<section id="seccion-cupones">
+<h2>🎟️ Cupones AliExpress — Ofertas de Nieve</h2>
+<p class="condiciones">Hasta el <strong>18 de diciembre a las 23:59</strong> o hasta agotar cupones. Pedidos enviados a España, solo productos con sello <strong>Promo</strong>, no acumulables ni válidos en productos virtuales. Pega el código al pagar.</p>
+<div id="cupones"></div>
+<div class="extra">
+<div class="cupon"><div class="dto">−10 € extra con Klarna</div><div class="desde">En AliExpress pagando con Klarna en compras desde 99 €, además del cupón.</div></div>
+<div class="cupon"><div class="dto">MediaMarkt: 10 €</div><div class="desde">Cupón de 10 € al suscribirte a su newsletter, para tu primera compra en 30 días en productos vendidos y enviados por MediaMarkt. Sin código público: te lo envían por email.</div></div>
+</div>
+</section>
+<h2>🔥 Ofertas de hoy</h2>
 <input id="busca" type="search" placeholder="Buscar móvil, auriculares, consola…">
 <div class="filtros" id="filtros"></div>
 <div class="grid" id="grid"></div>
-<h2>🎟️ Códigos AliExpress — Ofertas de Nieve (15–18 dic)</h2>
-<div id="cupones"></div>
-<p class="fecha">Válidos en pedidos enviados a España, productos con etiqueta Promo. Introduce el código antes de pagar y comprueba su vigencia.</p>
 </main>
 <footer>Chollazos tech · Los precios y cupones pueden caducar o agotarse sin aviso.</footer>
 <script>
 const ofertas=__OFERTAS__;
-const cupones=[["SNNES02","2 € desde 19 €"],["SNNES07","7 € desde 59 €"],["SNNES13","13 € desde 109 €"],["SNNES29","29 € desde 239 €"],["SNNES39","39 € desde 329 €"]];
+const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let cat="Todo";
 const cats=["Todo",...new Set(ofertas.map(o=>o.c))];
 const f=document.getElementById('filtros');
@@ -337,7 +353,9 @@ function pinta(){const q=document.getElementById('busca').value.toLowerCase();
 document.getElementById('grid').innerHTML=ofertas.filter(o=>(cat==='Todo'||o.c===cat)&&o.n.toLowerCase().includes(q))
 .map(o=>`<article class="card"><div class="foto">📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">Ver en ${esc(o.t)}</a></article>`).join('')||'<p>Sin resultados.</p>'}
 document.getElementById('busca').oninput=pinta;pinta();
-document.getElementById('cupones').innerHTML=cupones.map(([c,d])=>`<div class="cupon"><div><div class="codigo">${c}</div><div class="tienda">${d}</div></div><button class="copiar" onclick="navigator.clipboard.writeText('${c}');this.textContent='¡Copiado!'">Copiar</button></div>`).join('');
+if(new Date()>new Date('2026-12-18T23:59:59'))document.getElementById('seccion-cupones').style.display='none';
+async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent='¡Copiado! ✓';setTimeout(()=>btn.textContent='Copiar código',1800)}
+document.getElementById('cupones').innerHTML=cupones.map(([c,alt,dto,min])=>`<div class="cupon"><div class="dto">−${dto} €</div><div class="desde">en compras desde ${min} €</div><div class="codigo">${c}</div><div class="alt">Si no entra, prueba ${alt}</div><button class="copiar" onclick="copiar(this,'${c}')">Copiar código</button></div>`).join('');
 </script></body></html>
 """
 
