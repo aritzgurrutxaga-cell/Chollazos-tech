@@ -129,12 +129,54 @@ def categoria(titulo):
         ("Hogar", r"robot|aspirador|freidora|calefactor|hidrolimpiadora|enchuf|limpiacristales|cadenas de nieve|cama|colchón|sofá|silla|mesa|lámpara|taladro|herramienta|pistola de aire|cocina|cafetera|batidora|microondas|chocolate|vino|cerveza"),
         ("Deporte", r"cuerda para saltar|mancuernas|pesas|yoga|esterilla|balón|balon|raqueta|tienda de campaña|senderismo|camping|patinete|bicicleta|ebike|scooter|zapatillas"),
         ("Ropa", r"camiseta|pantalón|pantalon|zapatos|chaqueta|abrigo|sudadera|jersey|calcetines|ropa interior|bañador|mochila|gafas de sol"),
-        ("Tech", r"redmi|iphone|pixel|galaxy|poco|smartphone|móvil|oneplus|nothing phone|smart tv|televisor|tv|qled|oled|auricular|altavoz|barra de sonido|airpods|buds|portátil|monitor|ssd|teclado|ratón|mini pc|ordenador|tablet|ipad|nintendo|playstation|ps5|xbox|consola|videojuego|cockpit|smartwatch|reloj|pulsera|airtag|cepillo de dientes|masajeador"),
+        ("Tech", r"redmi|iphone|pixel|galaxy|poco|smartphone|móvil|oneplus|nothing phone|smart tv|televisor|\btv\b|qled|oled|auricular|altavoz|barra de sonido|airpods|buds|portátil|monitor|ssd|teclado|ratón|mini pc|ordenador|tablet|ipad|nintendo|playstation|ps5|xbox|consola|videojuego|cockpit|smartwatch|reloj|pulsera|airtag|cepillo de dientes|masajeador"),
     ]
     for nombre, patron in reglas:
         if re.search(patron, t):
             return nombre
     return "Tech"
+
+
+def etiquetas(titulo):
+    """Etiquetas múltiples para el buscador inteligente local."""
+    t = titulo.lower()
+    tg = set()
+    cats = {
+        "ropa": r"camiseta|pantalón|pantalon|chaqueta|abrigo|sudadera|jersey|vestido|falda|zapatillas|zapatos|calcetines|gorra|bufanda|guantes|bañador|bikini|mochila|bolso|cartera",
+        "tech": r"smartphone|móvil|iphone|galaxy|redmi|auricular|altavoz|smart tv|televisor|portátil|tablet|consola|nintendo|playstation|xbox|smartwatch|monitor|teclado|ratón|ssd|airpods|buds",
+        "hogar": r"robot|aspirador|freidora|cafetera|batidora|lámpara|colchón|sofá|silla|mesa|cocina|enchuf|calefactor|taladro|herramienta",
+        "deporte": r"mancuernas|pesas|yoga|esterilla|balón|raqueta|bicicleta|patinete|scooter|senderismo|camping|zapatillas",
+        "belleza": r"maquillaje|crema|sérum|serum|perfume|colonia|plancha de pelo|secador|afeitadora|cepillo de dientes",
+        "juguetes": r"lego|juguete|peluche|muñeca|juego de mesa|puzzle|calendario de adviento",
+        "libros": r"libro|ebook|kindle|cómic|novela",
+        "comida": r"chocolate|vino|cerveza|café|jamón|queso",
+    }
+    for nombre, patron in cats.items():
+        if re.search(patron, t):
+            tg.add("cat:" + nombre)
+    if re.search(r"mujer|para ella|vestido|falda|bikini|bolso|maquillaje", t):
+        tg.add("dest:ella")
+    if re.search(r"hombre|para él|afeitadora|cartera|gorra", t):
+        tg.add("dest:el")
+    if re.search(r"niños|niñas|infantil|bebé|lego|juguete|peluche", t):
+        tg.add("dest:ninos"); tg.add("edad:infantil")
+    if not any(x.startswith("dest:") for x in tg):
+        tg.add("dest:unisex")
+    if not any(x.startswith("edad:") for x in tg):
+        tg.add("edad:adulto")
+    intereses = {
+        "musica": r"auricular|altavoz|barra de sonido|guitarra|piano",
+        "gaming": r"nintendo|playstation|ps5|xbox|consola|videojuego|cockpit|teclado|ratón",
+        "cocina": r"freidora|cafetera|batidora|cocina|microondas",
+        "fitness": r"mancuernas|pesas|yoga|esterilla|smartwatch|pulsera",
+        "lectura": r"libro|kindle|ebook",
+    }
+    for nombre, patron in intereses.items():
+        if re.search(patron, t):
+            tg.add("int:" + nombre)
+    for palabra in re.findall(r"[a-záéíóúñ]{4,}", t):
+        tg.add("kw:" + palabra)
+    return sorted(tg)
 
 
 def limpia_afiliacion(url):
@@ -281,7 +323,7 @@ def recoge():
             ofertas.append({
                 "n": limpia(titulo), "c": categoria(titulo),
                 "t": nombre_tienda, "p": p, "u": enlace,
-                "f": fecha[:10], "i": imagen,
+                "f": fecha[:10], "i": imagen, "tg": etiquetas(titulo),
                 "_k": clave, "_amb": ambigua,
             })
         if ofertas:
@@ -477,7 +519,7 @@ def distintivos(ofertas, historico, hoy):
     return Counter(o["b"] for o in ofertas if o["b"])
 
 
-PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+PLANTILLA = r"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>MerkeMerke — ideas de regalo al mejor precio</title>
 <meta name="description" content="Ideas de regalo para él, para ella, niños, hogar y tech, con los mejores precios y códigos de descuento, actualizadas a diario.">
@@ -561,6 +603,11 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
  .card h3{font-size:.88rem}
 }
 
+.smart{margin-bottom:4px}.smart h2{margin:2px 2px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips:empty{margin:0}
+.chip{min-height:36px;padding:7px 11px;border-radius:999px;border:1px solid #171717;background:#171717;color:#fff;font-size:.82rem;font-weight:650;cursor:pointer;font-family:inherit}
+.chip:active{transform:scale(.96)}
+.aviso{color:#92400e;font-size:.85rem;margin:8px 2px 0}.aviso:empty{margin:0}
 /* Regalo random */
 .random{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:14px;margin:12px 0 4px}
 .random h2{font-size:1.05rem}
@@ -571,7 +618,11 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .presus button.on{background:#c81e1e;border-color:#c81e1e;color:#fff}
 .rango{display:flex;align-items:center;gap:10px;margin-top:6px}
 .rango output{font-weight:800;color:#c81e1e;min-width:52px;text-align:right;font-size:1rem}
-.rango input[type=range]{flex:1;min-width:0;width:auto;min-height:44px;padding:0;border:0;background:none;accent-color:#c81e1e}
+.rango input[type=range]{flex:1;min-width:0;width:auto;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#c81e1e;appearance:auto;-webkit-appearance:auto;cursor:pointer}
+.rango input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#fecaca}
+.rango input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
+.rango input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rdisp{color:#8a8a8a;font-size:.78rem;margin:2px 0 10px}
 .sorpresa{width:100%;min-height:54px;border:0;border-radius:14px;background:#c81e1e;color:#fff;font-size:1.02rem;font-weight:750;cursor:pointer;font-family:inherit}
 .sorpresa:active{transform:scale(.98);background:#a81616}
@@ -596,7 +647,9 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <p class="sub" id="sub"></p>
 </header>
 <main>
+<section class="smart" aria-labelledby="tit-smart"><h2 id="tit-smart"></h2>
 <input id="busca" type="search" enterkeyhint="search" autocomplete="off">
+<div class="chips" id="chips"></div><p class="aviso" id="aviso" aria-live="polite"></p></section>
 <section class="random" aria-labelledby="tit-random">
 <h2 id="tit-random"></h2>
 <p class="rsub" id="sub-random"></p>
@@ -617,8 +670,8 @@ const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","S
 let cat="Todo";
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',randomTit:'🎲 Regalo random',randomSub:'Elige presupuesto y te proponemos un regalo al azar.',hasta:x=>'Hasta '+x+' €',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:(n,x)=>n+' regalos hasta '+x+' €',sinRandom:x=>'Ningún regalo hasta '+x+' €. Sube el presupuesto.',busca:'Buscar regalos: para él, niños, tech…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],cats:{Todo:'Todo',Chollazos:'Chollazos',Minimos:'Mínimos',Novedades:'Novedades','Para él':'Para él','Para ella':'Para ella',Niños:'Niños',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',randomTit:'🎲 Ausazko oparia',randomSub:'Aukeratu aurrekontua eta ausazko opari bat proposatuko dizugu.',hasta:x=>x+' € arte',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:(n,x)=>n+' opari '+x+' € arte',sinRandom:x=>'Oparirik ez '+x+' € arte. Igo aurrekontua.',busca:'Bilatu opariak: berarentzat, haurrak, tech…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],cats:{Todo:'Guztiak',Chollazos:'Eskaintza handiak',Minimos:'Minimoak',Novedades:'Berriak','Para él':'Gizonentzat','Para ella':'Emakumeentzat',Niños:'Haurrak',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',randomTit:'🎲 Regalo random',randomSub:'Elige presupuesto y te proponemos un regalo al azar.',hasta:x=>'Hasta '+x+' €',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:(n,x)=>n+' regalos hasta '+x+' €',sinRandom:x=>'Ningún regalo hasta '+x+' €. Sube el presupuesto.',busca:'Ej.: regalo de 30 €, ropa para una chica de 17 años',titSmart:'Dime para quién es',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],cats:{Todo:'Todo',Chollazos:'Chollazos',Minimos:'Mínimos',Novedades:'Novedades','Para él':'Para él','Para ella':'Para ella',Niños:'Niños',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',randomTit:'🎲 Ausazko oparia',randomSub:'Aukeratu aurrekontua eta ausazko opari bat proposatuko dizugu.',hasta:x=>x+' € arte',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:(n,x)=>n+' opari '+x+' € arte',sinRandom:x=>'Oparirik ez '+x+' € arte. Igo aurrekontua.',busca:'Adib.: 30 €-ko oparia, arropa 17 urteko neska batentzat',titSmart:'Esan norentzat den',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],cats:{Todo:'Guztiak',Chollazos:'Eskaintza handiak',Minimos:'Minimoak',Novedades:'Berriak','Para él':'Gizonentzat','Para ella':'Emakumeentzat',Niños:'Haurrak',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const especiales=["Chollazos","Minimos","Novedades"];
 const cats=["Todo",...especiales,...new Set(ofertas.map(o=>o.c))];
@@ -635,8 +688,76 @@ const aplicables=cupones.filter(c=>o.p>=c[3]);
 if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 const [c,alt,dto,min]=aplicables[aplicables.length-1];
 return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span> <span class="final">→${Math.round(Math.max(o.p-dto,0))}€</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
+/*PARSER-INICIO*/
+const normS=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const NUM={cinco:5,diez:10,quince:15,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,hamar:10,hogei:20,hogeita:20,berrogei:40,berrogeita:40,hirurogei:60,laurogei:80,ehun:100};
+const SIN={ropa:['ropa','arropa','camiseta','vestido','zapatillas','chaqueta'],tech:['tech','tecnologia','movil','auriculares','aurikularrak','ordenador','tablet','consola'],hogar:['hogar','etxea','cocina','sukaldea','lampara'],deporte:['deporte','kirola','fitness','yoga','bicicleta'],belleza:['belleza','edertasuna','perfume','maquillaje','crema'],juguetes:['juguete','juguetes','jostailu','jostailua','lego','peluche'],libros:['libro','libros','liburu','liburua','lectura'],comida:['comida','janaria','chocolate','vino']};
+function parseSmart(txt){
+ const q=' '+normS(txt)+' ';const f={};
+ const numDe=s=>{const m=s.match(/\d+(?:[.,]\d+)?/);if(m)return parseFloat(m[0].replace(',','.'));for(const k in NUM)if(new RegExp('\\b'+k+'\\b').test(s))return NUM[k];return null};
+ let m=q.match(/entre\s+(\S+(?:\s+\S+)?)\s+y\s+(\S+)/);
+ if(m){f.min=numDe(m[1]);f.max=numDe(m[2])}
+ else{m=q.match(/(?:hasta|maximo|menos de|por|de|arte|gehienez)\s+([a-z0-9.,]+)(?:\s*(?:€|euros?|euro))?/);
+  if(m&&numDe(m[1])!==null&&(q.includes('€')||q.includes('euro')||/hasta|maximo|menos/.test(q)))f.max=numDe(m[1]);
+  else{const mm=q.match(/(\d+(?:[.,]\d+)?)\s*(?:€|euros?)/);if(mm)f.max=parseFloat(mm[1].replace(',','.'))}}
+ const edad=q.match(/(\d{1,2})\s*(?:anos|urte)/);if(edad){const e=+edad[1];f.edad=e<3?'bebe':e<13?'infantil':e<18?'adolescente':'adulto';f.edadNum=e}
+ if(/\b(chica|mujer|ella|madre|abuela|hermana|novia|neska|emakumea|ama|amona|arreba)\b/.test(q))f.dest='ella';
+ if(/\b(chico|hombre|padre|abuelo|hermano|novio|mutila|gizona|aita|aitona|anaia)\b/.test(q))f.dest='el';
+ if(/\b(nino|nina|ninos|bebes?|haurra|haurrak|umea)\b/.test(q)){f.dest='ninos';if(!f.edad)f.edad='infantil'}
+ if(/\b(padre|madre|abuelo|abuela|aita|ama|aitona|amona)\b/.test(q)&&!f.edad)f.edad='adulto';
+ f.cats=[];f.noCats=[];
+ for(const c in SIN){for(const s of SIN[c]){if(q.includes(' '+s)){if(new RegExp('(no|nada de|sin|ez)\\s+(?:quiero\\s+)?'+s).test(q))f.noCats.push(c);else if(!f.cats.includes(c))f.cats.push(c);break}}}
+ for(const t of['amazon','aliexpress','mediamarkt','pccomponentes','fnac','lidl'])if(q.includes(t))f.tienda=t;
+ if(/olentzero/.test(q))f.ocasion='Olentzero';else if(/cumpleanos|urtebetetzea/.test(q))f.ocasion='cumpleaños';else if(/navidad|gabonak|reyes|erregeak/.test(q))f.ocasion='Navidad';
+ f.kws=normS(txt).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!['quiero','regalo','para','hasta','euros','euro','anos','opari','oparitu'].includes(w));
+ return f}
+function smartActivo(f){return f&&(f.max||f.min||f.dest||f.edad||f.cats.length||f.noCats.length||f.tienda)}
+function puntua(o,f,relajar){
+ const pe=precioEfectivo(o);let s=0;const tg=o.tg||[];
+ if(f.max&&pe>f.max*(relajar>=3?1.2:1))return -1;
+ if(f.min&&pe<f.min)return -1;
+ if(f.max)s+=30*(1-pe/f.max);
+ if(f.cats.length){if(f.cats.some(c=>tg.includes('cat:'+c)))s+=40;else if(relajar<2)return -1}
+ if(f.noCats.some(c=>tg.includes('cat:'+c)))return -1;
+ if(f.dest){if(tg.includes('dest:'+f.dest))s+=30;else if(tg.includes('dest:unisex'))s+=8;else if(relajar<1)return -1}
+ if(f.edad){if(tg.includes('edad:'+f.edad))s+=25;else if(f.edad==='adolescente'&&tg.includes('edad:adulto'))s+=10;else if(relajar<1)return -1}
+ if(f.tienda){if(normS(o.t).includes(f.tienda))s+=20;else return -1}
+ for(const k of f.kws)if(tg.includes('kw:'+k)||normS(o.n).includes(k))s+=6;
+ if(o.b==='minimo'||o.b==='chollazo')s+=15;else if(o.b)s+=7;
+ return s}
+function buscaSmart(f){
+ for(let r=0;r<=3;r++){
+  const res=ofertas.map(o=>[puntua(o,f,r),o]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]);
+  const vistos={};const lista=[];
+  for(const[,o] of res){vistos[o.t]=(vistos[o.t]||0)+1;if(vistos[o.t]<=8)lista.push(o)}
+  if(lista.length)return{lista,relajado:r}}
+ return{lista:[],relajado:3}}
+/*PARSER-FIN*/
+let filtrosSmart=null;
+function chipsHtml(){
+ const c=document.getElementById('chips');const f=filtrosSmart;
+ if(!smartActivo(f)){c.innerHTML='';return}
+ const chips=[];
+ if(f.max)chips.push(['max','≤ '+f.max+' €']);
+ if(f.min)chips.push(['min','≥ '+f.min+' €']);
+ if(f.dest)chips.push(['dest',{ella:'Para ella',el:'Para él',ninos:'Niños'}[f.dest]]);
+ if(f.edad)chips.push(['edad',f.edadNum?f.edadNum+' años':f.edad]);
+ f.cats.forEach(x=>chips.push(['cat:'+x,x]));
+ f.noCats.forEach(x=>chips.push(['noCat:'+x,'sin '+x]));
+ if(f.tienda)chips.push(['tienda',f.tienda]);
+ if(f.ocasion)chips.push(['ocasion',f.ocasion]);
+ c.innerHTML=chips.map(([k,v])=>`<button class="chip" onclick="quitaChip('${k}')" title="Quitar">${esc(v)} ✕</button>`).join('')}
+function quitaChip(k){const f=filtrosSmart;if(!f)return;
+ if(k.startsWith('cat:'))f.cats=f.cats.filter(x=>x!==k.slice(4));
+ else if(k.startsWith('noCat:'))f.noCats=f.noCats.filter(x=>x!==k.slice(6));
+ else delete f[k];
+ chipsHtml();pinta()}
 function pinta(){const q=document.getElementById('busca').value.toLowerCase();
-let lista=ofertas.filter(o=>o.n.toLowerCase().includes(q));
+let lista;
+if(smartActivo(filtrosSmart)){
+ const r=buscaSmart(filtrosSmart);lista=r.lista;
+ document.getElementById('aviso').textContent=r.relajado===0?'':(lang==='eu'?'Ez dago zehatzik; antzekoak erakusten ditugu.':'Sin resultados exactos; te mostramos alternativas cercanas.');
+}else{document.getElementById('aviso').textContent='';lista=ofertas.filter(o=>o.n.toLowerCase().includes(q))}
 if(cat==='Chollazos')lista=lista.filter(o=>['chollazo','minimo','iguala'].includes(o.b));
 else if(cat==='Minimos')lista=lista.filter(o=>['minimo','iguala','casi'].includes(o.b));
 else if(cat==='Novedades')lista=[...lista].sort((a,b)=>b.f.localeCompare(a.f));
@@ -662,9 +783,9 @@ document.getElementById('rres').innerHTML=`<article class="rcard"><div class="rf
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
 document.getElementById('sub').textContent=t.sub;
-document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-random').textContent=t.randomTit;document.getElementById('sub-random').textContent=t.randomSub;document.getElementById('sorpresa').textContent=t.sorprendeme;pintaPresus();if(regaloRandom)pintaRandom();document.getElementById('busca').placeholder=t.busca;document.getElementById('pie').textContent=t.pie;
+document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-random').textContent=t.randomTit;document.getElementById('sub-random').textContent=t.randomSub;document.getElementById('sorpresa').textContent=t.sorprendeme;pintaPresus();if(regaloRandom)pintaRandom();document.getElementById('busca').placeholder=t.busca;document.getElementById('tit-smart').textContent=t.titSmart;document.getElementById('pie').textContent=t.pie;
 pintaFiltros();pinta()}
-document.getElementById('busca').oninput=pinta;
+document.getElementById('busca').oninput=e=>{filtrosSmart=parseSmart(e.target.value);chipsHtml();pinta()};
 async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;btn.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado')},1800)}
 ponLang(lang);
 </script></body></html>
