@@ -308,19 +308,14 @@ input:focus{outline:2px solid #fbbf24;border-color:#fbbf24}
 a.ver{margin-top:auto;display:inline-block;text-align:center;background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;font-weight:700;padding:11px 16px;border-radius:999px;text-decoration:none}
 .card .fila{margin:8px 0 12px}
 h2{margin:26px 0 6px;color:#1e293b}
-.condiciones{color:#94a3b8;font-size:.75rem;margin:0 0 8px}
-#seccion-cupones h2{font-size:1.05rem;margin:14px 0 4px}
-#cupones{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-.cupon{background:#fff;border:1.5px dashed #fbbf24;border-radius:12px;padding:8px;text-align:center;box-shadow:0 2px 10px rgba(251,191,36,.12);display:flex;flex-direction:column;gap:4px}
-.cupon .dto{font-size:1.1rem;font-weight:800;color:#f43f5e}
-.cupon .desde{color:#64748b;font-size:.75rem}
-.codigo{font-family:monospace;font-size:.92rem;font-weight:800;color:#d97706;background:#fffbeb;border-radius:10px;padding:4px 2px;letter-spacing:.3px}
-.cupon .alt{color:#94a3b8;font-size:.68rem}
-.copiar{margin-top:auto;background:#14b8a6;border:0;color:#fff;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;font-size:.8rem}
+.cupon-card{background:#fffbeb;border:1.5px dashed #fbbf24;border-radius:12px;padding:8px 10px;margin:0 0 12px;font-size:.85rem;color:#92400e}
+.cupon-card .dto{font-weight:800;color:#f43f5e}
+.cupon-card .codigo{font-family:monospace;font-weight:800;color:#d97706;background:#fff;border-radius:8px;padding:2px 6px}
+.cupon-card .alt{color:#94a3b8;font-size:.72rem;display:block;margin-top:2px}
+.cupon-card .final{display:block;margin-top:4px;color:#334155}
+.cupon-card .final strong{color:#059669;font-size:1.05rem}
+.copiar{background:#14b8a6;border:0;color:#fff;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;font-size:.78rem;margin-left:4px}
 .copiar:active{transform:scale(.97)}
-.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
-.extra .cupon{border-style:solid;border-color:#bae6fd;text-align:left}
-.extra .dto{font-size:.95rem;color:#0284c7}
 footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
 .lang{position:absolute;top:14px;right:14px;display:flex;gap:4px}
 .lang button{padding:6px 12px;border-radius:999px;border:2px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;font-weight:700}
@@ -333,15 +328,6 @@ header{position:relative}
 <p class="sub" id="sub"></p>
 <p class="fecha"><span id="actualizado"></span>: __FECHA__ · <span id="aviso-precio"></span></p></header>
 <main>
-<section id="seccion-cupones">
-<h2 id="tit-cupones"></h2>
-<p class="condiciones" id="cond-cupones"></p>
-<div id="cupones"></div>
-<div class="extra">
-<div class="cupon"><div class="dto" id="klarna-tit"></div><div class="desde" id="klarna-txt"></div></div>
-<div class="cupon"><div class="dto">MediaMarkt: 10 €</div><div class="desde" id="mm-txt"></div></div>
-</div>
-</section>
 <h2 id="tit-ofertas"></h2>
 <input id="busca" type="search">
 <div class="filtros" id="filtros"></div>
@@ -354,27 +340,29 @@ const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","S
 let cat="Todo";
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Chollos de tecnología, ropa, hogar y regalos',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',titCupones:'🎟️ Cupones AliExpress — Ofertas de Nieve',cond:'Hasta el <strong>18 de diciembre a las 23:59</strong> o hasta agotar cupones. Solo productos con sello <strong>Promo</strong>, no acumulables ni válidos en productos virtuales. Pega el código al pagar.',klarnaTit:'−10 € extra con Klarna',klarnaTxt:'En AliExpress pagando con Klarna en compras desde 99 €, además del cupón.',mm:'Cupón de 10 € al suscribirte a su newsletter, para tu primera compra en 30 días en productos vendidos y enviados por MediaMarkt. Sin código público: te lo envían por email.',titOfertas:'🔥 Ofertas de hoy',busca:'Buscar chollos: móvil, ropa, regalo…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo',Ropa:'Ropa',Regalos:'Regalos',Belleza:'Belleza',Deporte:'Deporte','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
-eu:{sub:'Teknologia, arropa, etxea eta oparietako eskaintzak',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',titCupones:'🎟️ AliExpress kupoiak — Elur Eskaintzak',cond:'<strong>Abenduaren 18ko 23:59</strong> arte edo kupoiak agortu arte. <strong>Promo</strong> zigilua duten produktuetan bakarrik, ez metagarriak eta ez produktu birtualetan. Itsatsi kodea ordaintzean.',klarnaTit:'−10 € gehiago Klarnarekin',klarnaTxt:'AliExpressen Klarnarekin ordainduta, 99 €-tik gorako erosketetan, kupoiaz gain.',mm:'10 €-ko kupoia newsletterrera harpidetzean, 30 eguneko lehen erosketarako MediaMarktek saldu eta bidalitako produktuetan. Kode publikorik gabe: email bidez bidaltzen dizute.',titOfertas:'🔥 Gaurko eskaintzak',busca:'Bilatu eskaintzak: mugikorra, arropa, oparia…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak',Ropa:'Arropa',Regalos:'Opariak',Belleza:'Edertasuna',Deporte:'Kirola','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
+es:{sub:'Chollos de tecnología, ropa, hogar y regalos',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',cupon:(dto,min)=>'🎟️ Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'🎟️ Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'🔥 Ofertas de hoy',busca:'Buscar chollos: móvil, ropa, regalo…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo',Ropa:'Ropa',Regalos:'Regalos',Belleza:'Belleza',Deporte:'Deporte','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
+eu:{sub:'Teknologia, arropa, etxea eta oparietako eskaintzak',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',cupon:(dto,min)=>'🎟️ AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'🎟️ Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'🔥 Gaurko eskaintzak',busca:'Bilatu eskaintzak: mugikorra, arropa, oparia…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak',Ropa:'Arropa',Regalos:'Opariak',Belleza:'Edertasuna',Deporte:'Kirola','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
 };
 const cats=["Todo",...new Set(ofertas.map(o=>o.c))];
 const f=document.getElementById('filtros');
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function pintaFiltros(){f.innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.textContent=T[lang].cats[c]||c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;pintaFiltros();pinta()};f.appendChild(b)})}
+const cuponesVigentes=new Date()<=new Date('2026-12-18T23:59:59');
+function cuponHtml(o){if(!cuponesVigentes||o.t!=='AliExpress')return'';
+const aplicables=cupones.filter(c=>o.p>=c[3]);
+if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card">${T[lang].falta(fmt(min-o.p),dto)} <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button><span class="alt">${T[lang].siNo(alt)}</span></div>`}
+const [c,alt,dto,min]=aplicables[aplicables.length-1];
+return `<div class="cupon-card">${T[lang].cupon(dto,min)} <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button><span class="alt">${T[lang].siNo(alt)}</span><span class="final">${T[lang].final} <strong>${fmt(Math.max(o.p-dto,0))}</strong> <span class="alt">(${T[lang].estimado})</span></span></div>`}
 function pinta(){const q=document.getElementById('busca').value.toLowerCase();
 document.getElementById('grid').innerHTML=ofertas.filter(o=>(cat==='Todo'||o.c===cat)&&o.n.toLowerCase().includes(q))
-.map(o=>`<article class="card"><div class="foto">📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
-function pintaCupones(){document.getElementById('cupones').innerHTML=cupones.map(([c,alt,dto,min])=>`<div class="cupon"><div class="dto">−${dto} €</div><div class="desde">${T[lang].desde(min)}</div><div class="codigo">${c}</div><div class="alt">${T[lang].siNo(alt)}</div><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`).join('')}
+.map(o=>`<article class="card"><div class="foto">📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
 document.getElementById('sub').textContent=t.sub;document.getElementById('actualizado').textContent=t.actualizado;document.getElementById('aviso-precio').textContent=t.aviso;
-document.getElementById('tit-cupones').textContent=t.titCupones;document.getElementById('cond-cupones').innerHTML=t.cond;
-document.getElementById('klarna-tit').textContent=t.klarnaTit;document.getElementById('klarna-txt').textContent=t.klarnaTxt;document.getElementById('mm-txt').textContent=t.mm;
 document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('busca').placeholder=t.busca;document.getElementById('pie').textContent=t.pie;
-pintaFiltros();pinta();pintaCupones()}
+pintaFiltros();pinta()}
 document.getElementById('busca').oninput=pinta;
-if(new Date()>new Date('2026-12-18T23:59:59'))document.getElementById('seccion-cupones').style.display='none';
 async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;setTimeout(()=>btn.textContent=T[lang].copiar,1800)}
 ponLang(lang);
 </script></body></html>
