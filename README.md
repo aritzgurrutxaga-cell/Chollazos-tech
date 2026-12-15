@@ -15,24 +15,23 @@ El generador prueba la API REST de WordPress de la fuente, luego su RSS
 y por último la portada, respetando `robots.txt`, y regenera `index.html`
 con las ofertas recientes que llevan precio en el título.
 
-## Regalos del día
+## Regalo del día
 
 El regalo del día va dentro del regalo random, no como sección aparte:
-al elegir una franja de precio (hasta 20 €, 20–40 €, 40–100 € o más de
-100 €; precio con cupón AliExpress cuando aplica), la primera propuesta
-es el mejor chollo del día de esa franja, señalado como «Regalo del
-día», y «Otro» da alternativas de la misma franja. La elección es
-automática al regenerar, por
-calidad de la oferta: distintivo de mínimo visto/chollazo, descuento
-frente al precio habitual, ahorro, bajada reciente y recencia.
+es el mejor chollo del día por debajo de 40 € (precio con cupón
+AliExpress cuando aplica) y es la primera propuesta del random cuando
+entra en el presupuesto de la barra, señalado como «Regalo del día»;
+«Otro» da alternativas dentro del mismo presupuesto. La elección es
+automática al regenerar, por calidad de la oferta: distintivo de mínimo
+visto/chollazo, descuento frente al precio habitual, ahorro, bajada
+reciente y recencia.
 
-Para fijar una franja a mano un día concreto, edita
-`regalo_del_dia.json`: pon `fecha` de hoy (`AAAA-MM-DD`) y el `id` de la
-oferta en su franja (`hasta20`, `20-40`, `40-100`, `mas100`). El `id`
-sale en el registro de `generar.py` («Regalo del día … [id: …]») y en los
-datos de la página. La elección manual tiene prioridad si esa oferta
-sigue hoy entre las recogidas y dentro de su franja; si no, esa franja
-se elige automáticamente.
+Para fijarlo a mano un día concreto, edita `regalo_del_dia.json`: pon
+`fecha` de hoy (`AAAA-MM-DD`) y el `id` de la oferta. El `id` sale en
+el registro de `generar.py` («Regalo del día … [id: …]») y en los datos
+de la página. La elección manual tiene prioridad si esa oferta sigue hoy
+entre las recogidas y por debajo de 40 €; si no, se elige
+automáticamente.
 
 ## Refresco diario automático
 
