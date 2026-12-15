@@ -15,24 +15,24 @@ El generador prueba la API REST de WordPress de la fuente, luego su RSS
 y por último la portada, respetando `robots.txt`, y regenera `index.html`
 con las ofertas recientes que llevan precio en el título.
 
-## Regalos del día por franja
+## Regalos del día por precio máximo
 
 El regalo del día va dentro del regalo random, no como sección aparte:
-hay uno por franja de precio (0–20 €, 20–50 €, 50–100 €, 100–200 € y
-200 € o más; precio con cupón AliExpress cuando aplica), el mejor chollo
-de cada franja. Viene precargado al abrir la web y al cambiar de franja,
-señalado como «Regalo del día»; «Otro» da alternativas de la misma
-franja. La elección es automática al regenerar, por calidad de la
+los precios son «hasta», sin mínimo: hay uno por tope (hasta 20 €,
+hasta 50 €, hasta 100 €, hasta 200 € y 200 € o más; precio con cupón
+AliExpress cuando aplica), el mejor chollo hasta ese precio. Viene
+precargado al abrir la web y al cambiar de tope, señalado como «Regalo
+del día»; «Otro» da alternativas hasta ese precio. La elección es automática al regenerar, por calidad de la
 oferta: distintivo de mínimo visto/chollazo, descuento frente al precio
 habitual, ahorro, bajada reciente y recencia.
 
-Para fijar una franja a mano un día concreto, edita
+Para fijar un tope a mano un día concreto, edita
 `regalo_del_dia.json`: pon `fecha` de hoy (`AAAA-MM-DD`) y el `id` de la
-oferta en su franja (`0-20`, `20-50`, `50-100`, `100-200`, `200+`). El
+oferta en su tope (`0-20`, `20-50`, `50-100`, `100-200`, `200+`). El
 `id` sale en el registro de `generar.py` («Regalo del día … [id: …]») y
 en los datos de la página. La elección manual tiene prioridad si esa
-oferta sigue hoy entre las recogidas y dentro de su franja; si no, esa
-franja se elige automáticamente.
+oferta sigue hoy entre las recogidas y bajo ese tope; si no, ese tope
+se elige automáticamente.
 
 ## Refresco diario automático
 

@@ -499,22 +499,23 @@ def distintivos(ofertas, historico, hoy):
     return Counter(o["b"] for o in ofertas if o["b"])
 
 
-# --- Regalos del día por franja de precio ----------------------------------
-# Un regalo del día por franja (0-20, 20-50, 50-100, 100-200, 200+): el
-# mejor chollo de cada una. Va dentro del regalo random, precargado al
-# abrir y al cambiar de franja, señalado como tal; «Otro» da alternativas
-# de la misma franja. La elección es automática al regenerar, salvo que
-# regalo_del_dia.json guarde elecciones manuales para ese día, que tienen
-# prioridad si siguen entre las ofertas de su franja.
+# --- Regalos del día por precio máximo -------------------------------------
+# Los precios son «hasta»: elegir 50 € significa regalos de hasta 50 €,
+# sin mínimo. Un regalo del día por tope (20, 50, 100, 200, 200+): el
+# mejor chollo hasta ese precio (puede repetir en varios topes). Va dentro
+# del regalo random, precargado al abrir y al cambiar de tope, señalado
+# como tal; «Otro» da alternativas hasta ese precio. La elección es
+# automática al regenerar, salvo que regalo_del_dia.json guarde elecciones
+# manuales para ese día, que tienen prioridad si siguen bajo el tope.
 
 REGALO_DIA = Path(__file__).with_name("regalo_del_dia.json")
 FRANJAS_DIA = (
-    # clave, mínimo exclusivo, máximo inclusivo
+    # clave, mínimo exclusivo (ninguno: es «hasta»), máximo inclusivo
     ("0-20", None, 20.0),
-    ("20-50", 20.0, 50.0),
-    ("50-100", 50.0, 100.0),
-    ("100-200", 100.0, 200.0),
-    ("200+", 200.0, None),
+    ("20-50", None, 50.0),
+    ("50-100", None, 100.0),
+    ("100-200", None, 200.0),
+    ("200+", None, None),
 )
 
 
@@ -566,6 +567,7 @@ def elige_regalos_del_dia(ofertas, hoy):
     """Marca o["dia"] con la franja ganadora; devuelve [(franja, oferta, origen)]."""
     manuales = elecciones_manuales(hoy)
     elegidos = []
+    ya_elegidos = set()  # un regalo distinto por tope, sin repetir
     for clave, minimo, maximo in FRANJAS_DIA:
         candidatas = [o for o in ofertas
                       if en_franja(precio_efectivo(o, hoy), minimo, maximo)]
@@ -582,8 +584,11 @@ def elige_regalos_del_dia(ofertas, hoy):
                       f"{id_manual!r} no está hoy en esa franja; "
                       "se elige automáticamente")
         if elegida is None:
-            elegida = max(candidatas, key=lambda o: calidad_dia(o, hoy))
-        elegida["dia"] = clave
+            libres = [o for o in candidatas if o["_k"] not in ya_elegidos]
+            elegida = max(libres or candidatas,
+                          key=lambda o: calidad_dia(o, hoy))
+        elegida.setdefault("dia", []).append(clave)
+        ya_elegidos.add(elegida["_k"])
         elegidos.append((clave, elegida, origen))
     return elegidos
 
@@ -718,7 +723,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
 <section class="random" aria-labelledby="tit-random">
 <div class="random-cab"><h2 id="tit-random"></h2><button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button></div>
-<div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">20–50 €</output></div>
+<div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">hasta 50 €</output></div>
 <p class="rdisp" id="rdisp"></p>
 <div class="rres" id="rres" aria-live="polite"></div>
 </section>
@@ -731,8 +736,8 @@ const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'0–20 €','20-50':'20–50 €','50-100':'50–100 €','100-200':'100–200 €','200+':'200 € +'},randomTit:'🎲 Regalo random',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:n=>n+' regalos en esta franja',sinRandom:'Ningún regalo en esta franja. Cambia de franja.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'0–20 €','20-50':'20–50 €','50-100':'50–100 €','100-200':'100–200 €','200+':'200 € +'},randomTit:'🎲 Ausazko oparia',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:n=>n+' opari tarte honetan',sinRandom:'Oparirik ez tarte honetan. Aldatu tartea.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'🎲 Regalo random',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:n=>n+' regalos hasta este precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'🎲 Ausazko oparia',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:n=>n+' opari prezio honetara arte',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -761,15 +766,14 @@ let presupuesto=50,regaloRandom=null;
 const precioEfectivo=o=>{if(!cuponesVigentes||o.t!=='AliExpress')return o.p;const a=cupones.filter(c=>o.p>=c[3]);return a.length?Math.max(o.p-a[a.length-1][2],0):o.p};
 const franjaDe=x=>x<=20?'0-20':x<=50?'20-50':x<=100?'50-100':x<=200?'100-200':'200+';
 let franjaActual=franjaDe(presupuesto);
-const enFranjaRandom=o=>{const p=precioEfectivo(o),fr=franjaActual;
- return fr==='0-20'?p<=presupuesto:fr==='20-50'?(p>20&&p<=presupuesto):fr==='50-100'?(p>50&&p<=presupuesto):fr==='100-200'?(p>100&&p<=presupuesto):(p>200&&p<=presupuesto)};
+const enFranjaRandom=o=>franjaActual==='200+'||precioEfectivo(o)<=presupuesto;
 const poolRandom=()=>ofertas.filter(o=>enFranjaRandom(o)&&(!interesesSel.size||[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i))));
 function pintaBotonRandom(){document.getElementById('sorpresa').textContent=regaloRandom?T[lang].otro:T[lang].sorprendeme}
 const hitos=[[20,'0-20','20 €'],[50,'20-50','50 €'],[100,'50-100','100 €'],[200,'100-200','200 €'],[500,'200+','200+ €']];
 function pintaPresupuesto(){const c=document.getElementById('hitos');c.innerHTML='';hitos.forEach(([x,fr,etiqueta],i)=>{const b=document.createElement('button');b.type='button';b.className='hito'+(franjaActual===fr?' on':'');b.style.left='calc(15px + (100% - 30px) * '+(i/4)+')';b.setAttribute('aria-label',T[lang].franjas[fr]);b.setAttribute('aria-pressed',franjaActual===fr);const s=document.createElement('span');s.textContent=etiqueta;b.appendChild(s);b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
 const paso=hitos.findIndex(h=>h[1]===franjaActual);const r=document.getElementById('rango');r.value=paso;r.setAttribute('aria-valuetext',T[lang].franjas[franjaActual]);document.getElementById('rango-val').textContent=T[lang].franjas[franjaActual];
 document.getElementById('rdisp').textContent=T[lang].rdisp(poolRandom().length)}
-function precargaDia(){const pool=poolRandom();regaloRandom=pool.find(o=>o.dia===franjaActual)||pool[0]||null;
+function precargaDia(){const pool=poolRandom();regaloRandom=pool.find(o=>(o.dia||[]).includes(franjaActual))||pool[0]||null;
  if(regaloRandom)pintaRandom();else{pintaBotonRandom();pintaVacioRandom()}}
 function ponPresupuesto(x){presupuesto=x;const fr=franjaDe(x);
  if(fr!==franjaActual){franjaActual=fr;pintaPresupuesto();precargaDia()}
@@ -779,7 +783,7 @@ function pintaVacioRandom(){document.getElementById('rres').innerHTML='<div clas
 function aseguraResultadoVisible(){requestAnimationFrame(()=>{const r=document.getElementById('rres').getBoundingClientRect();if(r.top<12)window.scrollBy({top:r.top-12,behavior:'smooth'})})}
 function eligeRandom(){const pool=poolRandom();const r=document.getElementById('rres');
 if(!pool.length){regaloRandom=null;pintaBotonRandom();r.innerHTML='<div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].sinRandom)+'</span></div>';aseguraResultadoVisible();return}
-let alternativas=pool.filter(o=>!o.dia);
+let alternativas=pool.filter(o=>!(o.dia||[]).includes(franjaActual));
 if(!alternativas.length)alternativas=pool;
 let o;do{o=alternativas[Math.floor(Math.random()*alternativas.length)]}while(alternativas.length>1&&regaloRandom&&o.u===regaloRandom.u);
 regaloRandom=o;pintaRandom();aseguraResultadoVisible()}
@@ -792,7 +796,7 @@ document.getElementById('sub').textContent=t.sub;
 document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-random').textContent=t.randomTit;pintaBotonRandom();pintaPresupuesto();if(regaloRandom)pintaRandom();else pintaVacioRandom();document.getElementById('pie').textContent=t.pie;
 pintaIntereses();pinta()}
 async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;btn.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado')},1800)}
-regaloRandom=ofertas.find(o=>o.dia===franjaActual)||null;
+regaloRandom=ofertas.find(o=>(o.dia||[]).includes(franjaActual))||null;
 ponLang(lang);
 </script></body></html>
 """
