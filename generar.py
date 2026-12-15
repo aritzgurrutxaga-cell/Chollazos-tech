@@ -681,8 +681,14 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 /* Con cupón: precio tachado y, al lado, el precio bueno en verde. */
 .precio-antes{color:#8a8a8a;text-decoration:line-through;font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
 .precio.bueno{color:#15803d}
-a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;background:linear-gradient(135deg,#fbbf24,#f97316);border:1px solid #ea580c;color:#431407;font-weight:750;font-size:.88rem;padding:10px;border-radius:12px;text-decoration:none;box-shadow:0 5px 14px rgba(249,115,22,.22);transition:transform .12s ease,box-shadow .15s ease,filter .15s ease}
-a.ver:active{filter:brightness(.96);transform:scale(.98);box-shadow:0 3px 9px rgba(249,115,22,.20)}
+/* Botón de tienda estilo Amazon, refinado: pastilla amarilla sobria,
+   texto oscuro legible, borde fino y sombra discreta. Sin degradados
+   estridentes ni aspecto de anuncio. */
+a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center;background:#ffd814;border:1px solid #f0c400;color:#0f1111;font-weight:600;font-size:.86rem;letter-spacing:.01em;padding:9px 16px;border-radius:999px;text-decoration:none;box-shadow:0 2px 5px rgba(15,17,17,.14);transition:background .15s ease,box-shadow .15s ease,transform .1s ease}
+a.ver::after{content:'›';font-size:1.05rem;line-height:1;font-weight:600;color:#565959}
+a.ver:hover{background:#f7ca00;box-shadow:0 2px 6px rgba(15,17,17,.18)}
+a.ver:active{background:#f0b800;transform:scale(.985);box-shadow:inset 0 1px 3px rgba(15,17,17,.18)}
+a.ver:focus-visible{outline:3px solid rgba(0,113,133,.55);outline-offset:2px}
 /* Cupón AliExpress: una sola línea limpia — descuento, código legible
    y botón de copiar sólido. Sin letra diminuta ni elementos apretados. */
 .cupon-card{min-width:0;display:flex;flex-direction:column;gap:4px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 8px;margin:0 0 8px;white-space:nowrap;transition:background .2s,border-color .2s}
