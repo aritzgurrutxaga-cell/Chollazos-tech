@@ -35,13 +35,17 @@ nuevo muestra el siguiente regalo, con suspense, háptica y la
 animación lenta de siempre. También se puede deslizar hacia arriba
 sobre el propio regalo (flick rápido) para ver el siguiente; un
 arrastre lento sigue haciendo el scroll normal de la página. Además,
-el regalo pasa solo al siguiente tras 2 segundos de regalo ya visible
+el regalo pasa solo al siguiente tras 7 segundos de regalo ya visible
 (tras el suspense y el revelado, para dar tiempo a ver cupón y botón),
-con una barra de progreso fina bajo la tarjeta. Se pausa al mantener
-el dedo sobre el regalo, al pasar el ratón, al enfocar o copiar el
-cupón, al tocar la tienda, al usar filtros o precio, al salir de la
-pestaña o de la pantalla, y con el botón ❚❚ / ▶ de la propia barra.
-Sin avance automático si el sistema pide movimiento reducido. La
+con una barra de progreso fina y cuenta atrás bajo la tarjeta. Se
+pausa al mantener el dedo sobre el regalo, al pasar el ratón, al
+enfocar o copiar el cupón, al tocar la tienda, al usar filtros o
+precio, y al salir de la pestaña o de la pantalla. Debajo hay
+controles manuales grandes y claros —Anterior (vuelve al regalo
+anterior realmente visto, con historial), Pausar/Seguir y
+Siguiente— en una pastilla segmentada. Sin avance automático si el
+sistema pide movimiento reducido, pero los controles manuales
+quedan. La
 elección es automática al regenerar,
 por fuerza de la rebaja, distintivo, ahorro y recencia.
 
