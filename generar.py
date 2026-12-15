@@ -603,13 +603,13 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
  .card h3{font-size:.88rem}
 }
 
-.smart{margin-bottom:4px}.smart h2{margin:2px 2px 8px}
+.smart{margin:18px 0 4px}.smart h2{margin:2px 2px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips:empty{margin:0}
 .chip{min-height:36px;padding:7px 11px;border-radius:999px;border:1px solid #171717;background:#171717;color:#fff;font-size:.82rem;font-weight:650;cursor:pointer;font-family:inherit}
 .chip:active{transform:scale(.96)}
 .aviso{color:#92400e;font-size:.85rem;margin:8px 2px 0}.aviso:empty{margin:0}
 /* Regalo random */
-.random{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:14px;margin:12px 0 4px}
+.random{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:14px;margin:0 0 4px}
 .random h2{font-size:1.05rem}
 .random .rsub{color:#525252;font-size:.88rem;margin:4px 0 12px}
 .presus{display:flex;gap:8px}
@@ -651,9 +651,6 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <p class="sub" id="sub"></p>
 </header>
 <main>
-<section class="smart" aria-labelledby="tit-smart"><h2 id="tit-smart"></h2>
-<input id="busca" type="search" enterkeyhint="search" autocomplete="off">
-<div class="chips" id="chips"></div><p class="aviso" id="aviso" aria-live="polite"></p></section>
 <section class="random" aria-labelledby="tit-random">
 <h2 id="tit-random"></h2>
 <p class="rsub" id="sub-random"></p>
@@ -663,6 +660,9 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <div class="rres" id="rres" aria-live="polite"></div>
 <button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button>
 </section>
+<section class="smart" aria-labelledby="tit-smart"><h2 id="tit-smart"></h2>
+<input id="busca" type="search" enterkeyhint="search" autocomplete="off">
+<div class="chips" id="chips"></div><p class="aviso" id="aviso" aria-live="polite"></p></section>
 <div class="toolbar"><nav class="filtros" id="filtros" aria-label="Categorías"></nav></div>
 <div class="cab"><h2 id="tit-ofertas"></h2><span class="cuenta" id="cuenta"></span></div>
 <div class="grid" id="grid"></div>
