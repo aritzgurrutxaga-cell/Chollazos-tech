@@ -23,8 +23,10 @@ hasta 50 €, hasta 100 €, hasta 200 € y 200 € o más; precio con cupón
 AliExpress cuando aplica) y uno por cada filtro de interés + tope, el
 mejor chollo de esa combinación. Viene precargado al abrir la web y al
 cambiar de filtro o de tope, señalado con un banner sutil «★ Regalo
-del día»; el random es deslizable (carrusel horizontal) para ver más
-regalos de la combinación elegida, y «Otro» avanza el carrusel. La
+del día». El recuadro del random y «Otro» son el mismo botón: tocar
+cualquier parte del recuadro (menos el cupón y el botón de tienda)
+muestra otro regalo de la combinación elegida, entrando con un scroll
+hacia arriba dentro del recuadro. La
 elección es automática al regenerar, por calidad de la oferta:
 distintivo de mínimo visto/chollazo, descuento frente al precio
 habitual, ahorro, bajada reciente y recencia.
