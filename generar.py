@@ -137,7 +137,7 @@ def categoria(titulo):
 
 
 def etiquetas(titulo):
-    """Etiquetas de interés para los filtros (multiselección)."""
+    """Etiquetas de interés para los filtros (excluyentes: solo uno activo)."""
     t = titulo.lower()
     tg = set()
     intereses = {
@@ -702,7 +702,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 /* Regalo del día: distintivo pequeño y sutil dentro del random */
 .dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35}
 /* Filtros de interés: integrados dentro del recuadro del random, tras
-   la barra de precio; chips pequeños multiselección */
+   la barra de precio; chips pequeños excluyentes, solo uno activo */
 .intereses{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px;padding:10px 0 2px;border-top:1px solid #f6d7d7}
 .intereses button{min-height:32px;padding:3px 8px;border-radius:999px;border:1px solid #eccaca;background:rgba(255,255,255,.72);color:#6b4a4a;cursor:pointer;font-size:.72rem;font-family:inherit}
 .intereses button:active{transform:scale(.96)}
@@ -788,7 +788,7 @@ eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <s
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
-function pintaIntereses(){const c=document.getElementById('intereses');c.innerHTML='';interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{const b=document.createElement('button');b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesesSel.has(i));if(interesesSel.has(i))b.className='on';b.onclick=()=>{interesesSel.has(i)?interesesSel.delete(i):interesesSel.add(i);pintaIntereses();pinta();pintaPresupuesto();precargaDia()};c.appendChild(b)});const n=document.createElement('span');n.className='fcuenta';n.id='fcuenta';c.appendChild(n)}
+function pintaIntereses(){const c=document.getElementById('intereses');c.innerHTML='';interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{const b=document.createElement('button');b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesesSel.has(i));if(interesesSel.has(i))b.className='on';b.onclick=()=>{const ya=interesesSel.has(i);interesesSel.clear();if(!ya)interesesSel.add(i);pintaIntereses();pinta();pintaPresupuesto();precargaDia()};c.appendChild(b)});const n=document.createElement('span');n.className='fcuenta';n.id='fcuenta';c.appendChild(n)}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
@@ -832,8 +832,7 @@ function pintaPresupuesto(){const c=document.getElementById('hitos');c.innerHTML
 const paso=hitos.findIndex(h=>h[1]===franjaActual);const r=document.getElementById('rango');r.value=paso;r.setAttribute('aria-valuetext',T[lang].franjas[franjaActual]);document.getElementById('rango-val').textContent=T[lang].franjas[franjaActual];
 const pool=poolRandom();document.getElementById('rdisp').textContent=poolRespaldo?T[lang].respaldo:T[lang].rdisp(pool.length)}
 /* Regalo del día de la combinación elegida: sin filtro manda el general
-   del tope; con intereses, el de esa categoría+tope (con varios, el
-   mejor de los ganadores de cada interés elegido). */
+   del tope; con un interés elegido, el de esa categoría+tope. */
 function eligeDia(pool){if(poolRespaldo||!pool.length)return null;
 const claves=interesesSel.size?[...interesesSel].map(i=>i+'|'+franjaActual):[franjaActual];
 const ganadores=pool.filter(o=>claves.some(c=>(o.dia||[]).includes(c)));
