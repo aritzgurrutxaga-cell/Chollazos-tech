@@ -502,9 +502,9 @@ def distintivos(ofertas, historico, hoy):
 # --- Regalos del día por precio máximo -------------------------------------
 # Los precios son «hasta»: elegir 50 € significa regalos de hasta 50 €,
 # sin mínimo. Un regalo del día por tope (20, 50, 100, 200, 200+): el
-# mejor chollo hasta ese precio (puede repetir en varios topes). Va dentro
-# del regalo random, precargado al abrir y al cambiar de tope, señalado
-# como tal; «Otro» da alternativas hasta ese precio. La elección es
+# mejor chollo hasta ese precio (puede repetir en varios topes). Encabeza
+# el feed vertical de la configuración precio+tags elegida (por defecto
+# sin límite y cualquier tag), señalado con banner sutil. La elección es
 # automática al regenerar, salvo que regalo_del_dia.json guarde elecciones
 # manuales para ese día, que tienen prioridad si siguen bajo el tope.
 
@@ -650,12 +650,14 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 .card.chollazo{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
 .card.casi{border-color:#d97706}
 .hist{overflow-wrap:break-word;color:#737373;font-size:.7rem;line-height:1.4;margin:-2px 0 8px}
-/* Tarjetas: 2 columnas en el móvil, pensadas para escanear con el pulgar */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.card{background:#fff;border:1px solid #e5e5e0;border-radius:14px;padding:8px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.foto{position:relative;aspect-ratio:4/3;border-radius:10px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;margin-bottom:8px;overflow:hidden}
+/* Feed vertical: una tarjeta por fila, foto a la izquierda */
+.grid{display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:10px;display:flex;gap:12px;min-width:0;overflow:hidden}
+.card.dia{border-color:#f3c2c2;background:#fffafa}
+.foto{position:relative;flex:none;width:128px;min-height:150px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;overflow:hidden}
+.info{flex:1;min-width:0;display:flex;flex-direction:column}
 .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
-.card h3{overflow-wrap:break-word;margin:0 0 4px;font-size:.84rem;font-weight:600;color:#262626;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card h3{overflow-wrap:break-word;margin:0 0 4px;font-size:.95rem;font-weight:600;color:#262626;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tienda{color:#8a8a8a;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .fila{margin:4px 0 8px}
 .precio{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
@@ -669,8 +671,7 @@ a.ver:active{background:#404040;transform:scale(.98)}
 .copiar:active{transform:scale(.96)}
 .copiar.copiado{background:#15803d;border-color:#15803d;color:#fff}
 footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));font-size:.8rem}
-/* Pantallas algo mayores: 3 columnas */
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}main{padding-left:16px;padding-right:16px}}
+@media(min-width:600px){main{padding-left:16px;padding-right:16px}.foto{width:168px;min-height:170px}}
 /* Escritorio: centrado y digno, sin mandar */
 @media(min-width:900px){
  header{padding:26px 16px 18px;text-align:center}
@@ -680,84 +681,37 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
  .mark{width:34px;height:34px}
  h1{font-size:1.7rem}
  .sub{font-size:.95rem}
- main{max-width:1080px;margin:auto;padding:16px 16px 44px}
- .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
- .card{padding:10px}
- .card h3{font-size:.88rem}
+ main{max-width:820px;margin:auto;padding:16px 16px 44px}
+ .card{padding:12px}
+ .card h3{font-size:1rem}
 }
 
-/* Regalo del día: distintivo pequeño y sutil dentro del random */
-.dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35}
-/* Filtros de interés: arriba del todo, chips pequeños multiselección */
-.intereses{display:flex;flex-wrap:wrap;gap:4px;margin:0 2px 8px}
-.intereses button{min-height:34px;padding:4px 9px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.74rem;font-family:inherit}
-.intereses button:active{transform:scale(.96)}
-.intereses button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
-.fcuenta{align-self:center;color:#8a8a8a;font-size:.74rem;margin-left:2px;white-space:nowrap}
-/* Regalo random: banner compacto, entero al abrir en móvil */
-.random{background:#fffafa;border:2px solid #f3c2c2;border-radius:16px;padding:16px 14px;margin:0 0 4px}
-.random-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.random h2{font-size:1.15rem}
-.rango{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
-.rango output{font-weight:800;color:#c81e1e;min-width:64px;text-align:right;font-size:.95rem;padding-top:11px;white-space:nowrap}
-/* Hitos integrados en la propia barra: 20, 50, 100, 200 y 200+ €.
-   La barra va por pasos (un paso por franja) para que los hitos queden
-   repartidos y se puedan tocar bien en el móvil. */
-.barra{position:relative;flex:1;min-width:0;height:66px}
-.barra input[type=range]{width:100%;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#c81e1e;-webkit-appearance:none;appearance:none;cursor:pointer;vertical-align:middle}
-.hito{position:absolute;top:0;width:44px;height:66px;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:#737373;-webkit-tap-highlight-color:transparent}
-.hito::before{content:'';position:absolute;left:50%;top:22px;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2px solid #f0a3a3;box-sizing:border-box}
-.hito span{position:absolute;left:50%;top:42px;transform:translateX(-50%);font-size:.72rem;font-weight:600;white-space:nowrap}
-.hito:active span{transform:translateX(-50%) scale(.94)}
-.hito.on{color:#c81e1e}
-.hito.on::before{width:14px;height:14px;background:#c81e1e;border-color:#fff;box-shadow:0 0 0 2px #c81e1e}
-.hito.on span{font-weight:800}
-.rango input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#fecaca}
-.rango input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
-.rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
-.rango input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
-.rdisp{color:#8a8a8a;font-size:.78rem;margin:0 0 8px}
-.sorpresa{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c81e1e;color:#fff;font-size:.95rem;font-weight:750;cursor:pointer;font-family:inherit;white-space:nowrap}
-.sorpresa:active{transform:scale(.98);background:#a81616}
-/* Resultado justo encima del botón, con altura reservada: al tocar
-   «Otro» el regalo se ve entero sobre el dedo y el botón no se mueve. */
-.rdisp-fila{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.rcuenta{color:#a3a3a3;font-size:.74rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-/* Random deslizable: carrusel horizontal con snap; la primera tarjeta
-   es el regalo del día de la combinación filtro+precio elegida y se
-   desliza para ver más regalos de esa combinación. */
-.rres{position:relative;margin:2px 0 0;min-height:252px;padding:12px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;gap:10px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
-.rres::-webkit-scrollbar{display:none}
-.rres:has(.rcard){border-style:solid;border-color:#e5e5e0;background:#fff}
-.rslide{flex:0 0 88%;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-width:0}
-@media(min-width:900px){.rslide{flex-basis:48%}}
-.rvacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a8a;font-size:.9rem;text-align:center}
-.rvacio .dado{font-size:1.9rem;line-height:1}
-.rcard{flex:1;display:flex;gap:14px;min-width:0;min-height:192px;align-items:stretch;animation:entra .25s ease}
-@keyframes entra{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.rcard{animation:none}}
-.rfoto{position:relative;flex:none;width:124px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#bbb;overflow:hidden}
-.rfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
-.rinfo{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
-.rinfo h3{margin:0 0 4px;font-size:.92rem;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rinfo .hist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rinfo .precio{font-size:1.3rem}
-.racciones{display:flex;gap:8px;margin-top:auto;padding-top:8px}
-.racciones a.ver{flex:1;margin-top:0}
-@media(min-width:900px){.random{padding:20px}.rfoto{width:150px}}
+/* Regalo del día: banner sutil en la primera tarjeta del feed */
+.dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35;margin-bottom:6px}
+/* Configuración muy rápida, fija arriba al hacer scroll vertical:
+   primero precio (sin límite por defecto), luego tags (cualquiera). */
+.config{position:sticky;top:0;z-index:20;background:rgba(246,246,244,.94);backdrop-filter:blur(8px);margin:-10px -10px 12px;padding:10px;border-bottom:1px solid #e5e5e0}
+.config-fila{display:flex;align-items:center;gap:8px}
+.config-fila+.config-fila{margin-top:6px}
+.config-etq{flex:none;width:52px;font-size:.74rem;font-weight:750;color:#525252}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.8rem;font-family:inherit;white-space:nowrap}
+.chips button:active{transform:scale(.96)}
+.chips button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
+.aviso{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:.8rem;margin:0 0 10px}
+@media(min-width:900px){.config{margin:-16px -16px 16px;padding:12px 16px}}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div><div class="espacio"></div></div>
 <p class="sub" id="sub"></p>
 </header>
 <main>
-<div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
-<section class="random" aria-labelledby="tit-random">
-<div class="random-cab"><h2 id="tit-random"></h2><button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button></div>
-<div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">hasta 50 €</output></div>
-<div class="rdisp-fila"><p class="rdisp" id="rdisp"></p><span class="rcuenta" id="rcuenta"></span></div>
-<div class="rres" id="rres" aria-live="polite"></div>
+<section class="config" aria-label="Configuración">
+<div class="config-fila"><span class="config-etq" id="etq-precio"></span><div class="chips" id="precios" role="group"></div></div>
+<div class="config-fila"><span class="config-etq" id="etq-tags"></span><div class="chips" id="intereses" role="group"></div></div>
 </section>
 <div class="cab"><h2 id="tit-ofertas"></h2><span class="cuenta" id="cuenta"></span></div>
+<p class="aviso" id="aviso" hidden></p>
 <div class="grid" id="grid"></div>
 </main>
 <footer id="pie"></footer>
@@ -769,10 +723,18 @@ const T={
 es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'🎲 Regalo random',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
 eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'🎲 Ausazko oparia',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
-T.es.desliza='desliza para ver más';T.eu.desliza='irristatu gehiago ikusteko';
+Object.assign(T.es,{etqPrecio:'Precio',etqTags:'Gustos',sinLimite:'Sin límite',cualquiera:'Cualquiera',hasta:x=>'hasta '+x+' €',mas200:'200 € +'});Object.assign(T.eu,{etqPrecio:'Prezioa',etqTags:'Gustuak',sinLimite:'Mugarik gabe',cualquiera:'Edozein',hasta:x=>x+' € arte',mas200:'200 € +'});
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
-function pintaIntereses(){const c=document.getElementById('intereses');c.innerHTML='';interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{const b=document.createElement('button');b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesesSel.has(i));if(interesesSel.has(i))b.className='on';b.onclick=()=>{interesesSel.has(i)?interesesSel.delete(i):interesesSel.add(i);pintaIntereses();pinta();pintaPresupuesto();precargaDia()};c.appendChild(b)});const n=document.createElement('span');n.className='fcuenta';n.id='fcuenta';c.appendChild(n)}
+/* Configuración: precio «hasta» (null = sin límite, por defecto;
+   '200+' = más de 200) y tags (vacío = cualquiera, por defecto). */
+let precioSel=null;
+const opcionesPrecio=[null,20,50,100,200,'200+'];
+const etiquetaPrecio=x=>x===null?T[lang].sinLimite:x==='200+'?T[lang].mas200:T[lang].hasta(x);
+function pintaPrecios(){const c=document.getElementById('precios');c.innerHTML='';opcionesPrecio.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=etiquetaPrecio(x);b.setAttribute('aria-pressed',precioSel===x);if(precioSel===x)b.className='on';b.onclick=()=>{precioSel=x;pintaPrecios();pinta();window.scrollTo({top:0,behavior:'smooth'})};c.appendChild(b)})}
+function pintaIntereses(){const c=document.getElementById('intereses');c.innerHTML='';
+const cualquiera=document.createElement('button');cualquiera.type='button';cualquiera.textContent=T[lang].cualquiera;cualquiera.setAttribute('aria-pressed',!interesesSel.size);if(!interesesSel.size)cualquiera.className='on';cualquiera.onclick=()=>{interesesSel.clear();pintaIntereses();pinta()};c.appendChild(cualquiera);
+interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesesSel.has(i));if(interesesSel.has(i))b.className='on';b.onclick=()=>{interesesSel.has(i)?interesesSel.delete(i):interesesSel.add(i);pintaIntereses();pinta()};c.appendChild(b)})}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
@@ -784,74 +746,41 @@ const aplicables=cupones.filter(c=>o.p>=c[3]);
 if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 const [c,alt,dto,min]=aplicables[aplicables.length-1];
 return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto}€</span> <span class="codigo">${c}</span> <span class="final">→${Math.round(Math.max(o.p-dto,0))}€</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
-function pinta(){
-let lista=ofertas;
-if(interesesSel.size)lista=lista.filter(o=>[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)));
-document.getElementById('cuenta').textContent=lista.length;const fc=document.getElementById('fcuenta');if(fc)fc.textContent=interesesSel.size?T[lang].res(lista.length):'';document.getElementById('grid').innerHTML=lista
-.map(o=>`<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
-
-/* Regalo random por franjas de precio, con barra: el regalo del día de
-   cada franja viene precargado al abrir y al cambiar de franja; «Otro»
-   da alternativas de la misma franja dentro del presupuesto. */
-let presupuesto=50,regaloRandom=null,listaRandom=[],diaActual=null;
 const precioEfectivo=o=>{if(!cuponesVigentes||o.t!=='AliExpress')return o.p;const a=cupones.filter(c=>o.p>=c[3]);return a.length?Math.max(o.p-a[a.length-1][2],0):o.p};
-const franjaDe=x=>x<=20?'0-20':x<=50?'20-50':x<=100?'50-100':x<=200?'100-200':'200+';
-let franjaActual=franjaDe(presupuesto);
-const enFranjaRandom=o=>franjaActual==='200+'||precioEfectivo(o)<=presupuesto;
-let poolRespaldo=false;
-const poolRandom=()=>{const exacto=ofertas.filter(o=>enFranjaRandom(o)&&(!interesesSel.size||[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i))));
-if(exacto.length){poolRespaldo=false;return exacto}
-/* Sin nada en ese precio/categoría: los de precio inferior más cercanos
-   al tope elegido (y si ni eso, los más baratos), avisando en rdisp. */
-poolRespaldo=true;
-const inferiores=ofertas.filter(enFranjaRandom).sort((a,b)=>precioEfectivo(b)-precioEfectivo(a));
-return inferiores.length?inferiores:[...ofertas].sort((a,b)=>precioEfectivo(a)-precioEfectivo(b))};
-function pintaBotonRandom(){document.getElementById('sorpresa').textContent=regaloRandom?T[lang].otro:T[lang].sorprendeme}
-const hitos=[[20,'0-20','20 €'],[50,'20-50','50 €'],[100,'50-100','100 €'],[200,'100-200','200 €'],[500,'200+','200+ €']];
-function pintaPresupuesto(){const c=document.getElementById('hitos');c.innerHTML='';hitos.forEach(([x,fr,etiqueta],i)=>{const b=document.createElement('button');b.type='button';b.className='hito'+(franjaActual===fr?' on':'');b.style.left='calc(15px + (100% - 30px) * '+(i/4)+')';b.setAttribute('aria-label',T[lang].franjas[fr]);b.setAttribute('aria-pressed',franjaActual===fr);const s=document.createElement('span');s.textContent=etiqueta;b.appendChild(s);b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
-const paso=hitos.findIndex(h=>h[1]===franjaActual);const r=document.getElementById('rango');r.value=paso;r.setAttribute('aria-valuetext',T[lang].franjas[franjaActual]);document.getElementById('rango-val').textContent=T[lang].franjas[franjaActual];
-const pool=poolRandom();document.getElementById('rdisp').textContent=(poolRespaldo?T[lang].respaldo:T[lang].rdisp(pool.length))+(pool.length>1?' · '+T[lang].desliza:'')}
-/* Regalo del día de la combinación elegida: sin filtro manda el general
-   del tope; con intereses, el de esa categoría+tope (con varios, el
-   mejor de los ganadores de cada interés elegido). */
-function eligeDia(pool){if(poolRespaldo||!pool.length)return null;
-const claves=interesesSel.size?[...interesesSel].map(i=>i+'|'+franjaActual):[franjaActual];
+const enPrecio=o=>precioSel===null||(precioSel==='200+'?precioEfectivo(o)>200:precioEfectivo(o)<=precioSel);
+const conTags=o=>!interesesSel.size||[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i));
+const claveFranja=()=>precioSel===null||precioSel==='200+'?'200+':precioSel<=20?'0-20':precioSel<=50?'20-50':precioSel<=100?'50-100':'100-200';
+/* Regalo del día de la combinación precio+tags: sin tags manda el
+   general del tope; con tags, el de esa categoría+tope (con varios,
+   el mejor de los ganadores). Si ninguno está marcado en el pool
+   (p. ej. más de 200), manda el de mayor calidad del pool. */
+function eligeDia(pool){if(!pool.length)return null;
+const claves=interesesSel.size?[...interesesSel].map(i=>i+'|'+claveFranja()):[claveFranja()];
 const ganadores=pool.filter(o=>claves.some(c=>(o.dia||[]).includes(c)));
 const base=ganadores.length?ganadores:pool;
 return base.reduce((mejor,o)=>((o.q||0)>(mejor.q||0)?o:mejor),base[0])}
-function precargaDia(){const pool=poolRandom();diaActual=eligeDia(pool);
-const resto=pool.filter(o=>o!==diaActual);
-for(let i=resto.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[resto[i],resto[j]]=[resto[j],resto[i]]}
-listaRandom=diaActual?[diaActual,...resto]:resto;
-regaloRandom=listaRandom[0]||null;
-if(regaloRandom)pintaRandomLista(0);else{pintaBotonRandom();pintaVacioRandom()}}
-function ponPresupuesto(x){presupuesto=x;const fr=franjaDe(x);
- if(fr!==franjaActual){franjaActual=fr;pintaPresupuesto();precargaDia()}
- else pintaPresupuesto()}
-document.getElementById('rango').oninput=e=>ponPresupuesto(hitos[+e.target.value][0]);
-function pintaVacioRandom(){listaRandom=[];diaActual=null;document.getElementById('rcuenta').textContent='';document.getElementById('rres').innerHTML='<div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].randomVacio)+'</span></div>'}
-function aseguraResultadoVisible(){requestAnimationFrame(()=>{const r=document.getElementById('rres').getBoundingClientRect();if(r.top<12)window.scrollBy({top:r.top-12,behavior:'smooth'})})}
-function indiceRandom(){const r=document.getElementById('rres');const s=r.children[0];if(!s)return 0;
-return Math.min(listaRandom.length-1,Math.max(0,Math.round(r.scrollLeft/(s.offsetWidth+10))))}
-function actualizaCuentaRandom(){const c=document.getElementById('rcuenta');if(c)c.textContent=listaRandom.length>1?(indiceRandom()+1)+' / '+listaRandom.length:''}
-/* «Otro» ya no sustituye la tarjeta: avanza el carrusel deslizable. */
-function eligeRandom(){if(!listaRandom.length){precargaDia();return}
-const r=document.getElementById('rres');const siguiente=(indiceRandom()+1)%listaRandom.length;
-const destino=r.children[siguiente];if(destino)r.scrollTo({left:destino.offsetLeft-12,behavior:'smooth'});
-regaloRandom=listaRandom[siguiente];aseguraResultadoVisible()}
-function tarjetaRandom(o){const esDia=o===diaActual;
-const banner=esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:'';
-return `<div class="rslide">${banner}<article class="rcard"><div class="rfoto">${esDia?'':badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article></div>`}
-function pintaRandomLista(indice){pintaBotonRandom();const r=document.getElementById('rres');
-r.innerHTML=listaRandom.map(tarjetaRandom).join('');
-r.onscroll=()=>requestAnimationFrame(actualizaCuentaRandom);
-const destino=r.children[indice||0];r.scrollLeft=destino?destino.offsetLeft-12:0;
-actualizaCuentaRandom()}
+function tarjeta(o,esDia){return `<article class="card ${o.b||''}${esDia?' dia':''}"><div class="foto">${esDia?'':badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="info">${esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:''}<h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article>`}
+function pinta(){
+let lista=ofertas.filter(o=>enPrecio(o)&&conTags(o));
+let respaldo=false;
+if(!lista.length){
+/* Sin nada en esa combinación: los de precio inferior más cercanos
+   al tope (o los más cercanos por encima si es 200+), avisando. */
+respaldo=true;
+lista=ofertas.filter(enPrecio).sort((a,b)=>precioSel==='200+'?precioEfectivo(a)-precioEfectivo(b):precioEfectivo(b)-precioEfectivo(a));
+if(!lista.length)lista=[...ofertas].sort((a,b)=>precioEfectivo(a)-precioEfectivo(b))}
+const dia=respaldo?null:eligeDia(lista);
+const ordenada=dia?[dia,...lista.filter(o=>o!==dia)]:lista;
+document.getElementById('cuenta').textContent=T[lang].res(ordenada.length);
+const aviso=document.getElementById('aviso');aviso.hidden=!respaldo;aviso.textContent=respaldo?T[lang].respaldo:'';
+document.getElementById('grid').innerHTML=ordenada.map(o=>tarjeta(o,o===dia)).join('')||'<p>'+T[lang].sin+'</p>'}
+
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
 document.getElementById('sub').textContent=t.sub;
-document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-random').textContent=t.randomTit;pintaBotonRandom();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
-pintaIntereses();pinta()}
+document.getElementById('etq-precio').textContent=t.etqPrecio;document.getElementById('etq-tags').textContent=t.etqTags;
+document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('pie').textContent=t.pie;
+pintaPrecios();pintaIntereses();pinta()}
 async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;btn.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado')},1800)}
 ponLang(lang);
 </script></body></html>

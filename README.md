@@ -17,17 +17,18 @@ con las ofertas recientes que llevan precio en el título.
 
 ## Regalos del día por precio máximo
 
-El regalo del día va dentro del regalo random, no como sección aparte:
-los precios son «hasta», sin mínimo: hay uno por tope (hasta 20 €,
-hasta 50 €, hasta 100 €, hasta 200 € y 200 € o más; precio con cupón
-AliExpress cuando aplica) y uno por cada filtro de interés + tope, el
-mejor chollo de esa combinación. Viene precargado al abrir la web y al
-cambiar de filtro o de tope, señalado con un banner sutil «★ Regalo
-del día»; el random es deslizable (carrusel horizontal) para ver más
-regalos de la combinación elegida, y «Otro» avanza el carrusel. La
-elección es automática al regenerar, por calidad de la oferta:
-distintivo de mínimo visto/chollazo, descuento frente al precio
-habitual, ahorro, bajada reciente y recencia.
+La web es un feed vertical con configuración rápida arriba (fija al
+hacer scroll): primero el precio —sin límite por defecto, o hasta 20,
+50, 100 o 200 €, o más de 200 €— y luego los tags de interés
+—cualquiera por defecto—. Debajo, en scroll vertical, los regalos que
+cumplen esa configuración, empezando por el regalo del día de la
+combinación precio+tags, señalado con un banner sutil «★ Regalo del
+día». Los precios son «hasta», sin mínimo (precio con cupón AliExpress
+cuando aplica), y hay un regalo del día por tope y por cada filtro de
+interés + tope, el mejor chollo de esa combinación. La elección es
+automática al regenerar, por calidad de la oferta: distintivo de
+mínimo visto/chollazo, descuento frente al precio habitual, ahorro,
+bajada reciente y recencia.
 
 Para fijar un tope a mano un día concreto, edita
 `regalo_del_dia.json`: pon `fecha` de hoy (`AAAA-MM-DD`) y el `id` de la
