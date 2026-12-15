@@ -681,8 +681,8 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 /* Con cupón: precio tachado y, al lado, el precio bueno en verde. */
 .precio-antes{color:#8a8a8a;text-decoration:line-through;font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
 .precio.bueno{color:#15803d}
-a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.88rem;padding:10px;border-radius:12px;text-decoration:none}
-a.ver:active{background:#404040;transform:scale(.98)}
+a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;background:linear-gradient(135deg,#fbbf24,#f97316);border:1px solid #ea580c;color:#431407;font-weight:750;font-size:.88rem;padding:10px;border-radius:12px;text-decoration:none;box-shadow:0 5px 14px rgba(249,115,22,.22);transition:transform .12s ease,box-shadow .15s ease,filter .15s ease}
+a.ver:active{filter:brightness(.96);transform:scale(.98);box-shadow:0 3px 9px rgba(249,115,22,.20)}
 /* Cupón AliExpress: una sola línea limpia — descuento, código legible
    y botón de copiar sólido. Sin letra diminuta ni elementos apretados. */
 .cupon-card{min-width:0;display:flex;flex-direction:column;gap:4px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 8px;margin:0 0 8px;white-space:nowrap;transition:background .2s,border-color .2s}
@@ -786,6 +786,20 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rslide{flex:1 1 auto;width:100%;display:flex;flex-direction:column;gap:10px;min-width:0;will-change:opacity,transform,filter}
 .rslide.rsale{position:absolute;top:12px;left:12px;right:12px;width:auto;z-index:2;pointer-events:none}
 .rslide.difuminado .rcard,.rslide.difuminado .rcard .rtop,.rslide.difuminado .rcard .cupon-card,.rslide.difuminado .rcard .racciones{animation:none}
+/* Suspense breve al pulsar «Otro»: un velo cálido tapa el regalo
+   unos instantes («¿Qué será…?») y luego se levanta mientras la
+   tarjeta se enfoca por capas. Expectación sin desesperar. */
+.velo-suspense{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:14px;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.97),rgba(255,241,242,.96) 55%,rgba(254,226,226,.94));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:velo 1.35s cubic-bezier(.22,1,.36,1) both;will-change:opacity,transform,filter}
+.velo-suspense .velo-regalo{font-size:3rem;line-height:1;animation:velo-regalo 1.05s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 10px 16px rgba(200,30,30,.20))}
+.velo-suspense .velo-texto{font-size:1.02rem;font-weight:700;letter-spacing:.02em;color:#7f1d1d}
+.velo-suspense .velo-pista{font-size:.74rem;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:#b45309}
+.velo-suspense .velo-puntos{display:flex;gap:6px;margin-top:2px}
+.velo-suspense .velo-puntos i{width:7px;height:7px;border-radius:50%;background:#e11d48;animation:velo-punto .72s ease-in-out infinite}
+.velo-suspense .velo-puntos i:nth-child(2){animation-delay:.14s;background:#f97316}
+.velo-suspense .velo-puntos i:nth-child(3){animation-delay:.28s;background:#f59e0b}
+@keyframes velo{0%{opacity:0;transform:scale(.985);filter:blur(5px)}14%{opacity:1;transform:scale(1);filter:blur(0)}58%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-12px) scale(1.025);filter:blur(7px)}}
+@keyframes velo-regalo{0%{transform:translateY(12px) scale(.72) rotate(-7deg);opacity:0}38%{transform:translateY(-5px) scale(1.12) rotate(5deg);opacity:1}58%{transform:translateY(2px) scale(.98) rotate(-3deg)}76%{transform:translateY(-3px) scale(1.05) rotate(2deg)}100%{transform:none;opacity:1}}
+@keyframes velo-punto{0%,100%{transform:translateY(0) scale(.82);opacity:.45}50%{transform:translateY(-5px) scale(1.12);opacity:1}}
 .rvacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a8a;font-size:.9rem;text-align:center}
 .rvacio .dado{font-size:1.9rem;line-height:1}
 .rcard{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:192px;animation:entra 1.55s cubic-bezier(.16,1,.3,1) both}
@@ -798,7 +812,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 @keyframes flota{0%{opacity:0;transform:translateY(14px) scale(.985);filter:blur(5px)}55%{opacity:1;filter:blur(0)}78%{transform:translateY(-2px) scale(1.004)}100%{opacity:1;transform:none;filter:none}}
 .rfoto img{animation:foto 1.9s cubic-bezier(.16,1,.3,1) both}
 @keyframes foto{0%{transform:scale(1.15) rotate(.6deg)}62%{transform:scale(1.018) rotate(-.15deg)}100%{transform:scale(1) rotate(0)}}
-@media(prefers-reduced-motion:reduce){.rres.cambio,.rres.cambio::before,.rcard,.rcard .rtop,.rcard .cupon-card,.rcard .racciones,.rfoto img,.dado-btn,.btn-otro,.btn-otro.gira .dado-btn,.rres.pulso::after{animation:none}.rres,.btn-otro{transition:none}.btn-otro:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.rres.cambio,.rres.cambio::before,.rcard,.rcard .rtop,.rcard .cupon-card,.rcard .racciones,.rfoto img,.dado-btn,.btn-otro,.btn-otro.gira .dado-btn,.rres.pulso::after,.velo-suspense,.velo-suspense .velo-regalo,.velo-suspense .velo-puntos i{animation:none}.rres,.btn-otro{transition:none}.btn-otro:active{transform:none}}
 .rfoto{position:relative;flex:none;width:124px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#bbb;overflow:hidden}
 .rfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
 .rinfo{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
@@ -835,8 +849,8 @@ const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'Regalo random',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ausazko oparia',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'Regalo random',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ausazko oparia',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -920,13 +934,15 @@ return `<div class="rslide">${banner}<article class="rcard"><div class="rtop"><d
 function pintaRandomLista(indice,crece){pintaBotonRandom();const r=document.getElementById('rres');
 indiceActualRandom=Math.min(listaRandom.length-1,Math.max(0,indice||0));
 regaloRandom=listaRandom[indiceActualRandom]||null;
-/* Revamp ASMR del cambio: el regalo anterior se derrite despacio y
-   el nuevo se enfoca por capas dentro del recuadro —foto que se
-   asienta, textos que flotan en cascada, precio que respira y, al
-   final, cupón y botón—. Lento y suave, sin scroll de página. */
+/* Suspense breve + revamp ASMR: al pulsar «Otro» un velo tapa el
+   regalo unos instantes («¿Qué será…?», con la categoría como pista)
+   y luego se levanta mientras el nuevo se enfoca por capas —foto,
+   textos, precio, cupón y botón—. Expectación sin desesperar:
+   identidad legible sobre 1,2 s, asentado completo sobre 2,2 s.
+   Sin scroll de página. */
 const anterior=crece?r.querySelector('.rslide:not(.rsale)'):null;
 const altoAnterior=anterior?anterior.offsetHeight:0;
-r.querySelectorAll('.rsale').forEach(el=>el.remove());
+r.querySelectorAll('.rsale,.velo-suspense').forEach(el=>el.remove());
 r.innerHTML=regaloRandom?tarjetaRandom(regaloRandom):'';
 if(crece){r.classList.remove('cambio');void r.offsetWidth;r.classList.add('cambio');
 const nueva=r.querySelector('.rslide');
@@ -934,6 +950,11 @@ if(anterior&&nueva&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
 nueva.classList.add('difuminado');anterior.classList.add('rsale');r.appendChild(anterior);
 const trans=(parseInt(r.dataset.trans||'0',10)+1);r.dataset.trans=trans;
 r.style.minHeight=(Math.max(altoAnterior,nueva.offsetHeight)+24)+'px';
+const velo=document.createElement('div');velo.className='velo-suspense';velo.setAttribute('aria-hidden','true');
+velo.innerHTML='<span class="velo-regalo">🎁</span><span class="velo-texto">'+esc(T[lang].suspense)+'</span><span class="velo-pista">'+esc(T[lang].cats[regaloRandom.c]||regaloRandom.c)+'</span><span class="velo-puntos"><i></i><i></i><i></i></span>';
+r.appendChild(velo);
+setTimeout(()=>{if(+r.dataset.trans===trans&&navigator.vibrate)navigator.vibrate(10)},780);
+setTimeout(()=>{if(+r.dataset.trans===trans)velo.remove()},1420);
 const suave='cubic-bezier(.16,1,.3,1)';
 const derrite='cubic-bezier(.45,0,.25,1)';
 const entraSuave=(el,desde,ms,espera)=>{if(el)el.animate([
@@ -948,30 +969,30 @@ const animNueva=nueva.animate([
 {transform:'translateY(-2px) scale(1.009) rotate(0deg)',opacity:1,filter:'blur(0) saturate(1.06) brightness(1)',offset:.7},
 {transform:'translateY(1px) scale(.999)',opacity:1,filter:'blur(0) saturate(1)',offset:.87},
 {transform:'none',opacity:1,filter:'blur(0) saturate(1)'}],
-{duration:1800,easing:suave,fill:'backwards'});
-entraSuave(nueva.querySelector('.rfoto'),'translateY(12px) scale(.93) rotate(-1.4deg)',1700,90);
+{duration:1550,delay:620,easing:suave,fill:'backwards'});
+entraSuave(nueva.querySelector('.rfoto'),'translateY(12px) scale(.93) rotate(-1.4deg)',1500,700);
 nueva.querySelectorAll('.rinfo > *').forEach((el,i)=>{
 if(el.classList.contains('fila'))return; /* el precio respira aparte */
-entraSuave(el,'translateY(13px) scale(.99)',1400,260+i*130)});
+entraSuave(el,'translateY(13px) scale(.99)',1250,860+i*130)});
 const precio=nueva.querySelector('.rinfo .fila');
 if(precio)precio.animate([
 {transform:'scale(.94)',transformOrigin:'left center'},
 {transform:'scale(1.045)',transformOrigin:'left center',offset:.62},
 {transform:'scale(1)',transformOrigin:'left center'}],
-{duration:1250,delay:620,easing:suave,fill:'backwards'});
+{duration:1150,delay:1180,easing:suave,fill:'backwards'});
 const bannerDia=nueva.querySelector('.dia-banner');
 if(bannerDia)bannerDia.animate([
 {opacity:0,transform:'translateY(8px) scale(.88)'},
 {opacity:1,transform:'translateY(-1px) scale(1.05)',offset:.68},
 {opacity:1,transform:'none'}],
-{duration:1150,delay:560,easing:suave,fill:'backwards'});
-entraSuave(nueva.querySelector('.cupon-card'),'translateY(16px) scale(.975)',1350,760);
-entraSuave(nueva.querySelector('.racciones'),'translateY(18px) scale(.98)',1300,920);
+{duration:1050,delay:1120,easing:suave,fill:'backwards'});
+entraSuave(nueva.querySelector('.cupon-card'),'translateY(16px) scale(.975)',1200,1320);
+entraSuave(nueva.querySelector('.racciones'),'translateY(18px) scale(.98)',1150,1460);
 anterior.animate([
 {transform:'none',opacity:1,filter:'blur(0) saturate(1)'},
 {transform:'translateY(-4px) scale(1.004)',opacity:.72,filter:'blur(3px) saturate(.94) brightness(1.03)',offset:.38},
 {transform:'translateY(-12px) scale(.982) rotate(.3deg)',opacity:0,filter:'blur(13px) saturate(.82) brightness(1.06)'}],
-{duration:1350,easing:derrite,fill:'forwards'}).onfinish=()=>anterior.remove();
+{duration:720,easing:derrite,fill:'forwards'}).onfinish=()=>anterior.remove();
 animNueva.onfinish=()=>{if(+r.dataset.trans===trans)r.style.minHeight=''}}}
 actualizaCuentaRandom()}
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
