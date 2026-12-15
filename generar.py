@@ -688,9 +688,10 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 
 /* Regalo del día: distintivo pequeño y sutil dentro del random */
 .dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35}
-/* Filtros de interés: arriba del todo, chips pequeños multiselección */
-.intereses{display:flex;flex-wrap:wrap;gap:4px;margin:0 2px 8px}
-.intereses button{min-height:34px;padding:4px 9px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.74rem;font-family:inherit}
+/* Filtros de interés: integrados dentro del recuadro del random, tras
+   la barra de precio; chips pequeños multiselección */
+.intereses{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px;padding:10px 0 2px;border-top:1px solid #f6d7d7}
+.intereses button{min-height:32px;padding:3px 8px;border-radius:999px;border:1px solid #eccaca;background:rgba(255,255,255,.72);color:#6b4a4a;cursor:pointer;font-size:.72rem;font-family:inherit}
 .intereses button:active{transform:scale(.96)}
 .intereses button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
 .fcuenta{align-self:center;color:#8a8a8a;font-size:.74rem;margin-left:2px;white-space:nowrap}
@@ -750,10 +751,10 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 <p class="sub" id="sub"></p>
 </header>
 <main>
-<div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
 <section class="random" aria-labelledby="tit-random">
 <div class="random-cab"><h2 id="tit-random"></h2><button class="sorpresa" id="sorpresa" onclick="eligeRandom()"></button></div>
 <div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">hasta 50 €</output></div>
+<div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
 <div class="rdisp-fila"><p class="rdisp" id="rdisp"></p><span class="rcuenta" id="rcuenta"></span></div>
 <div class="rres" id="rres" aria-live="polite"></div>
 </section>
@@ -830,15 +831,15 @@ function ponPresupuesto(x){presupuesto=x;const fr=franjaDe(x);
  else pintaPresupuesto()}
 document.getElementById('rango').oninput=e=>ponPresupuesto(hitos[+e.target.value][0]);
 function pintaVacioRandom(){listaRandom=[];diaActual=null;document.getElementById('rcuenta').textContent='';document.getElementById('rres').innerHTML='<div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].randomVacio)+'</span></div>'}
-function aseguraResultadoVisible(){requestAnimationFrame(()=>{const r=document.getElementById('rres').getBoundingClientRect();if(r.top<12)window.scrollBy({top:r.top-12,behavior:'smooth'})})}
 function indiceRandom(){const r=document.getElementById('rres');const s=r.children[0];if(!s)return 0;
 return Math.min(listaRandom.length-1,Math.max(0,Math.round(r.scrollLeft/(s.offsetWidth+10))))}
 function actualizaCuentaRandom(){const c=document.getElementById('rcuenta');if(c)c.textContent=listaRandom.length>1?(indiceRandom()+1)+' / '+listaRandom.length:''}
-/* «Otro» ya no sustituye la tarjeta: avanza el carrusel deslizable. */
+/* «Otro» avanza solo el carrusel horizontal: la página no se mueve
+   en vertical (nada de scroll de ventana al pulsar). */
 function eligeRandom(){if(!listaRandom.length){precargaDia();return}
 const r=document.getElementById('rres');const siguiente=(indiceRandom()+1)%listaRandom.length;
-const destino=r.children[siguiente];if(destino)r.scrollTo({left:destino.offsetLeft-12,behavior:'smooth'});
-regaloRandom=listaRandom[siguiente];aseguraResultadoVisible()}
+const destino=r.children[siguiente];if(destino)r.scrollTo({left:destino.offsetLeft-12,top:0,behavior:'smooth'});
+regaloRandom=listaRandom[siguiente]}
 function tarjetaRandom(o){const esDia=o===diaActual;
 const banner=esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:'';
 return `<div class="rslide">${banner}<article class="rcard"><div class="rfoto">${esDia?'':badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article></div>`}
