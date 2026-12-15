@@ -782,10 +782,11 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 
 /* Regalo del día: distintivo pequeño y sutil dentro del random */
 .dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35}
-/* Filtros de interés: integrados dentro del recuadro del random, bajo
-   el regalo (invertidos de sitio con él); chips pequeños excluyentes,
+/* Controles del random bajo el regalo: primero el rango de precio y,
+   justo debajo, los filtros de interés; chips pequeños excluyentes,
    solo uno activo */
 .intereses{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px;padding:10px 0 2px;border-top:1px solid #f6d7d7}
+#intereses{margin-top:0;padding-top:8px}
 .intereses button{min-height:32px;padding:3px 8px;border-radius:999px;border:1px solid #eccaca;background:rgba(255,255,255,.72);color:#6b4a4a;cursor:pointer;font-size:.72rem;font-family:inherit}
 .intereses button:active{transform:scale(.96)}
 .intereses button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
@@ -794,7 +795,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .random{background:#fffdfd;border:1px solid #f0d8d8;border-radius:18px;padding:16px 14px;margin:0 0 4px;box-shadow:0 10px 30px rgba(120,40,40,.045)}
 .random-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .random h2{font-size:1.15rem}
-.rango{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
+.rango{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
 .rango output{font-weight:800;color:#c81e1e;min-width:64px;text-align:right;font-size:.95rem;padding-top:11px;white-space:nowrap}
 /* Hitos integrados en la propia barra: 20, 50, 100, 200 y 200+ €.
    La barra va por pasos (un paso por franja) para que los hitos queden
@@ -812,7 +813,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rango input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
 .rango input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
-.rdisp{color:#8a8a8a;font-size:.78rem;margin:0 0 8px}
+.rdisp{color:#8a8a8a;font-size:.78rem;margin:-4px 0 6px}
 /* Sin botón grande abajo (parecía publicidad): la propia pestaña
    «No sé qué regalar», al estar activa, se convierte en
    «Otro regalo ↻» latiendo como un corazón, y pulsarla de nuevo
@@ -964,9 +965,9 @@ footer{color:#8b8882;line-height:1.55}
 <button type="button" class="pestana" id="tab-chollos" role="tab" aria-selected="false" aria-controls="panel-chollos" onclick="ponPestana('chollos')"></button>
 </nav>
 <section class="random" id="panel-random" role="tabpanel" aria-labelledby="tab-random">
+<div class="rres" id="rres" aria-live="polite"></div>
 <div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">hasta 50 €</output></div>
 <div class="rdisp-fila"><p class="rdisp" id="rdisp"></p><span class="rcuenta" id="rcuenta"></span></div>
-<div class="rres" id="rres" aria-live="polite"></div>
 <div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
 </section>
 <section id="panel-chollos" role="tabpanel" aria-labelledby="tab-chollos" hidden>
