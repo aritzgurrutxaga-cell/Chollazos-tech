@@ -117,19 +117,21 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
 .rango input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rdisp{color:#8a8a8a;font-size:.78rem;margin:0 0 8px}
-/* Botón de otro regalo: pieza natural de la interfaz, no un anuncio.
-   Superficie clara como el recuadro, borde fino y texto oscuro; el
-   rojo queda solo como acento. Pulso de corazón discreto pero visible:
-   crece un pelín y el borde se tiñe, sin resplandor publicitario. */
+/* Botón de otro regalo: misma familia visual que el logo y los
+   botones de tienda (negro sólido, texto blanco), para que se vea
+   de un vistazo sin parecer un anuncio. El rojo de la marca queda
+   en el dado y en el anillo del latido. Pulso de corazón claro:
+   doble latido con escala y anillo, sin brillos ni degradados. */
 .random-cab h2{margin:0;font-weight:500;font-size:.92rem;letter-spacing:.14em;text-transform:lowercase;color:#8a6a6a}
-.btn-otro{position:relative;width:100%;box-sizing:border-box;min-height:56px;margin-top:12px;border:1px solid #e8c9c9;border-radius:14px;background:#fff7f7;color:#262626;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s ease,border-color .15s ease;animation:btn-latido 1.9s ease-in-out infinite;will-change:transform}
-@keyframes btn-latido{0%,100%{transform:scale(1);border-color:#e8c9c9;background:#fff7f7}14%{transform:scale(1.012);border-color:#d98a8a;background:#fff1f1}28%{transform:scale(1);border-color:#e8c9c9;background:#fff7f7}42%{transform:scale(1.008);border-color:#e0a3a3;background:#fff3f3}60%{transform:scale(1);border-color:#e8c9c9;background:#fff7f7}}
-.btn-otro:active{transform:scale(.985);background:#ffecec;border-color:#d98a8a;animation:none}
-.btn-otro .dado-btn{font-size:1.35rem;line-height:1}
+.btn-otro{position:relative;width:100%;box-sizing:border-box;min-height:64px;margin-top:12px;border:2px solid #171717;border-radius:16px;background:#171717;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 18px;font-family:inherit;box-shadow:0 8px 20px rgba(23,23,23,.18);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .15s ease,border-color .15s ease,box-shadow .15s ease;animation:btn-latido 1.7s ease-in-out infinite;will-change:transform,box-shadow}
+@keyframes btn-latido{0%,100%{transform:scale(1);border-color:#171717;box-shadow:0 8px 20px rgba(23,23,23,.18),0 0 0 0 rgba(200,30,30,0)}12%{transform:scale(1.02);border-color:#c81e1e;box-shadow:0 10px 24px rgba(23,23,23,.22),0 0 0 5px rgba(200,30,30,.22)}24%{transform:scale(1);border-color:#171717;box-shadow:0 8px 20px rgba(23,23,23,.18),0 0 0 0 rgba(200,30,30,0)}38%{transform:scale(1.013);border-color:#c81e1e;box-shadow:0 9px 22px rgba(23,23,23,.20),0 0 0 4px rgba(200,30,30,.16)}56%{transform:scale(1);border-color:#171717;box-shadow:0 8px 20px rgba(23,23,23,.18),0 0 0 0 rgba(200,30,30,0)}}
+.btn-otro:active{transform:scale(.975);background:#262626;border-color:#c81e1e;animation:none}
+.btn-otro:focus-visible{outline:3px solid rgba(200,30,30,.55);outline-offset:3px}
+.btn-otro .dado-btn{flex:none;width:42px;height:42px;border-radius:12px;background:#c81e1e;display:flex;align-items:center;justify-content:center;font-size:1.45rem;line-height:1}
 .btn-otro-texto{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.15}
-.btn-otro-main{font-size:1rem;font-weight:650;letter-spacing:-.01em;color:#262626}
-.btn-otro-sub{font-size:.78rem;font-weight:500;color:#8a6a6a;margin-top:1px}
-@media(max-width:430px){.btn-otro{min-height:54px;gap:9px;padding:9px 14px}.btn-otro-main{font-size:.98rem}.btn-otro .dado-btn{font-size:1.3rem}}
+.btn-otro-main{font-size:1.08rem;font-weight:750;letter-spacing:-.01em;color:#fff}
+.btn-otro-sub{font-size:.82rem;font-weight:550;color:#d6d6d0;margin-top:2px}
+@media(max-width:430px){.btn-otro{min-height:62px;gap:11px;padding:10px 15px}.btn-otro-main{font-size:1.04rem}.btn-otro .dado-btn{width:40px;height:40px;font-size:1.38rem}}
 .dado-btn{display:inline-block;will-change:transform;animation:invita 2.6s ease-in-out infinite}
 @keyframes invita{0%,100%{transform:rotate(0) scale(1)}8%{transform:rotate(-14deg) scale(1.16)}16%{transform:rotate(11deg) scale(1.12)}24%{transform:rotate(-5deg) scale(1.05)}32%{transform:rotate(0) scale(1)}}
 .btn-otro.gira .dado-btn{animation:dado .9s cubic-bezier(.22,1,.36,1)}
@@ -243,8 +245,8 @@ if(exacto.length){poolRespaldo=false;return exacto}
 poolRespaldo=true;
 const inferiores=ofertas.filter(enFranjaRandom).sort((a,b)=>precioEfectivo(b)-precioEfectivo(a));
 return inferiores.length?inferiores:[...ofertas].sort((a,b)=>precioEfectivo(a)-precioEfectivo(b))};
-/* Botón rojo abajo con latido, un pelín más sutil que la versión
-   basta: «🎲 Otro regalo / Pulsa y descubre el siguiente». */
+/* Botón negro abajo con latido: «🎲 Otro regalo / Pulsa para ver
+   el siguiente», integrado con el logo y los botones de tienda. */
 function textoBotonRandom(){const accion=regaloRandom?T[lang].otro:T[lang].sorprendeme;return '<span class="dado-btn">🎲</span><span class="btn-otro-texto"><span class="btn-otro-main">'+esc(accion)+'</span><span class="btn-otro-sub">'+esc(T[lang].otroSub)+'</span></span>'}
 function pintaBotonRandom(){const tit=document.getElementById('tit-random');if(tit)tit.textContent='🎲 '+T[lang].randomTit;const b=document.getElementById('btn-otro');if(!b)return;b.innerHTML=textoBotonRandom();b.setAttribute('aria-label',(regaloRandom?T[lang].otro:T[lang].sorprendeme)+' — '+T[lang].otroSub)}
 const hitos=[[20,'0-20','20 €'],[50,'20-50','50 €'],[100,'50-100','100 €'],[200,'100-200','200 €'],[500,'200+','200+ €']];
@@ -271,7 +273,7 @@ document.getElementById('rango').oninput=e=>ponPresupuesto(hitos[+e.target.value
 function pintaVacioRandom(){listaRandom=[];diaActual=null;indiceActualRandom=0;regaloRandom=null;document.getElementById('rcuenta').textContent='';document.getElementById('rres').innerHTML='<div class="rslide"><div class="rvacio"><span class="dado">🎲</span><span>'+esc(T[lang].randomVacio)+'</span></div></div>'}
 function indiceRandom(){return Math.min(listaRandom.length-1,Math.max(0,indiceActualRandom))}
 function actualizaCuentaRandom(){const c=document.getElementById('rcuenta');if(c)c.textContent=listaRandom.length>1?(indiceRandom()+1)+' / '+listaRandom.length:''}
-/* Pulsar el botón rojo de abajo cambia el regalo: efecto de pulsar,
+/* Pulsar el botón de abajo cambia el regalo: efecto de pulsar,
    dado que gira y vibración háptica; el regalo entra con su
    animación lenta de siempre. */
 function eligeRandom(e){if(e)e.stopPropagation();const r=document.getElementById('rres');const b=document.getElementById('btn-otro');r.classList.remove('pulso');if(b)b.classList.remove('gira');void r.offsetWidth;r.classList.add('pulso');if(b)b.classList.add('gira');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&navigator.vibrate)navigator.vibrate(8);
