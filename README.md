@@ -15,6 +15,17 @@ El generador prueba la API REST de WordPress de la fuente, luego su RSS
 y por último la portada, respetando `robots.txt`, y regenera `index.html`
 con las ofertas recientes que llevan precio en el título.
 
+## «No sé qué regalar» en dos pasos
+
+Paso 1: elegir precio máximo y categorías (se pueden marcar varias;
+«Todos» las limpia) y pulsar «Sugerir regalos». Paso 2: las
+sugerencias se abren a pantalla completa del navegador (Fullscreen
+API; si el navegador no la permite, overlay a pantalla completa),
+con el regalo grande, distintivo claro de chollo/regalo del día con
+su % de descuento, precio anterior y ahorro. Pasa solo cada 7
+segundos o con Siguiente; también Anterior, Pausar/Seguir, deslizar
+↑ y Salir (✕ o Esc).
+
 ## Regalos del día por precio máximo
 
 El regalo del día va dentro del regalo random, no como sección aparte:
