@@ -782,10 +782,10 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 
 /* Regalo del día: distintivo pequeño y sutil dentro del random */
 .dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35}
-/* Rango de precio arriba del regalo; filtros de interés debajo,
+/* Filtros de interés arriba del regalo; rango de precio debajo,
    chips pequeños excluyentes, solo uno activo */
 .intereses{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px;padding:10px 0 2px;border-top:1px solid #f6d7d7}
-#intereses{margin-top:0;padding-top:8px}
+#intereses{margin:0 0 2px;padding:0 0 8px;border-top:0}
 .intereses button{min-height:32px;padding:3px 8px;border-radius:999px;border:1px solid #eccaca;background:rgba(255,255,255,.72);color:#6b4a4a;cursor:pointer;font-size:.72rem;font-family:inherit}
 .intereses button:active{transform:scale(.96)}
 .intereses button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
@@ -912,10 +912,10 @@ h1 span{color:#a52a24}
 .intereses button{min-height:34px;padding:4px 10px;background:#fff;border:1px solid #cfc9c0;color:#3f3d39;font-size:.76rem;font-weight:650;box-shadow:0 1px 3px rgba(32,32,30,.07)}
 .intereses button.on{background:#20201e;border-color:#20201e;color:#fff;font-weight:800;box-shadow:0 3px 9px rgba(32,32,30,.22)}
 .intereses-chollos{border-color:#e6e3de}
-/* Rango de precio arriba del regalo, destacado un pelín más:
+/* Rango de precio debajo del regalo, destacado un pelín más:
    caja cálida muy suave, valor en rojo de marca y barra/thumb con
    algo más de presencia, sin perder el tono serio. */
-.rango{margin:0;background:#fdf6f5;border:1px solid #f0dcd9;border-radius:14px;padding:2px 12px 0}
+.rango{margin:10px 0 0;background:#fdf6f5;border:1px solid #f0dcd9;border-radius:14px;padding:2px 12px 0}
 .rango output{color:#a52a24;font-size:1.02rem;font-weight:850}
 .rango input[type=range]{accent-color:#a52a24}
 .rango input[type=range]::-webkit-slider-runnable-track{background:#eec9c5}
@@ -976,10 +976,10 @@ footer{color:#8b8882;line-height:1.55}
 <button type="button" class="pestana" id="tab-chollos" role="tab" aria-selected="false" aria-controls="panel-chollos" onclick="ponPestana('chollos')"></button>
 </nav>
 <section class="random" id="panel-random" role="tabpanel" aria-labelledby="tab-random">
-<div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">hasta 50 €</output></div>
+<div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
 <div class="rdisp-fila"><p class="rdisp" id="rdisp"></p><span class="rdesliza" id="rdesliza"></span><span class="rcuenta" id="rcuenta"></span></div>
 <div class="rres" id="rres" aria-live="polite"></div>
-<div class="intereses" id="intereses" role="group" aria-label="Intereses"></div>
+<div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div><output id="rango-val">hasta 50 €</output></div>
 </section>
 <section id="panel-chollos" role="tabpanel" aria-labelledby="tab-chollos" hidden>
 <div class="intereses intereses-chollos" id="intereses-chollos" role="group" aria-label="Intereses"></div>
