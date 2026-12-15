@@ -32,7 +32,10 @@ combinación no hay ninguna, esa combinación no tiene regalo del día.
 Sin botón grande abajo: la pestaña «No sé qué regalar», al estar
 activa, cambia su texto a «Otro regalo ↻» latiendo, y pulsarla de
 nuevo muestra el siguiente regalo, con suspense, háptica y la
-animación lenta de siempre. La elección es automática al regenerar,
+animación lenta de siempre. También se puede deslizar hacia arriba
+sobre el propio regalo (flick rápido) para ver el siguiente; un
+arrastre lento sigue haciendo el scroll normal de la página. La
+elección es automática al regenerar,
 por fuerza de la rebaja, distintivo, ahorro y recencia.
 
 Para fijar un tope a mano un día concreto, edita
