@@ -19,12 +19,14 @@ con las ofertas recientes que llevan precio en el título.
 
 Paso 1: elegir precio máximo y categorías (se pueden marcar varias;
 «Todos» las limpia) y pulsar «Sugerir regalos». Paso 2: las
-sugerencias se abren a pantalla completa del navegador (Fullscreen
-API; si el navegador no la permite, overlay a pantalla completa),
-con el regalo grande, distintivo claro de chollo/regalo del día con
-su % de descuento, precio anterior y ahorro. Pasa solo cada 7
-segundos o con Siguiente; también Anterior, Pausar/Seguir, deslizar
-↑ y Salir (✕ o Esc).
+sugerencias se muestran dentro de la propia web, bajo las pestañas y
+con la cabecera visible (nada de pantalla completa: parecía un
+anuncio), con ruta «merkemerke · No sé qué regalar», el precio y las
+categorías elegidos, distintivo de chollo comprobado/regalo del día
+y una fila de ahorro clara: precio anterior tachado, % de descuento
+y euros que se ahorran, con el origen del descuento explicado. Pasa
+solo cada 7 segundos o con Siguiente; también Anterior,
+Pausar/Seguir, deslizar ↑ y «← Cambiar» (o Esc) para volver al paso 1.
 
 ## Regalos del día por precio máximo
 
