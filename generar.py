@@ -647,8 +647,9 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 .badge.casi{background:#fde68a;color:#92400e}
 .badge.bajada{background:#64748b}
 /* Marca de cupón: pastilla ámbar con estrella sobre la foto, arriba a
-   la derecha para no chocar con el distintivo de mínimo/chollazo. */
-.badge-cupon{position:absolute;top:6px;right:6px;z-index:1;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#3f2a00;font-size:.68rem;font-weight:800;letter-spacing:.02em;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+   la izquierda; si hay distintivo de mínimo/chollazo, va debajo de él. */
+.badge-cupon{position:absolute;top:6px;left:6px;text-align:center;z-index:1;padding:3px 8px;border-radius:999px;background:#f59e0b;color:#3f2a00;font-size:.68rem;font-weight:800;letter-spacing:.02em;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.badge+.badge-cupon{top:34px}
 .card.minimo,.card.iguala{border-color:#15803d;box-shadow:0 0 0 1px #15803d}
 .card.chollazo{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
 .card.casi{border-color:#d97706}
@@ -666,7 +667,12 @@ a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min
 a.ver:active{background:#404040;transform:scale(.98)}
 /* Cupón AliExpress: una sola línea limpia — descuento, código legible
    y botón de copiar sólido. Sin letra diminuta ni elementos apretados. */
-.cupon-card{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 8px;margin:0 0 8px;white-space:nowrap;transition:background .2s,border-color .2s}
+.cupon-card{min-width:0;display:flex;flex-direction:column;gap:4px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 8px;margin:0 0 8px;white-space:nowrap;transition:background .2s,border-color .2s}
+.cupon-precios{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 6px;font-size:.72rem;color:#737373}
+.cupon-precios b{color:#171717;font-size:.8rem}
+.cupon-precios .antes b{text-decoration:line-through;color:#8a8a8a}
+.cupon-precios .finalprecio b{color:#15803d;font-size:.92rem}
+.cupon-fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .cupon-card .dto{flex:none;font-size:.76rem;font-weight:800;color:#c81e1e;font-variant-numeric:tabular-nums}
 .cupon-card .codigo{flex:1 0 auto;min-width:max-content;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem;letter-spacing:0;font-weight:700;color:#171717;text-align:center}
 .cupon-card.falta{opacity:.72}
@@ -741,7 +747,9 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rslide{flex:1 1 auto;width:100%;display:flex;flex-direction:column;gap:10px;min-width:0}
 .rvacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a8a;font-size:.9rem;text-align:center}
 .rvacio .dado{font-size:1.9rem;line-height:1}
-.rcard{flex:1;display:flex;gap:14px;min-width:0;min-height:192px;align-items:stretch;animation:entra .25s ease}
+.rcard{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:192px;animation:entra .25s ease}
+.rtop{display:flex;gap:14px;flex:1;min-width:0;align-items:stretch}
+.rcard .cupon-card{margin:0}
 @keyframes entra{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.rcard{animation:none}}
 .rfoto{position:relative;flex:none;width:124px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#bbb;overflow:hidden}
@@ -750,7 +758,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rinfo h3{margin:0 0 4px;font-size:.92rem;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rinfo .hist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rinfo .precio{font-size:1.3rem}
-.racciones{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.racciones{display:flex;gap:8px;margin-top:0}
 .racciones a.ver{flex:1;margin-top:0}
 @media(min-width:900px){.random{padding:20px}.rfoto{width:150px}}
 </style></head><body>
@@ -774,8 +782,8 @@ const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'🎲 Regalo random',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'🎲 Ausazko oparia',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'🎲 Regalo random',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'🎲 Ausazko oparia',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -788,9 +796,9 @@ function histHtml(o){const partes=[];if(o.h)partes.push(T[lang].habitual+' '+fmt
 const cuponesVigentes=new Date()<=new Date('2026-12-18T23:59:59');
 function cuponHtml(o){if(!cuponesVigentes||o.t!=='AliExpress')return'';
 const aplicables=cupones.filter(c=>o.p>=c[3]);
-if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card falta" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto} €</span><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
+if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card falta" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}"><div class="cupon-fila"><span class="dto">−${dto} €</span><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div></div>`}
 const [c,alt,dto,min]=aplicables[aplicables.length-1];
-return `<div class="cupon-card" title="${esc(T[lang].final+' '+fmt(Math.max(o.p-dto,0))+' · '+T[lang].estimado+' · '+T[lang].siNo(alt))}"><span class="dto">−${dto} €</span><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
+return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}"><div class="cupon-precios"><span class="antes">${T[lang].antes} <b>${fmt(o.p)}</b></span><span class="dto">−${dto} €</span><span class="finalprecio">${T[lang].conCupon} <b>${fmt(Math.max(o.p-dto,0))}</b></span></div><div class="cupon-fila"><span class="codigo">${c}</span><button class="copiar" aria-label="${esc(T[lang].copiar+' '+c)}" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div></div>`}
 function cuponBadgeHtml(o){if(!cuponesVigentes||o.t!=='AliExpress'||!cupones.some(c=>o.p>=c[3]))return'';return `<span class="badge-cupon">${esc(T[lang].cuponBadge)}</span>`}
 function pinta(){
 let lista=ofertas;
@@ -849,7 +857,7 @@ regaloRandom=listaRandom[indiceActualRandom];
 pintaRandomLista(indiceActualRandom,true)}
 function tarjetaRandom(o){const esDia=o===diaActual;
 const banner=esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:'';
-return `<div class="rslide">${banner}<article class="rcard"><div class="rfoto">${esDia?'':badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article></div>`}
+return `<div class="rslide">${banner}<article class="rcard"><div class="rtop"><div class="rfoto">${esDia?'':badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}</div></div>${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article></div>`}
 function pintaRandomLista(indice,crece){pintaBotonRandom();const r=document.getElementById('rres');
 indiceActualRandom=Math.min(listaRandom.length-1,Math.max(0,indice||0));
 regaloRandom=listaRandom[indiceActualRandom]||null;
