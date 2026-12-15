@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 BASE = "https://nolodejesescapar.com"
 UA = {"User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)"}
 OUT = Path(__file__).with_name("index.html")
-MAX_OFERTAS = 60
+MAX_OFERTAS = 80
 
 
 def get(url):
@@ -121,20 +121,23 @@ def tienda(enlace, titulo="", categorias=""):
 def categoria(titulo):
     t = titulo.lower()
     reglas = [
+        ("Ropa", r"camiseta|pantalón|pantalon|zapatillas|zapatos|chaqueta|abrigo|vestido|falda|sudadera|jersey|calcetines|ropa interior|sujetador|bikini|bañador|gorra|bufanda|guantes|mochila|bolso|monedero|cartera|gafas de sol"),
+        ("Regalos", r"lego|juguete|peluche|muñeca|juego de mesa|puzzle|perfume|colonia|ramo|flores|chocolate|vino|cerveza|calendario de adviento"),
+        ("Belleza", r"afeitadora|maquinilla|cepillo de dientes|secador|plancha de pelo|crema|sérum|serum|maquillaje|masajeador"),
+        ("Deporte", r"cuerda para saltar|mancuernas|pesas|yoga|esterilla|balón|balon|raqueta|tienda de campaña|senderismo|camping"),
         ("Móviles", r"redmi|iphone|pixel|galaxy|poco|smartphone|móvil|oneplus|nothing phone"),
         ("TV", r"smart tv|televisor|\btv\b|qled|oled.*pulgadas"),
         ("Audio", r"auricular|altavoz|barra de sonido|airpods|buds"),
         ("Informática", r"portátil|monitor|ssd|teclado|ratón|mini pc|ordenador|tablet|ipad"),
-        ("Gaming", r"nintendo|playstation|ps5|xbox|consola|lego|videojuego|cockpit"),
-        ("Hogar", r"robot|aspirador|freidora|calefactor|hidrolimpiadora|enchuf|limpiacristales|cadenas de nieve"),
+        ("Gaming", r"nintendo|playstation|ps5|xbox|consola|videojuego|cockpit"),
+        ("Hogar", r"robot|aspirador|freidora|calefactor|hidrolimpiadora|enchuf|limpiacristales|cadenas de nieve|cama|colchón|sofá|silla|mesa|lámpara|taladro|herramienta|pistola de aire"),
         ("Movilidad", r"patinete|bicicleta|ebike|scooter"),
-        ("Wearables", r"smartwatch|reloj|pulsera|airtag|gafas"),
+        ("Wearables", r"smartwatch|reloj|pulsera|airtag"),
     ]
     for nombre, patron in reglas:
         if re.search(patron, t):
             return nombre
     return "Tecnología"
-
 
 
 def limpia_afiliacion(url):
@@ -230,7 +233,7 @@ def imagen_destacada(d):
 def desde_wp_api():
     if not robots_permite("/wp-json/"):
         return []
-    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=50"
+    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=100"
                            "&_embed=wp:featuredmedia"
                            "&_fields=title,link,date,content,featured_media,_links,_embedded"))
     ofertas = []
@@ -281,8 +284,8 @@ def recoge():
 
 
 PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MerkeMerke — chollos de móviles y tecnología</title>
-<meta name="description" content="Ofertas agresivas de móviles y tecnología en España y códigos de descuento de AliExpress, actualizados a diario.">
+<title>MerkeMerke — chollos de tecnología, ropa, hogar y regalos</title>
+<meta name="description" content="Chollos de tecnología, ropa, hogar y regalos, y códigos de descuento de AliExpress, actualizados a diario.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff8f0;color:#334155}
@@ -305,18 +308,19 @@ input:focus{outline:2px solid #fbbf24;border-color:#fbbf24}
 a.ver{margin-top:auto;display:inline-block;text-align:center;background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;font-weight:700;padding:11px 16px;border-radius:999px;text-decoration:none}
 .card .fila{margin:8px 0 12px}
 h2{margin:26px 0 6px;color:#1e293b}
-.condiciones{color:#94a3b8;font-size:.85rem;margin:0 0 14px}
-#cupones{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.cupon{background:#fff;border:2px dashed #fbbf24;border-radius:18px;padding:14px;text-align:center;box-shadow:0 2px 10px rgba(251,191,36,.12);display:flex;flex-direction:column;gap:4px}
-.cupon .dto{font-size:1.7rem;font-weight:800;color:#f43f5e}
-.cupon .desde{color:#64748b;font-size:.9rem}
-.codigo{font-family:monospace;font-size:1.15rem;font-weight:800;color:#d97706;background:#fffbeb;border-radius:10px;padding:7px 4px;letter-spacing:.5px}
-.cupon .alt{color:#94a3b8;font-size:.78rem}
-.copiar{margin-top:auto;background:#14b8a6;border:0;color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;font-size:.95rem}
+.condiciones{color:#94a3b8;font-size:.75rem;margin:0 0 8px}
+#seccion-cupones h2{font-size:1.05rem;margin:14px 0 4px}
+#cupones{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.cupon{background:#fff;border:1.5px dashed #fbbf24;border-radius:12px;padding:8px;text-align:center;box-shadow:0 2px 10px rgba(251,191,36,.12);display:flex;flex-direction:column;gap:4px}
+.cupon .dto{font-size:1.1rem;font-weight:800;color:#f43f5e}
+.cupon .desde{color:#64748b;font-size:.75rem}
+.codigo{font-family:monospace;font-size:.92rem;font-weight:800;color:#d97706;background:#fffbeb;border-radius:10px;padding:4px 2px;letter-spacing:.3px}
+.cupon .alt{color:#94a3b8;font-size:.68rem}
+.copiar{margin-top:auto;background:#14b8a6;border:0;color:#fff;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;font-size:.8rem}
 .copiar:active{transform:scale(.97)}
-.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
 .extra .cupon{border-style:solid;border-color:#bae6fd;text-align:left}
-.extra .dto{font-size:1.25rem;color:#0284c7}
+.extra .dto{font-size:.95rem;color:#0284c7}
 footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
 .lang{position:absolute;top:14px;right:14px;display:flex;gap:4px}
 .lang button{padding:6px 12px;border-radius:999px;border:2px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;font-weight:700}
@@ -350,8 +354,8 @@ const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","S
 let cat="Todo";
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Merke es «barato» en euskera. Chollos de móviles y tecnología en España',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',titCupones:'🎟️ Cupones AliExpress — Ofertas de Nieve',cond:'Hasta el <strong>18 de diciembre a las 23:59</strong> o hasta agotar cupones. Pedidos enviados a España, solo productos con sello <strong>Promo</strong>, no acumulables ni válidos en productos virtuales. Pega el código al pagar.',klarnaTit:'−10 € extra con Klarna',klarnaTxt:'En AliExpress pagando con Klarna en compras desde 99 €, además del cupón.',mm:'Cupón de 10 € al suscribirte a su newsletter, para tu primera compra en 30 días en productos vendidos y enviados por MediaMarkt. Sin código público: te lo envían por email.',titOfertas:'🔥 Ofertas de hoy',busca:'Buscar móvil, auriculares, consola…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
-eu:{sub:'Merke «barato» da euskaraz. Mugikor eta teknologia eskaintzak Espainian',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',titCupones:'🎟️ AliExpress kupoiak — Elur Eskaintzak',cond:'<strong>Abenduaren 18ko 23:59</strong> arte edo kupoiak agortu arte. Espainiara bidalitako eskaerak, <strong>Promo</strong> zigilua duten produktuetan bakarrik, ez metagarriak eta ez produktu birtualetan. Itsatsi kodea ordaintzean.',klarnaTit:'−10 € gehiago Klarnarekin',klarnaTxt:'AliExpressen Klarnarekin ordainduta, 99 €-tik gorako erosketetan, kupoiaz gain.',mm:'10 €-ko kupoia newsletterrera harpidetzean, 30 eguneko lehen erosketarako MediaMarktek saldu eta bidalitako produktuetan. Kode publikorik gabe: email bidez bidaltzen dizute.',titOfertas:'🔥 Gaurko eskaintzak',busca:'Bilatu mugikorra, entzungailuak, kontsola…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
+es:{sub:'Chollos de tecnología, ropa, hogar y regalos',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',titCupones:'🎟️ Cupones AliExpress — Ofertas de Nieve',cond:'Hasta el <strong>18 de diciembre a las 23:59</strong> o hasta agotar cupones. Solo productos con sello <strong>Promo</strong>, no acumulables ni válidos en productos virtuales. Pega el código al pagar.',klarnaTit:'−10 € extra con Klarna',klarnaTxt:'En AliExpress pagando con Klarna en compras desde 99 €, además del cupón.',mm:'Cupón de 10 € al suscribirte a su newsletter, para tu primera compra en 30 días en productos vendidos y enviados por MediaMarkt. Sin código público: te lo envían por email.',titOfertas:'🔥 Ofertas de hoy',busca:'Buscar chollos: móvil, ropa, regalo…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo',Ropa:'Ropa',Regalos:'Regalos',Belleza:'Belleza',Deporte:'Deporte','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
+eu:{sub:'Teknologia, arropa, etxea eta oparietako eskaintzak',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',titCupones:'🎟️ AliExpress kupoiak — Elur Eskaintzak',cond:'<strong>Abenduaren 18ko 23:59</strong> arte edo kupoiak agortu arte. <strong>Promo</strong> zigilua duten produktuetan bakarrik, ez metagarriak eta ez produktu birtualetan. Itsatsi kodea ordaintzean.',klarnaTit:'−10 € gehiago Klarnarekin',klarnaTxt:'AliExpressen Klarnarekin ordainduta, 99 €-tik gorako erosketetan, kupoiaz gain.',mm:'10 €-ko kupoia newsletterrera harpidetzean, 30 eguneko lehen erosketarako MediaMarktek saldu eta bidalitako produktuetan. Kode publikorik gabe: email bidez bidaltzen dizute.',titOfertas:'🔥 Gaurko eskaintzak',busca:'Bilatu eskaintzak: mugikorra, arropa, oparia…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak',Ropa:'Arropa',Regalos:'Opariak',Belleza:'Edertasuna',Deporte:'Kirola','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
 };
 const cats=["Todo",...new Set(ofertas.map(o=>o.c))];
 const f=document.getElementById('filtros');
