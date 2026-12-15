@@ -114,8 +114,13 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
 .rango input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rdisp{color:#8a8a8a;font-size:.78rem;margin:0 0 8px}
-.sorpresa{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c81e1e;color:#fff;font-size:.95rem;font-weight:750;cursor:pointer;font-family:inherit;white-space:nowrap}
-.sorpresa:active{transform:scale(.98);background:#a81616}
+.sorpresa{position:relative;flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#c81e1e;color:#fff;font-size:.95rem;font-weight:750;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 4px 14px rgba(200,30,30,.28);transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s ease,box-shadow .25s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sorpresa:active{transform:scale(.9);background:#a81616;box-shadow:0 2px 6px rgba(200,30,30,.3)}
+.sorpresa .dado-btn{display:inline-block;will-change:transform}
+.sorpresa.gira .dado-btn{animation:dado .55s cubic-bezier(.22,1,.36,1)}
+@keyframes dado{0%{transform:rotate(0) scale(1)}40%{transform:rotate(180deg) scale(1.4)}100%{transform:rotate(360deg) scale(1)}}
+.sorpresa.pulso::after{content:'';position:absolute;inset:0;border-radius:999px;border:2px solid rgba(200,30,30,.55);pointer-events:none;animation:anillo .55s ease-out forwards}
+@keyframes anillo{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.16,1.5)}}
 /* Resultado justo encima del botón, con altura reservada: al tocar
    «Otro» el regalo se ve entero sobre el dedo y el botón no se mueve. */
 .rdisp-fila{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -125,17 +130,22 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
    creciendo un poco en el cambio. */
 .rres{position:relative;margin:2px 0 0;min-height:252px;padding:12px;border:1px dashed #d6d6d0;border-radius:14px;background:#fafaf9;display:flex;align-items:stretch;overflow:hidden;touch-action:pan-y;transform-origin:center}
 .rres:has(.rcard){border-style:solid;border-color:#e5e5e0;background:#fff}
-.rres.cambio{animation:crece .38s ease}
-@keyframes crece{0%{transform:scale(.995)}45%{transform:scale(1.015)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.rres.cambio{animation:none}}
+.rres.cambio{animation:crece .55s cubic-bezier(.22,1,.36,1)}
+@keyframes crece{0%{transform:scale(.985);box-shadow:0 0 0 rgba(200,30,30,0)}45%{transform:scale(1.012);box-shadow:0 12px 30px rgba(200,30,30,.15)}100%{transform:scale(1);box-shadow:0 0 0 rgba(200,30,30,0)}}
 .rslide{flex:1 1 auto;width:100%;display:flex;flex-direction:column;gap:10px;min-width:0}
 .rvacio{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8a8a;font-size:.9rem;text-align:center}
 .rvacio .dado{font-size:1.9rem;line-height:1}
-.rcard{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:192px;animation:entra .25s ease}
+.rcard{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:192px;animation:entra .5s cubic-bezier(.22,1,.36,1) both}
 .rtop{display:flex;gap:14px;flex:1;min-width:0;align-items:stretch}
 .rcard .cupon-card{margin:0}
-@keyframes entra{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.rcard{animation:none}}
+@keyframes entra{0%{opacity:0;transform:translateY(14px) scale(.965)}60%{opacity:1}100%{opacity:1;transform:none}}
+.rcard .rtop{animation:sube .5s cubic-bezier(.22,1,.36,1) both}
+.rcard .cupon-card{animation:sube .5s cubic-bezier(.22,1,.36,1) .07s both}
+.rcard .racciones{animation:sube .5s cubic-bezier(.22,1,.36,1) .13s both}
+@keyframes sube{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.rfoto img{animation:foto .65s cubic-bezier(.22,1,.36,1) both}
+@keyframes foto{from{transform:scale(1.07)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.rres.cambio,.rcard,.rcard .rtop,.rcard .cupon-card,.rcard .racciones,.rfoto img,.sorpresa.gira .dado-btn,.sorpresa.pulso::after{animation:none}.sorpresa{transition:none}.sorpresa:active{transform:none}}
 .rfoto{position:relative;flex:none;width:124px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:#bbb;overflow:hidden}
 .rfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
 .rinfo{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
@@ -209,7 +219,7 @@ if(exacto.length){poolRespaldo=false;return exacto}
 poolRespaldo=true;
 const inferiores=ofertas.filter(enFranjaRandom).sort((a,b)=>precioEfectivo(b)-precioEfectivo(a));
 return inferiores.length?inferiores:[...ofertas].sort((a,b)=>precioEfectivo(a)-precioEfectivo(b))};
-function pintaBotonRandom(){document.getElementById('sorpresa').textContent=regaloRandom?T[lang].otro:T[lang].sorprendeme}
+function pintaBotonRandom(){const b=document.getElementById('sorpresa');const txt=regaloRandom?T[lang].otro:T[lang].sorprendeme;b.innerHTML=esc(txt).replace('🎲','<span class="dado-btn">🎲</span>')}
 const hitos=[[20,'0-20','20 €'],[50,'20-50','50 €'],[100,'50-100','100 €'],[200,'100-200','200 €'],[500,'200+','200+ €']];
 function pintaPresupuesto(){const c=document.getElementById('hitos');c.innerHTML='';hitos.forEach(([x,fr,etiqueta],i)=>{const b=document.createElement('button');b.type='button';b.className='hito'+(franjaActual===fr?' on':'');b.style.left='calc(15px + (100% - 30px) * '+(i/4)+')';b.setAttribute('aria-label',T[lang].franjas[fr]);b.setAttribute('aria-pressed',franjaActual===fr);const s=document.createElement('span');s.textContent=etiqueta;b.appendChild(s);b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
 const paso=hitos.findIndex(h=>h[1]===franjaActual);const r=document.getElementById('rango');r.value=paso;r.setAttribute('aria-valuetext',T[lang].franjas[franjaActual]);document.getElementById('rango-val').textContent=T[lang].franjas[franjaActual];
@@ -237,7 +247,8 @@ function actualizaCuentaRandom(){const c=document.getElementById('rcuenta');if(c
 /* «Otro/Beste bat» es lo único que cambia el regalo: sin scroll
    horizontal ni vertical, el nuevo ocupa todo el recuadro y este
    crece un poco en el cambio. */
-function eligeRandom(){if(!listaRandom.length){precargaDia();return}
+function eligeRandom(){const b=document.getElementById('sorpresa');b.classList.remove('gira','pulso');void b.offsetWidth;b.classList.add('gira','pulso');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&navigator.vibrate)navigator.vibrate(8);
+if(!listaRandom.length){precargaDia();return}
 indiceActualRandom=(indiceRandom()+1)%listaRandom.length;
 regaloRandom=listaRandom[indiceActualRandom];
 pintaRandomLista(indiceActualRandom,true)}
