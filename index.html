@@ -97,11 +97,11 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .presus button.on{background:#c81e1e;border-color:#c81e1e;color:#fff}
 .rango{display:flex;align-items:center;gap:10px;margin-top:6px}
 .rango output{font-weight:800;color:#c81e1e;min-width:52px;text-align:right;font-size:1rem}
-.rango input[type=range]{flex:1;min-width:0;width:auto;height:44px;min-height:44px;padding:0;border:0;background:transparent;accent-color:#c81e1e;appearance:auto;-webkit-appearance:auto;cursor:pointer}
+.rango input[type=range]{flex:1;min-width:0;width:auto;height:44px;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#c81e1e;-webkit-appearance:none;appearance:none;cursor:pointer;vertical-align:middle}
 .rango input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#fecaca}
-.rango input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.rango input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rango input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#fecaca}
-.rango input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.rango input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#c81e1e;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .rdisp{color:#8a8a8a;font-size:.78rem;margin:2px 0 10px}
 .sorpresa{width:100%;min-height:54px;border:0;border-radius:14px;background:#c81e1e;color:#fff;font-size:1.02rem;font-weight:750;cursor:pointer;font-family:inherit}
 .sorpresa:active{transform:scale(.98);background:#a81616}
@@ -117,8 +117,6 @@ footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-ar
 .rinfo .precio{font-size:1.3rem}
 .racciones{display:flex;gap:8px;margin-top:auto;padding-top:8px}
 .racciones a.ver{flex:1;margin-top:0}
-.otro{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid #171717;background:#fff;color:#171717;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
-.otro:active{transform:scale(.97)}
 .rsin{color:#525252;font-size:.9rem;margin:4px 0}
 @media(min-width:900px){.random{padding:20px}.rfoto{width:150px}.sorpresa{max-width:360px}}
 </style></head><body>
@@ -248,21 +246,22 @@ document.getElementById('cuenta').textContent=lista.length;document.getElementBy
 let presupuesto=20,regaloRandom=null;
 const precioEfectivo=o=>{if(!cuponesVigentes||o.t!=='AliExpress')return o.p;const a=cupones.filter(c=>o.p>=c[3]);return a.length?Math.max(o.p-a[a.length-1][2],0):o.p};
 const poolRandom=()=>ofertas.filter(o=>precioEfectivo(o)<=presupuesto);
+function pintaBotonRandom(){document.getElementById('sorpresa').textContent=regaloRandom?T[lang].otro:T[lang].sorprendeme}
 function pintaPresus(){const c=document.getElementById('presus');c.innerHTML='';[10,20,30,50].forEach(x=>{const b=document.createElement('button');b.textContent=T[lang].hasta(x);if(x===presupuesto)b.className='on';b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
 document.getElementById('rango').value=presupuesto;document.getElementById('rango-val').textContent=presupuesto+' €';
 document.getElementById('rdisp').textContent=T[lang].rdisp(poolRandom().length,presupuesto)}
 function ponPresupuesto(x){presupuesto=x;pintaPresus()}
 document.getElementById('rango').oninput=e=>ponPresupuesto(+e.target.value);
 function eligeRandom(){const pool=poolRandom();const r=document.getElementById('rres');
-if(!pool.length){regaloRandom=null;r.innerHTML='<p class="rsin">'+esc(T[lang].sinRandom(presupuesto))+'</p>';return}
+if(!pool.length){regaloRandom=null;pintaBotonRandom();r.innerHTML='<p class="rsin">'+esc(T[lang].sinRandom(presupuesto))+'</p>';return}
 let o;do{o=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&regaloRandom&&o.u===regaloRandom.u);
 regaloRandom=o;pintaRandom()}
-function pintaRandom(){const o=regaloRandom;if(!o)return;
-document.getElementById('rres').innerHTML=`<article class="rcard"><div class="rfoto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a><button class="otro" onclick="eligeRandom()">${esc(T[lang].otro)}</button></div></div></article>`}
+function pintaRandom(){const o=regaloRandom;if(!o)return;pintaBotonRandom();
+document.getElementById('rres').innerHTML=`<article class="rcard"><div class="rfoto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article>`}
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
 document.getElementById('sub').textContent=t.sub;
-document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-random').textContent=t.randomTit;document.getElementById('sub-random').textContent=t.randomSub;document.getElementById('sorpresa').textContent=t.sorprendeme;pintaPresus();if(regaloRandom)pintaRandom();document.getElementById('busca').placeholder=t.busca;document.getElementById('tit-smart').textContent=t.titSmart;document.getElementById('pie').textContent=t.pie;
+document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-random').textContent=t.randomTit;document.getElementById('sub-random').textContent=t.randomSub;pintaBotonRandom();pintaPresus();if(regaloRandom)pintaRandom();document.getElementById('busca').placeholder=t.busca;document.getElementById('tit-smart').textContent=t.titSmart;document.getElementById('pie').textContent=t.pie;
 pintaFiltros();pinta()}
 document.getElementById('busca').oninput=e=>{filtrosSmart=parseSmart(e.target.value);chipsHtml();pinta()};
 async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;btn.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado')},1800)}
