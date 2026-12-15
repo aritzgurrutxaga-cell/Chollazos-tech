@@ -17,9 +17,12 @@ con las ofertas recientes que llevan precio en el título.
 
 ## Regalos del día
 
-Arriba de la web se destaca el mejor chollo del día en cada franja de
-precio: hasta 20 €, 20–40 €, 40–100 € y más de 100 € (precio con cupón
-AliExpress cuando aplica). La elección es automática al regenerar, por
+El regalo del día va dentro del regalo random, no como sección aparte:
+al elegir una franja de precio (hasta 20 €, 20–40 €, 40–100 € o más de
+100 €; precio con cupón AliExpress cuando aplica), la primera propuesta
+es el mejor chollo del día de esa franja, señalado como «Regalo del
+día», y «Otro» da alternativas de la misma franja. La elección es
+automática al regenerar, por
 calidad de la oferta: distintivo de mínimo visto/chollazo, descuento
 frente al precio habitual, ahorro, bajada reciente y recencia.
 
