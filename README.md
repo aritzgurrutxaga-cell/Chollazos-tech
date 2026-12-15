@@ -1,8 +1,9 @@
 # Chollazos tech
 
 Ofertas recogidas de [nolodejesescapar.com](https://nolodejesescapar.com/)
-(producto, precio del título, tienda probable y enlace a la ficha fuente;
-sin descripciones ni imágenes de la fuente).
+(producto, precio del título, tienda, enlace a la tienda y foto destacada
+del producto enlazada; sin descripciones de la fuente). Diseño claro y
+amigable, móvil primero, con foto en cada tarjeta.
 
 ## Refrescar a mano
 

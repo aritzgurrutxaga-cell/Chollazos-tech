@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Regenera index.html con las ofertas actuales de nolodejesescapar.com.
 
-Solo recoge datos de oferta (producto, precio orientativo del título,
-tienda probable y enlace a la ficha fuente). No copia descripciones
-ni imágenes. Prueba, en orden: RSS, API REST de WordPress y portada.
+Recoge datos de oferta (producto, precio orientativo del título, tienda
+y enlace a la tienda) y enlaza la foto destacada del producto. No copia
+descripciones. Prueba, en orden: API REST de WordPress, RSS y portada.
 """
 import html
 import json
@@ -180,6 +180,15 @@ def enlace_tienda(contenido):
     return ""
 
 
+def imagen_en_contenido(contenido):
+    """Primera foto de producto del contenido (src o data-src)."""
+    for m in re.finditer(r'<img[^>]+(?:src|data-src)="([^"]+)"', contenido or ""):
+        url = html.unescape(m.group(1)).strip()
+        if url.startswith("http") and not re.search(r"logo|avatar|icon|sprite|emoji", url, re.I):
+            return url
+    return ""
+
+
 def desde_rss():
     if not robots_permite("/feed/"):
         return []
@@ -191,18 +200,46 @@ def desde_rss():
         fecha = item.findtext("pubDate", "")
         cats = " ".join(c.text or "" for c in item.findall("category"))
         contenido = ""
+        imagen = ""
         for hijo in item:
             if hijo.tag.endswith("}encoded"):
                 contenido = hijo.text or ""
-        ofertas.append((titulo, enlace_tienda(contenido), fecha, cats))
+            elif hijo.tag.endswith("}content") and hijo.get("url"):
+                imagen = hijo.get("url")
+        ofertas.append((titulo, enlace_tienda(contenido), fecha, cats,
+                        imagen or imagen_en_contenido(contenido)))
     return ofertas
+
+
+def imagen_destacada(d):
+    """Foto destacada del post vía _embed, en tamaño medio si existe."""
+    medios = (d.get("_embedded") or {}).get("wp:featuredmedia") or []
+    for medio in medios:
+        if not isinstance(medio, dict):
+            continue
+        tamanos = (medio.get("media_details") or {}).get("sizes") or {}
+        for clave in ("medium", "medium_large", "large", "thumbnail"):
+            url = (tamanos.get(clave) or {}).get("source_url")
+            if url:
+                return url
+        if medio.get("source_url"):
+            return medio["source_url"]
+    return ""
 
 
 def desde_wp_api():
     if not robots_permite("/wp-json/"):
         return []
-    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=50&_fields=title,link,date,content"))
-    return [(d["title"]["rendered"], enlace_tienda(d.get("content", {}).get("rendered", "")), d.get("date", ""), "") for d in datos]
+    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=50"
+                           "&_embed=wp:featuredmedia"
+                           "&_fields=title,link,date,content,featured_media,_links,_embedded"))
+    ofertas = []
+    for d in datos:
+        contenido = d.get("content", {}).get("rendered", "")
+        ofertas.append((d["title"]["rendered"], enlace_tienda(contenido),
+                        d.get("date", ""), "",
+                        imagen_destacada(d) or imagen_en_contenido(contenido)))
+    return ofertas
 
 
 def desde_portada():
@@ -214,7 +251,7 @@ def desde_portada():
         if enlace in vistos or "€" not in titulo:
             continue
         vistos.add(enlace)
-        ofertas.append((titulo, "", "", ""))
+        ofertas.append((titulo, "", "", "", ""))
     return ofertas
 
 
@@ -227,14 +264,14 @@ def recoge():
             errores.append(f"{nombre}: {e}")
             continue
         ofertas = []
-        for titulo, enlace, fecha, cats in crudas:
+        for titulo, enlace, fecha, cats, imagen in crudas:
             p = precio(titulo)
             if p is None or not enlace:
                 continue
             ofertas.append({
                 "n": limpia(titulo), "c": categoria(titulo),
                 "t": tienda(enlace, titulo, cats), "p": p, "u": enlace,
-                "f": fecha[:10],
+                "f": fecha[:10], "i": imagen,
             })
         if ofertas:
             print(f"Fuente usada: {nombre} ({len(ofertas)} ofertas con precio)")
@@ -247,23 +284,33 @@ PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta 
 <title>Chollazos tech — ofertas agresivas de móviles y tecnología</title>
 <meta name="description" content="Ofertas agresivas de móviles y tecnología en España y códigos de descuento de AliExpress, actualizados a diario.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
-header{padding:28px 16px 12px;text-align:center}h1{margin:0;font-size:2rem}h1 span{color:#facc15}
-.sub{color:#94a3b8;margin:6px 0}.fecha{color:#64748b;font-size:.85rem}
-main{max-width:900px;margin:auto;padding:12px 16px 40px}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:1rem}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.filtros button{padding:8px 14px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer}
-.filtros button.on{background:#facc15;color:#111;border-color:#facc15;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px}
-.card h3{margin:0 0 8px;font-size:1rem}.tienda{color:#94a3b8;font-size:.85rem}
-.precio{font-size:1.6rem;font-weight:800;color:#facc15}
-a.ver{display:inline-block;margin-top:10px;background:#facc15;color:#111;font-weight:700;padding:9px 16px;border-radius:10px;text-decoration:none}
-h2{margin:32px 0 12px}.cupon{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border:1px dashed #facc15;border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.codigo{font-family:monospace;font-size:1.2rem;font-weight:800;color:#facc15}
-.copiar{background:#facc15;border:0;color:#111;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer}
-footer{color:#64748b;text-align:center;padding:20px;font-size:.85rem}footer a{color:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff8f0;color:#334155}
+header{padding:30px 16px 18px;text-align:center;background:linear-gradient(135deg,#fff1d6,#ffe4ec 55%,#dff6f1)}
+h1{margin:0;font-size:2.1rem;color:#1e293b}h1 span{color:#f43f5e}
+.sub{color:#64748b;margin:6px 0}.fecha{color:#94a3b8;font-size:.85rem}
+main{max-width:960px;margin:auto;padding:16px 16px 44px}
+input{width:100%;padding:13px 16px;border-radius:999px;border:2px solid #fde68a;background:#fff;color:#1e293b;font-size:1rem;box-shadow:0 2px 10px rgba(251,191,36,.15)}
+input:focus{outline:2px solid #fbbf24;border-color:#fbbf24}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filtros button{padding:8px 15px;border-radius:999px;border:2px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;font-size:.95rem}
+.filtros button.on{background:#f43f5e;color:#fff;border-color:#f43f5e;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #f1e7d7;border-radius:20px;padding:14px;box-shadow:0 4px 16px rgba(100,80,40,.08);display:flex;flex-direction:column}
+.foto{position:relative;height:180px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#fdf2f8);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:12px;overflow:hidden}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:8px}
+.card h3{margin:0 0 6px;font-size:1rem;color:#1e293b;line-height:1.35}
+.tienda{color:#94a3b8;font-size:.85rem}
+.precio{font-size:1.7rem;font-weight:800;color:#f43f5e}
+a.ver{margin-top:auto;display:inline-block;text-align:center;background:linear-gradient(135deg,#fb923c,#f43f5e);color:#fff;font-weight:700;padding:11px 16px;border-radius:999px;text-decoration:none}
+.card .fila{margin:8px 0 12px}
+h2{margin:36px 0 12px;color:#1e293b}
+.cupon{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px dashed #fbbf24;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(251,191,36,.12)}
+.codigo{font-family:monospace;font-size:1.2rem;font-weight:800;color:#d97706}
+.copiar{background:#14b8a6;border:0;color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer}
+footer{color:#94a3b8;text-align:center;padding:22px;font-size:.85rem}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.foto{height:130px}.card{padding:10px}.precio{font-size:1.35rem}h1{font-size:1.8rem}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.foto{height:190px}}
 </style></head><body>
 <header><h1>🔥 Chollazos <span>tech</span></h1>
 <p class="sub">Ofertas agresivas de móviles y tecnología en España</p>
@@ -288,7 +335,7 @@ const fmt=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function pinta(){const q=document.getElementById('busca').value.toLowerCase();
 document.getElementById('grid').innerHTML=ofertas.filter(o=>(cat==='Todo'||o.c===cat)&&o.n.toLowerCase().includes(q))
-.map(o=>`<article class="card"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(o.c)}</div><div><span class="precio">${fmt(o.p)}</span></div><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">Ver en ${esc(o.t)}</a></article>`).join('')||'<p>Sin resultados.</p>'}
+.map(o=>`<article class="card"><div class="foto">📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">Ver en ${esc(o.t)}</a></article>`).join('')||'<p>Sin resultados.</p>'}
 document.getElementById('busca').oninput=pinta;pinta();
 document.getElementById('cupones').innerHTML=cupones.map(([c,d])=>`<div class="cupon"><div><div class="codigo">${c}</div><div class="tienda">${d}</div></div><button class="copiar" onclick="navigator.clipboard.writeText('${c}');this.textContent='¡Copiado!'">Copiar</button></div>`).join('');
 </script></body></html>
