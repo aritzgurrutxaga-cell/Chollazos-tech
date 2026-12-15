@@ -23,13 +23,17 @@ hasta 50 €, hasta 100 €, hasta 200 € y 200 € o más; precio con cupón
 AliExpress cuando aplica) y uno por cada filtro de interés + tope, el
 mejor chollo de esa combinación. Viene precargado al abrir la web y al
 cambiar de filtro o de tope, señalado con un banner sutil «★ Regalo
-del día». El recuadro del random y «Otro» son el mismo botón: tocar
-cualquier parte del recuadro (menos el cupón y el botón de tienda)
-muestra otro regalo de la combinación elegida, entrando con un scroll
-hacia arriba dentro del recuadro. La
-elección es automática al regenerar, por calidad de la oferta:
-distintivo de mínimo visto/chollazo, descuento frente al precio
-habitual, ahorro, bajada reciente y recencia.
+del día» con su % de rebaja. Sí o sí tiene que estar rebajado y con
+buena rebaja, como reclamo: solo entran ofertas con descuento fuerte
+verificable (≥30 % y ≥8 € de ahorro) frente al precio anterior
+tachado del bloque de la fuente —que tiene que casar con el precio
+del título— o frente al precio habitual del histórico. Si en una
+combinación no hay ninguna, esa combinación no tiene regalo del día.
+Sin botón grande abajo: la pestaña «No sé qué regalar», al estar
+activa, cambia su texto a «Otro regalo ↻» latiendo, y pulsarla de
+nuevo muestra el siguiente regalo, con suspense, háptica y la
+animación lenta de siempre. La elección es automática al regenerar,
+por fuerza de la rebaja, distintivo, ahorro y recencia.
 
 Para fijar un tope a mano un día concreto, edita
 `regalo_del_dia.json`: pon `fecha` de hoy (`AAAA-MM-DD`) y el `id` de la
