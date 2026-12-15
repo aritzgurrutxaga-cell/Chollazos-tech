@@ -17,13 +17,15 @@ con las ofertas recientes que llevan precio en el título.
 
 ## Regalos del día por precio máximo
 
-La web es un feed vertical con configuración rápida arriba (fija al
-hacer scroll): primero el precio —sin límite por defecto, o hasta 20,
-50, 100 o 200 €, o más de 200 €— y luego los tags de interés
-—cualquiera por defecto—. Debajo, en scroll vertical, los regalos que
-cumplen esa configuración, empezando por el regalo del día de la
-combinación precio+tags, señalado con un banner sutil «★ Regalo del
-día». Los precios son «hasta», sin mínimo (precio con cupón AliExpress
+La web es un feed tipo Reels/YouTube Shorts: una tarjeta de regalo a
+pantalla completa y deslizar hacia arriba para el siguiente
+(scroll-snap vertical). La configuración rápida va en una barra
+superior compacta: primero el precio —sin límite por defecto, o hasta
+20, 50, 100 o 200 €, o más de 200 €— y luego los tags de interés
+—cualquiera por defecto—. La primera pantalla es el regalo del día de
+la combinación precio+tags, señalado con un banner sutil «★ Regalo del
+día», con foto grande, precio, tienda y botón de compra en cada
+pantalla. Los precios son «hasta», sin mínimo (precio con cupón AliExpress
 cuando aplica), y hay un regalo del día por tope y por cada filtro de
 interés + tope, el mejor chollo de esa combinación. La elección es
 automática al regenerar, por calidad de la oferta: distintivo de

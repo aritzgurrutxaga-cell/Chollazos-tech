@@ -503,7 +503,7 @@ def distintivos(ofertas, historico, hoy):
 # Los precios son «hasta»: elegir 50 € significa regalos de hasta 50 €,
 # sin mínimo. Un regalo del día por tope (20, 50, 100, 200, 200+): el
 # mejor chollo hasta ese precio (puede repetir en varios topes). Encabeza
-# el feed vertical de la configuración precio+tags elegida (por defecto
+# el feed tipo Reels de la configuración precio+tags elegida (por defecto
 # sin límite y cualquier tag), señalado con banner sutil. La elección es
 # automática al regenerar, salvo que regalo_del_dia.json guarde elecciones
 # manuales para ese día, que tienen prioridad si siguen bajo el tope.
@@ -620,99 +620,93 @@ PLANTILLA = r"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta
 <title>MerkeMerke — ideas de regalo al mejor precio</title>
 <meta name="description" content="Ideas de regalo con los mejores precios y códigos de descuento, actualizadas a diario.">
 <style>
-/* MerkeMerke: smartphone primero. La base es el móvil (390px);
-   el escritorio es una mejora centrada, no al revés. */
+/* MerkeMerke tipo Reels/Shorts: smartphone primero, una tarjeta de
+   regalo por pantalla y deslizar hacia arriba para el siguiente. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;overflow-x:clip;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f6f4;color:#171717;-webkit-font-smoothing:antialiased}
-header{position:relative;padding:10px 16px 6px;background:#fff;border-bottom:1px solid #e5e5e0}
-.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}
-.lang{display:flex;align-items:center;gap:2px;font-size:.78rem;justify-self:start}
-.lang button{min-width:36px;min-height:44px;padding:2px 4px;border:0;background:none;color:#a3a3a3;cursor:pointer;font-weight:600;font-size:.78rem;letter-spacing:.04em}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#e9e9e4;color:#171717;-webkit-font-smoothing:antialiased}
+/* Barra superior compacta: marca, idioma y configuración rápida. */
+header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:30;width:min(520px,100%);padding:calc(6px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.88));backdrop-filter:blur(14px);border-bottom:1px solid rgba(23,23,23,.08)}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:38px}
+.lang{display:flex;align-items:center;gap:2px;font-size:.76rem;justify-self:start}
+.lang button{min-width:34px;min-height:38px;padding:2px 4px;border:0;background:none;color:#a3a3a3;cursor:pointer;font-weight:650;font-size:.76rem;letter-spacing:.04em}
 .lang button.on{color:#171717;text-decoration:underline;text-underline-offset:3px}
 .lang span{color:#d6d6d0}
-.logo{display:flex;align-items:center;gap:8px}
-.mark{width:30px;height:30px;border-radius:8px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;letter-spacing:-.05em}
-h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.045em;color:#171717;line-height:1}
+.logo{display:flex;align-items:center;gap:7px}
+.mark{width:27px;height:27px;border-radius:8px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.98rem;font-weight:800;letter-spacing:-.05em}
+h1{margin:0;font-size:1.28rem;font-weight:800;letter-spacing:-.045em;line-height:1}
 h1 span{color:#c81e1e}
-.espacio{}
-.sub{color:#525252;margin:0;font-size:.9rem;text-align:center}
-main{padding:10px 10px calc(28px + env(safe-area-inset-bottom))}
-.cab{display:flex;align-items:baseline;gap:8px;margin:2px 2px 10px}
-h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
-.cuenta{color:#8a8a8a;font-size:.8rem}
-.badge{position:absolute;top:6px;left:6px;z-index:1;padding:3px 7px;border-radius:999px;font-size:.64rem;font-weight:800;letter-spacing:.03em;color:#fff}
+.sub{display:none}
+.config{margin-top:2px}
+.config-fila{display:flex;align-items:center;gap:7px}
+.config-fila+.config-fila{margin-top:5px}
+.config-etq{flex:none;width:48px;font-size:.72rem;font-weight:750;color:#525252}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid #d6d6d0;background:rgba(255,255,255,.92);color:#404040;cursor:pointer;font-size:.78rem;font-family:inherit;white-space:nowrap}
+.chips button:active{transform:scale(.96)}
+.chips button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
+main{height:100vh;height:100dvh}
+.cab{display:none}
+.aviso{position:fixed;top:calc(142px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:25;width:min(492px,calc(100% - 24px));color:#92400e;background:rgba(255,251,235,.96);border:1px solid #fde68a;border-radius:12px;padding:8px 10px;font-size:.8rem;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+/* Feed vertical a pantalla completa con scroll-snap. */
+.grid{height:100vh;height:100dvh;width:min(520px,100%);margin:0 auto;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:#f6f6f4}
+.grid::-webkit-scrollbar{display:none}
+.card{position:relative;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:radial-gradient(circle at 50% 38%,#ffffff 0,#f7f7f3 58%,#ecece7 100%)}
+.card.dia{background:radial-gradient(circle at 50% 38%,#ffffff 0,#fff7f7 58%,#f3e7e7 100%)}
+.foto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;color:#bbb}
+.foto img{width:100%;height:100%;object-fit:contain;padding:calc(146px + env(safe-area-inset-top)) 18px 252px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.16))}
+.badge{position:absolute;top:calc(146px + env(safe-area-inset-top));left:14px;z-index:3;padding:5px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.03em;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.16)}
 .badge.minimo,.badge.iguala{background:#15803d}
 .badge.chollazo{background:#e11d48}
 .badge.casi{background:#fde68a;color:#92400e}
 .badge.bajada{background:#64748b}
-.card.minimo,.card.iguala{border-color:#15803d;box-shadow:0 0 0 1px #15803d}
-.card.chollazo{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
-.card.casi{border-color:#d97706}
-.hist{overflow-wrap:break-word;color:#737373;font-size:.7rem;line-height:1.4;margin:-2px 0 8px}
-/* Feed vertical: una tarjeta por fila, foto a la izquierda */
-.grid{display:flex;flex-direction:column;gap:10px}
-.card{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:10px;display:flex;gap:12px;min-width:0;overflow:hidden}
-.card.dia{border-color:#f3c2c2;background:#fffafa}
-.foto{position:relative;flex:none;width:128px;min-height:150px;border-radius:12px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;overflow:hidden}
-.info{flex:1;min-width:0;display:flex;flex-direction:column}
-.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
-.card h3{overflow-wrap:break-word;margin:0 0 4px;font-size:.95rem;font-weight:600;color:#262626;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tienda{color:#8a8a8a;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .fila{margin:4px 0 8px}
-.precio{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
-a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.88rem;padding:10px;border-radius:12px;text-decoration:none}
-a.ver:active{background:#404040;transform:scale(.98)}
-.cupon-card{min-width:0;display:flex;align-items:center;gap:4px;background:#fffbeb;border:1px dashed #d97706;border-radius:8px;padding:2px 4px 2px 6px;margin:0 0 8px;font-size:.68rem;color:#78350f;white-space:nowrap;overflow:hidden}
+.pos{position:absolute;right:14px;bottom:calc(238px + env(safe-area-inset-bottom));z-index:3;background:rgba(23,23,23,.72);color:#fff;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:700;backdrop-filter:blur(8px)}
+.desliza{position:absolute;left:50%;bottom:calc(238px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;color:#525252;background:rgba(255,255,255,.78);border:1px solid rgba(23,23,23,.08);border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:650;backdrop-filter:blur(8px);white-space:nowrap}
+.info{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid rgba(23,23,23,.08);border-radius:22px;padding:14px 15px;box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.dia-banner{display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:750;letter-spacing:.08em;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35;margin-bottom:7px}
+.tienda{color:#737373;font-size:.78rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card h3{overflow-wrap:break-word;margin:3px 0 7px;font-size:1.28rem;font-weight:750;color:#171717;line-height:1.22;letter-spacing:-.025em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hist{overflow-wrap:break-word;color:#737373;font-size:.74rem;line-height:1.4;margin:0 0 8px}
+.cupon-card{min-width:0;display:flex;align-items:center;gap:4px;background:#fffbeb;border:1px dashed #d97706;border-radius:9px;padding:3px 5px 3px 7px;margin:0 0 10px;font-size:.72rem;color:#78350f;white-space:nowrap;overflow:hidden}
 .cupon-card .dto{font-weight:800;color:#c81e1e}
-.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-size:.64rem;letter-spacing:-.02em;font-weight:700;color:#92400e}
+.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-size:.68rem;letter-spacing:-.02em;font-weight:700;color:#92400e}
 .cupon-card .final{color:#15803d;font-weight:750}
-.copiar{margin-left:auto;background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;min-height:36px;padding:6px 7px;border-radius:999px;cursor:pointer;font-size:.72rem;flex:none;font-family:inherit}
+.copiar{margin-left:auto;background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;min-height:36px;padding:6px 8px;border-radius:999px;cursor:pointer;font-size:.74rem;flex:none;font-family:inherit}
 .copiar:active{transform:scale(.96)}
 .copiar.copiado{background:#15803d;border-color:#15803d;color:#fff}
-footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));font-size:.8rem}
-@media(min-width:600px){main{padding-left:16px;padding-right:16px}.foto{width:168px;min-height:170px}}
-/* Escritorio: centrado y digno, sin mandar */
-@media(min-width:900px){
- header{padding:26px 16px 18px;text-align:center}
- .bar{justify-content:center}
- .lang{position:absolute;top:18px;left:20px;flex:none}
- .espacio{display:none}
- .mark{width:34px;height:34px}
- h1{font-size:1.7rem}
- .sub{font-size:.95rem}
- main{max-width:820px;margin:auto;padding:16px 16px 44px}
- .card{padding:12px}
- .card h3{font-size:1rem}
+.compra{display:flex;align-items:center;gap:12px}
+.precio{flex:none;font-size:1.85rem;font-weight:850;letter-spacing:-.04em;color:#c81e1e}
+a.ver{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;text-align:center;background:#171717;color:#fff;font-weight:700;font-size:.95rem;padding:12px;border-radius:15px;text-decoration:none}
+a.ver:active{background:#404040;transform:scale(.98)}
+.fin{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:150px 28px 40px;color:#525252;background:#f6f6f4}
+.fin .mark{width:46px;height:46px;border-radius:13px;font-size:1.5rem}
+.fin strong{font-size:1.35rem;color:#171717;letter-spacing:-.03em}
+.fin p{margin:0;max-width:340px;line-height:1.5;font-size:.9rem}
+footer{display:none}
+@media(max-height:700px){
+ .foto img{padding-bottom:224px}
+ .pos,.desliza{bottom:calc(212px + env(safe-area-inset-bottom))}
+ .card h3{font-size:1.12rem;-webkit-line-clamp:2}
+ .precio{font-size:1.55rem}
+ a.ver{min-height:48px}
 }
-
-/* Regalo del día: banner sutil en la primera tarjeta del feed */
-.dia-banner{align-self:flex-start;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:999px;font-size:.68rem;line-height:1.35;margin-bottom:6px}
-/* Configuración muy rápida, fija arriba al hacer scroll vertical:
-   primero precio (sin límite por defecto), luego tags (cualquiera). */
-.config{position:sticky;top:0;z-index:20;background:rgba(246,246,244,.94);backdrop-filter:blur(8px);margin:-10px -10px 12px;padding:10px;border-bottom:1px solid #e5e5e0}
-.config-fila{display:flex;align-items:center;gap:8px}
-.config-fila+.config-fila{margin-top:6px}
-.config-etq{flex:none;width:52px;font-size:.74rem;font-weight:750;color:#525252}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.8rem;font-family:inherit;white-space:nowrap}
-.chips button:active{transform:scale(.96)}
-.chips button.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
-.aviso{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;font-size:.8rem;margin:0 0 10px}
-@media(min-width:900px){.config{margin:-16px -16px 16px;padding:12px 16px}}
+@media(min-width:700px){
+ body{background:#dcdcd6}
+ .grid,.card,.fin{box-shadow:0 0 0 1px rgba(23,23,23,.08),0 24px 70px rgba(0,0,0,.18)}
+}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div><div class="espacio"></div></div>
 <p class="sub" id="sub"></p>
-</header>
-<main>
 <section class="config" aria-label="Configuración">
 <div class="config-fila"><span class="config-etq" id="etq-precio"></span><div class="chips" id="precios" role="group"></div></div>
 <div class="config-fila"><span class="config-etq" id="etq-tags"></span><div class="chips" id="intereses" role="group"></div></div>
 </section>
+</header>
+<main>
 <div class="cab"><h2 id="tit-ofertas"></h2><span class="cuenta" id="cuenta"></span></div>
 <p class="aviso" id="aviso" hidden></p>
-<div class="grid" id="grid"></div>
+<div class="grid" id="grid" aria-label="Regalos"></div>
 </main>
 <footer id="pie"></footer>
 <script>
@@ -723,7 +717,7 @@ const T={
 es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'🎲 Regalo random',sorprendeme:'Sorpréndeme',otro:'🎲 Otro',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
 eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'🎲 Ausazko oparia',sorprendeme:'Harritu nazazu',otro:'🎲 Beste bat',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
-Object.assign(T.es,{etqPrecio:'Precio',etqTags:'Gustos',sinLimite:'Sin límite',cualquiera:'Cualquiera',hasta:x=>'hasta '+x+' €',mas200:'200 € +'});Object.assign(T.eu,{etqPrecio:'Prezioa',etqTags:'Gustuak',sinLimite:'Mugarik gabe',cualquiera:'Edozein',hasta:x=>x+' € arte',mas200:'200 € +'});
+Object.assign(T.es,{etqPrecio:'Precio',etqTags:'Gustos',sinLimite:'Sin límite',cualquiera:'Cualquiera',hasta:x=>'hasta '+x+' €',mas200:'200 € +',desliza:'Desliza ↑',fin:'Eso es todo por hoy'});Object.assign(T.eu,{etqPrecio:'Prezioa',etqTags:'Gustuak',sinLimite:'Mugarik gabe',cualquiera:'Edozein',hasta:x=>x+' € arte',mas200:'200 € +',desliza:'Irristatu ↑',fin:'Hori da dena gaurkoz'});
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
 /* Configuración: precio «hasta» (null = sin límite, por defecto;
@@ -731,7 +725,7 @@ const interesesSel=new Set();
 let precioSel=null;
 const opcionesPrecio=[null,20,50,100,200,'200+'];
 const etiquetaPrecio=x=>x===null?T[lang].sinLimite:x==='200+'?T[lang].mas200:T[lang].hasta(x);
-function pintaPrecios(){const c=document.getElementById('precios');c.innerHTML='';opcionesPrecio.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=etiquetaPrecio(x);b.setAttribute('aria-pressed',precioSel===x);if(precioSel===x)b.className='on';b.onclick=()=>{precioSel=x;pintaPrecios();pinta();window.scrollTo({top:0,behavior:'smooth'})};c.appendChild(b)})}
+function pintaPrecios(){const c=document.getElementById('precios');c.innerHTML='';opcionesPrecio.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=etiquetaPrecio(x);b.setAttribute('aria-pressed',precioSel===x);if(precioSel===x)b.className='on';b.onclick=()=>{precioSel=x;pintaPrecios();pinta()};c.appendChild(b)})}
 function pintaIntereses(){const c=document.getElementById('intereses');c.innerHTML='';
 const cualquiera=document.createElement('button');cualquiera.type='button';cualquiera.textContent=T[lang].cualquiera;cualquiera.setAttribute('aria-pressed',!interesesSel.size);if(!interesesSel.size)cualquiera.className='on';cualquiera.onclick=()=>{interesesSel.clear();pintaIntereses();pinta()};c.appendChild(cualquiera);
 interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=T[lang].intereses[i]||i;b.setAttribute('aria-pressed',interesesSel.has(i));if(interesesSel.has(i))b.className='on';b.onclick=()=>{interesesSel.has(i)?interesesSel.delete(i):interesesSel.add(i);pintaIntereses();pinta()};c.appendChild(b)})}
@@ -759,8 +753,9 @@ const claves=interesesSel.size?[...interesesSel].map(i=>i+'|'+claveFranja()):[cl
 const ganadores=pool.filter(o=>claves.some(c=>(o.dia||[]).includes(c)));
 const base=ganadores.length?ganadores:pool;
 return base.reduce((mejor,o)=>((o.q||0)>(mejor.q||0)?o:mejor),base[0])}
-function tarjeta(o,esDia){return `<article class="card ${o.b||''}${esDia?' dia':''}"><div class="foto">${esDia?'':badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="info">${esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:''}<h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article>`}
-function pinta(){
+function tarjeta(o,esDia,idx,total){return `<article class="card ${o.b||''}${esDia?' dia':''}"><div class="foto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="${idx<2?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>${idx===0?`<div class="desliza">${esc(T[lang].desliza)}</div>`:''}<div class="pos">${idx+1} / ${total}</div><div class="info">${esDia?`<div class="dia-banner">★ ${esc(T[lang].diaBadge)}</div>`:''}<div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><h3>${esc(o.n)}</h3>${histHtml(o)}${cuponHtml(o)}<div class="compra"><span class="precio">${fmt(o.p)}</span><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></div></article>`}
+function pinta(mantener=false){
+const grid=document.getElementById('grid');const indice=mantener&&grid.clientHeight?Math.round(grid.scrollTop/grid.clientHeight):0;
 let lista=ofertas.filter(o=>enPrecio(o)&&conTags(o));
 let respaldo=false;
 if(!lista.length){
@@ -773,14 +768,15 @@ const dia=respaldo?null:eligeDia(lista);
 const ordenada=dia?[dia,...lista.filter(o=>o!==dia)]:lista;
 document.getElementById('cuenta').textContent=T[lang].res(ordenada.length);
 const aviso=document.getElementById('aviso');aviso.hidden=!respaldo;aviso.textContent=respaldo?T[lang].respaldo:'';
-document.getElementById('grid').innerHTML=ordenada.map(o=>tarjeta(o,o===dia)).join('')||'<p>'+T[lang].sin+'</p>'}
+grid.innerHTML=(ordenada.map((o,idx)=>tarjeta(o,o===dia,idx,ordenada.length)).join('')||'<section class="fin"><div class="mark">m</div><strong>'+esc(T[lang].sin)+'</strong></section>')+(ordenada.length?`<section class="fin"><div class="mark">m</div><strong>${esc(T[lang].fin)}</strong><p>${esc(T[lang].pie)}</p></section>`:'');
+grid.scrollTop=indice*grid.clientHeight}
 
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
 document.getElementById('sub').textContent=t.sub;
 document.getElementById('etq-precio').textContent=t.etqPrecio;document.getElementById('etq-tags').textContent=t.etqTags;
 document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('pie').textContent=t.pie;
-pintaPrecios();pintaIntereses();pinta()}
+pintaPrecios();pintaIntereses();pinta(true)}
 async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;btn.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado')},1800)}
 ponLang(lang);
 </script></body></html>
