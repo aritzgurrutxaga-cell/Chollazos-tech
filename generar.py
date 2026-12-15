@@ -9,6 +9,7 @@ import html
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -69,7 +70,7 @@ def tienda(titulo, categorias=""):
                    "Xiaomi", "Miravia", "El Corte Inglés", "Carrefour", "Lidl"):
         if nombre.lower() in texto:
             return nombre
-    return "Ver en la fuente"
+    return "Tienda"
 
 
 def categoria(titulo):
@@ -90,6 +91,24 @@ def categoria(titulo):
     return "Tecnología"
 
 
+
+def enlace_tienda(contenido):
+    """Primer enlace externo (a la tienda) del contenido, sin afiliación ajena."""
+    for href in re.findall(r'href="([^"]+)"', contenido or ""):
+        href = html.unescape(href).strip()
+        if not href.startswith("http") or "nolodejesescapar.com" in href:
+            continue
+        u = urllib.parse.urlparse(href)
+        qs = urllib.parse.parse_qs(u.query)
+        if "awin1.com" in u.netloc and qs.get("ued"):
+            return qs["ued"][0]
+        if "amazon." in u.netloc:
+            qs.pop("tag", None); qs.pop("linkCode", None)
+            return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(qs, doseq=True)))
+        return href
+    return ""
+
+
 def desde_rss():
     if not robots_permite("/feed/"):
         return []
@@ -100,15 +119,19 @@ def desde_rss():
         enlace = item.findtext("link", "")
         fecha = item.findtext("pubDate", "")
         cats = " ".join(c.text or "" for c in item.findall("category"))
-        ofertas.append((titulo, enlace, fecha, cats))
+        contenido = ""
+        for hijo in item:
+            if hijo.tag.endswith("}encoded"):
+                contenido = hijo.text or ""
+        ofertas.append((titulo, enlace_tienda(contenido), fecha, cats))
     return ofertas
 
 
 def desde_wp_api():
     if not robots_permite("/wp-json/"):
         return []
-    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=50&_fields=title,link,date"))
-    return [(d["title"]["rendered"], d["link"], d.get("date", ""), "") for d in datos]
+    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=50&_fields=title,link,date,content"))
+    return [(d["title"]["rendered"], enlace_tienda(d.get("content", {}).get("rendered", "")), d.get("date", ""), "") for d in datos]
 
 
 def desde_portada():
@@ -120,7 +143,7 @@ def desde_portada():
         if enlace in vistos or "€" not in titulo:
             continue
         vistos.add(enlace)
-        ofertas.append((titulo, enlace, "", ""))
+        ofertas.append((titulo, "", "", ""))
     return ofertas
 
 
@@ -173,7 +196,7 @@ footer{color:#64748b;text-align:center;padding:20px;font-size:.85rem}footer a{co
 </style></head><body>
 <header><h1>🔥 Chollazos <span>tech</span></h1>
 <p class="sub">Ofertas agresivas de móviles y tecnología en España</p>
-<p class="fecha">Actualizado: __FECHA__ · Ofertas recogidas de <a href="https://nolodejesescapar.com/" rel="noopener">nolodejesescapar.com</a>; el precio final y la disponibilidad se confirman en la ficha enlazada.</p></header>
+<p class="fecha">Actualizado: __FECHA__ · El precio final y la disponibilidad se confirman en la tienda.</p></header>
 <main>
 <input id="busca" type="search" placeholder="Buscar móvil, auriculares, consola…">
 <div class="filtros" id="filtros"></div>
@@ -182,7 +205,7 @@ footer{color:#64748b;text-align:center;padding:20px;font-size:.85rem}footer a{co
 <div id="cupones"></div>
 <p class="fecha">Válidos en pedidos enviados a España, productos con etiqueta Promo. Introduce el código antes de pagar y comprueba su vigencia.</p>
 </main>
-<footer>Chollazos tech · Fuente de ofertas: <a href="https://nolodejesescapar.com/" rel="noopener">nolodejesescapar.com</a> · Los precios y cupones pueden caducar o agotarse sin aviso.</footer>
+<footer>Chollazos tech · Los precios y cupones pueden caducar o agotarse sin aviso.</footer>
 <script>
 const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","2 € desde 19 €"],["SNNES07","7 € desde 59 €"],["SNNES13","13 € desde 109 €"],["SNNES29","29 € desde 239 €"],["SNNES39","39 € desde 329 €"]];
