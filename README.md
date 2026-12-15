@@ -15,23 +15,24 @@ El generador prueba la API REST de WordPress de la fuente, luego su RSS
 y por último la portada, respetando `robots.txt`, y regenera `index.html`
 con las ofertas recientes que llevan precio en el título.
 
-## Regalo del día
+## Regalos del día por franja
 
 El regalo del día va dentro del regalo random, no como sección aparte:
-es el mejor chollo del día por debajo de 40 € (precio con cupón
-AliExpress cuando aplica) y es la primera propuesta del random cuando
-entra en el presupuesto de la barra, señalado como «Regalo del día»;
-«Otro» da alternativas dentro del mismo presupuesto. La elección es
-automática al regenerar, por calidad de la oferta: distintivo de mínimo
-visto/chollazo, descuento frente al precio habitual, ahorro, bajada
-reciente y recencia.
+hay uno por franja de precio (0–20 €, 20–50 €, 50–100 €, 100–200 € y
+200 € o más; precio con cupón AliExpress cuando aplica), el mejor chollo
+de cada franja. Viene precargado al abrir la web y al cambiar de franja,
+señalado como «Regalo del día»; «Otro» da alternativas de la misma
+franja. La elección es automática al regenerar, por calidad de la
+oferta: distintivo de mínimo visto/chollazo, descuento frente al precio
+habitual, ahorro, bajada reciente y recencia.
 
-Para fijarlo a mano un día concreto, edita `regalo_del_dia.json`: pon
-`fecha` de hoy (`AAAA-MM-DD`) y el `id` de la oferta. El `id` sale en
-el registro de `generar.py` («Regalo del día … [id: …]») y en los datos
-de la página. La elección manual tiene prioridad si esa oferta sigue hoy
-entre las recogidas y por debajo de 40 €; si no, se elige
-automáticamente.
+Para fijar una franja a mano un día concreto, edita
+`regalo_del_dia.json`: pon `fecha` de hoy (`AAAA-MM-DD`) y el `id` de la
+oferta en su franja (`0-20`, `20-50`, `50-100`, `100-200`, `200+`). El
+`id` sale en el registro de `generar.py` («Regalo del día … [id: …]») y
+en los datos de la página. La elección manual tiene prioridad si esa
+oferta sigue hoy entre las recogidas y dentro de su franja; si no, esa
+franja se elige automáticamente.
 
 ## Refresco diario automático
 
