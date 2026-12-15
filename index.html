@@ -49,12 +49,12 @@ a.ver{margin-top:auto;display:flex;align-items:center;justify-content:center;min
 a.ver:active{background:#404040;transform:scale(.98)}
 /* Cupón AliExpress: una sola línea limpia — descuento, código legible
    y botón de copiar sólido. Sin letra diminuta ni elementos apretados. */
-.cupon-card{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 9px;margin:0 0 8px;white-space:nowrap;overflow:hidden;transition:background .2s,border-color .2s}
-.cupon-card .dto{font-size:.8rem;font-weight:800;color:#c81e1e;font-variant-numeric:tabular-nums}
-.cupon-card .codigo{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;letter-spacing:.05em;font-weight:700;color:#171717;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.cupon-card{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#fef2f2;border:1px dashed #e8a0a0;border-radius:10px;padding:4px 4px 4px 8px;margin:0 0 8px;white-space:nowrap;transition:background .2s,border-color .2s}
+.cupon-card .dto{flex:none;font-size:.76rem;font-weight:800;color:#c81e1e;font-variant-numeric:tabular-nums}
+.cupon-card .codigo{flex:1 0 auto;min-width:max-content;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem;letter-spacing:0;font-weight:700;color:#171717;text-align:center}
 .cupon-card.falta{opacity:.72}
 .cupon-card.copiado{background:#f0fdf4;border-color:#86c79a}
-.copiar{width:68px;min-height:38px;padding:0 6px;border:0;border-radius:8px;background:#c81e1e;color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+.copiar{flex:none;width:auto;min-width:54px;min-height:36px;padding:0 8px;border:0;border-radius:8px;background:#c81e1e;color:#fff;font-weight:700;font-size:.74rem;cursor:pointer;font-family:inherit;white-space:nowrap}
 .copiar:active{transform:scale(.96);background:#a81616}
 .copiar.copiado{background:#15803d;font-size:.62rem}
 footer{color:#8a8a8a;text-align:center;padding:20px 16px calc(20px + env(safe-area-inset-bottom));font-size:.8rem}
