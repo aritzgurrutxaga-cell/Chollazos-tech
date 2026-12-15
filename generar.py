@@ -8,12 +8,13 @@ descripciones. Prueba, en orden: API REST de WordPress, RSS y portada.
 import html
 import json
 import re
+import statistics
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -119,25 +120,21 @@ def tienda(enlace, titulo="", categorias=""):
 
 
 def categoria(titulo):
+    """Categorías de regalo: para quién o qué tipo de regalo es."""
     t = titulo.lower()
     reglas = [
-        ("Ropa", r"camiseta|pantalón|pantalon|zapatillas|zapatos|chaqueta|abrigo|vestido|falda|sudadera|jersey|calcetines|ropa interior|sujetador|bikini|bañador|gorra|bufanda|guantes|mochila|bolso|monedero|cartera|gafas de sol"),
-        ("Regalos", r"lego|juguete|peluche|muñeca|juego de mesa|puzzle|perfume|colonia|ramo|flores|chocolate|vino|cerveza|calendario de adviento"),
-        ("Belleza", r"afeitadora|maquinilla|cepillo de dientes|secador|plancha de pelo|crema|sérum|serum|maquillaje|masajeador"),
-        ("Deporte", r"cuerda para saltar|mancuernas|pesas|yoga|esterilla|balón|balon|raqueta|tienda de campaña|senderismo|camping"),
-        ("Móviles", r"redmi|iphone|pixel|galaxy|poco|smartphone|móvil|oneplus|nothing phone"),
-        ("TV", r"smart tv|televisor|\btv\b|qled|oled.*pulgadas"),
-        ("Audio", r"auricular|altavoz|barra de sonido|airpods|buds"),
-        ("Informática", r"portátil|monitor|ssd|teclado|ratón|mini pc|ordenador|tablet|ipad"),
-        ("Gaming", r"nintendo|playstation|ps5|xbox|consola|videojuego|cockpit"),
-        ("Hogar", r"robot|aspirador|freidora|calefactor|hidrolimpiadora|enchuf|limpiacristales|cadenas de nieve|cama|colchón|sofá|silla|mesa|lámpara|taladro|herramienta|pistola de aire"),
-        ("Movilidad", r"patinete|bicicleta|ebike|scooter"),
-        ("Wearables", r"smartwatch|reloj|pulsera|airtag"),
+        ("Niños", r"lego|juguete|peluche|muñeca|juego de mesa|puzzle|niños|niñas|bebé|infantil|calendario de adviento"),
+        ("Para ella", r"mujer|para ella|vestido|falda|bikini|sujetador|bolso|maquillaje|crema|sérum|serum|plancha de pelo|secador|perfume|ramo|flores"),
+        ("Para él", r"hombre|para él|afeitadora|maquinilla|colonia|cartera|monedero|gorra|bufanda|guantes"),
+        ("Hogar", r"robot|aspirador|freidora|calefactor|hidrolimpiadora|enchuf|limpiacristales|cadenas de nieve|cama|colchón|sofá|silla|mesa|lámpara|taladro|herramienta|pistola de aire|cocina|cafetera|batidora|microondas|chocolate|vino|cerveza"),
+        ("Deporte", r"cuerda para saltar|mancuernas|pesas|yoga|esterilla|balón|balon|raqueta|tienda de campaña|senderismo|camping|patinete|bicicleta|ebike|scooter|zapatillas"),
+        ("Ropa", r"camiseta|pantalón|pantalon|zapatos|chaqueta|abrigo|sudadera|jersey|calcetines|ropa interior|bañador|mochila|gafas de sol"),
+        ("Tech", r"redmi|iphone|pixel|galaxy|poco|smartphone|móvil|oneplus|nothing phone|smart tv|televisor|tv|qled|oled|auricular|altavoz|barra de sonido|airpods|buds|portátil|monitor|ssd|teclado|ratón|mini pc|ordenador|tablet|ipad|nintendo|playstation|ps5|xbox|consola|videojuego|cockpit|smartwatch|reloj|pulsera|airtag|cepillo de dientes|masajeador"),
     ]
     for nombre, patron in reglas:
         if re.search(patron, t):
             return nombre
-    return "Tecnología"
+    return "Tech"
 
 
 def limpia_afiliacion(url):
@@ -148,18 +145,26 @@ def limpia_afiliacion(url):
     return urllib.parse.urlunparse(u._replace(query=urllib.parse.urlencode(qs, doseq=True)))
 
 
+_cache_redirecciones = {}
+
+
 def resuelve_redireccion(url):
+    if url in _cache_redirecciones:
+        return _cache_redirecciones[url]
+
     class SinRedireccion(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args, **kwargs):
             return None
     try:
         req = urllib.request.Request(url, headers=UA, method="GET")
         with urllib.request.build_opener(SinRedireccion).open(req, timeout=15) as r:
-            return r.headers.get("Location", "") or url
+            destino = r.headers.get("Location", "") or url
     except urllib.error.HTTPError as e:
-        return e.headers.get("Location", "") or url
+        destino = e.headers.get("Location", "") or url
     except Exception:
-        return url
+        destino = url
+    _cache_redirecciones[url] = destino
+    return destino
 
 
 def enlace_tienda(contenido):
@@ -271,10 +276,13 @@ def recoge():
             p = precio(titulo)
             if p is None or not enlace:
                 continue
+            nombre_tienda = tienda(enlace, titulo, cats)
+            clave, ambigua = clave_producto(enlace, nombre_tienda, titulo)
             ofertas.append({
                 "n": limpia(titulo), "c": categoria(titulo),
-                "t": tienda(enlace, titulo, cats), "p": p, "u": enlace,
+                "t": nombre_tienda, "p": p, "u": enlace,
                 "f": fecha[:10], "i": imagen,
+                "_k": clave, "_amb": ambigua,
             })
         if ofertas:
             print(f"Fuente usada: {nombre} ({len(ofertas)} ofertas con precio)")
@@ -283,9 +291,195 @@ def recoge():
     raise SystemExit("No se pudieron recoger ofertas. " + "; ".join(errores))
 
 
+# --- Histórico de precios y distintivos -------------------------------------
+# Una observación por producto y día (el precio más bajo del día) en
+# historico_precios.json. Precio base y precio con cupón se guardan por
+# separado y no se mezclan en el mismo mínimo. Los distintivos se calculan
+# contra el histórico anterior a hoy: mínimo visto (≥3 días previos),
+# habitual = mediana de 90 días excluyendo hoy (≥5 observaciones).
+
+HISTORICO = Path(__file__).with_name("historico_precios.json")
+CUPONES_PY = [(2, 19), (7, 59), (13, 109), (29, 239), (39, 329)]  # (dto, mínimo)
+CUPONES_DESDE = date(2026, 12, 15)
+CUPONES_HASTA = date(2026, 12, 18)
+
+
+def precio_con_cupon(nombre_tienda, p, fecha):
+    """Precio estimado con el mejor cupón AliExpress aplicable, o None."""
+    if nombre_tienda != "AliExpress" or not (CUPONES_DESDE <= fecha <= CUPONES_HASTA):
+        return None
+    aplicables = [dto for dto, minimo in CUPONES_PY if p >= minimo]
+    return round(p - aplicables[-1], 2) if aplicables else None
+
+
+def variante_de(titulo):
+    """Variante (capacidad/pack) y si la oferta es multivariante ambigua."""
+    t = titulo.lower()
+    capacidades = {float(c.replace(",", "."))
+                   for c, u in re.findall(r"(\d+(?:[.,]\d+)?)\s*(gb|tb)\b", t)
+                   if float(c.replace(",", ".")) >= 32}
+    ambigua = (bool(re.search(r"\d+\s*/\s*\d+\s*(gb|tb)", t))
+               or len(capacidades) > 1 or titulo.count("€") > 1)
+    variante = ""
+    if capacidades:
+        mayor = max(capacidades)
+        variante = f"{mayor:g}gb"
+    m = re.search(r"\bpack\s*(?:de\s*)?(\d+)\b|\bx\s*(\d+)\b", t)
+    if m:
+        variante = (variante + "-" if variante else "") + "x" + (m.group(1) or m.group(2))
+    return variante, ambigua
+
+
+def clave_producto(enlace, nombre_tienda, titulo):
+    """Clave estable tienda+ID (ASIN, ID AliExpress, slug) + variante."""
+    u = urllib.parse.urlparse(enlace or "")
+    host, path = u.netloc.lower(), u.path
+    if "amazon." in host or "amzn." in host:
+        m = (re.search(r"/(?:dp|gp/product|gp/aw/d)/([A-Z0-9]{10})", path)
+             or re.search(r"/([A-Z0-9]{10})(?:/|$)", path))
+        ident = m.group(1) if m else path.strip("/")
+    elif "aliexpress" in host:
+        m = re.search(r"/item/(\d+)", path) or re.search(r"(\d{10,})", path)
+        ident = m.group(1) if m else path.strip("/")
+    else:
+        ident = path.strip("/").removesuffix(".html")
+        ident = re.sub(r"^es/product/_?", "", ident)  # slug MediaMarkt/PcComponentes
+    variante, ambigua = variante_de(titulo)
+    clave = f"{nombre_tienda.lower()}:{ident}"
+    # El ASIN ya distingue variante; en el resto la añade el título.
+    if variante and nombre_tienda != "Amazon":
+        clave += f"|{variante}"
+    return clave, ambigua
+
+
+def carga_historico():
+    try:
+        datos = json.loads(HISTORICO.read_text(encoding="utf-8"))
+        if isinstance(datos.get("productos"), dict):
+            return datos
+    except Exception:
+        pass
+    return {"productos": {}}
+
+
+def guarda_historico(historico):
+    HISTORICO.write_text(
+        json.dumps(historico, ensure_ascii=False, sort_keys=True,
+                   separators=(",", ":")),
+        encoding="utf-8")
+
+
+def registra(historico, clave, nombre, nombre_tienda, fecha_iso, p, pc):
+    prod = historico["productos"].setdefault(
+        clave, {"n": nombre, "t": nombre_tienda, "obs": {}})
+    prod["n"] = nombre
+    obs = prod["obs"].get(fecha_iso)
+    if obs is None or p < obs["p"]:
+        prod["obs"][fecha_iso] = {"p": p, **({"pc": pc} if pc else {})}
+    elif pc and (obs.get("pc") is None or pc < obs["pc"]):
+        obs["pc"] = pc
+
+
+def siembra(historico, hoy, paginas=20):
+    """Siembra inicial con publicaciones antiguas de la fuente (~5 meses)."""
+    if not robots_permite("/wp-json/"):
+        return 0
+    total = 0
+    for pagina in range(1, paginas + 1):
+        try:
+            datos = json.loads(get(
+                BASE + f"/wp-json/wp/v2/posts?per_page=100&page={pagina}"
+                "&_fields=title,date,content"))
+        except Exception as e:  # noqa: BLE001
+            print(f"Siembra: página {pagina} falló ({e})")
+            break
+        if not datos:
+            break
+        for d in datos:
+            titulo = d.get("title", {}).get("rendered", "")
+            fecha_iso = (d.get("date") or "")[:10]
+            p = precio(titulo)
+            if p is None or not fecha_iso or fecha_iso >= hoy.isoformat():
+                continue
+            enlace = enlace_tienda(d.get("content", {}).get("rendered", ""))
+            if not enlace:
+                continue
+            nombre_tienda = tienda(enlace, titulo)
+            clave, _ = clave_producto(enlace, nombre_tienda, titulo)
+            registra(historico, clave, limpia(titulo), nombre_tienda,
+                     fecha_iso, p,
+                     precio_con_cupon(nombre_tienda, p, date.fromisoformat(fecha_iso)))
+            total += 1
+        print(f"Siembra: página {pagina} ({total} observaciones)")
+    return total
+
+
+def distintivos(ofertas, historico, hoy):
+    """Asigna distintivo único, métricas y orden por calidad y recencia."""
+    for o in ofertas:
+        o["b"] = ""
+        o["_score"] = 0.0
+        o["_bajada"] = 0.0
+        if o["_amb"]:
+            continue
+        prod = historico["productos"].get(o["_k"]) or {}
+        previas = sorted(
+            (fecha, obs["p"]) for fecha, obs in (prod.get("obs") or {}).items()
+            if fecha < hoy.isoformat())
+        if not previas:
+            continue
+        p = o["p"]
+        minimo = min(precio_prev for _, precio_prev in previas)
+        fecha_minimo = next(f for f, precio_prev in previas if precio_prev == minimo)
+        ultimos_90 = [precio_prev for f, precio_prev in previas
+                      if f >= (hoy - timedelta(days=90)).isoformat()]
+        habitual = statistics.median(ultimos_90) if len(ultimos_90) >= 5 else None
+        descuento = (1 - p / habitual) * 100 if habitual else None
+        ahorro = habitual - p if habitual else 0.0
+        fecha_ultima, precio_ultimo = previas[-1]
+        bajada = ((1 - p / precio_ultimo) * 100
+                  if fecha_ultima >= (hoy - timedelta(days=30)).isoformat() else 0.0)
+        o["_bajada"] = bajada
+        if habitual:
+            o["h"] = round(habitual, 2)
+            o["d"] = round(descuento)
+        if len(previas) >= 3:
+            o["m"] = minimo
+            o["mf"] = fecha_minimo
+        distancia_minimo = (p / minimo - 1) * 100 if minimo else 999.0
+        o["_score"] = ((descuento or 0) * 2 + max(ahorro, 0) * 0.2
+                       + max(bajada, 0) + max(0.0, 10 - distancia_minimo))
+        if len(previas) >= 3 and p < minimo:
+            o["b"] = "minimo"
+        elif len(previas) >= 3 and abs(p - minimo) < 0.01:
+            o["b"] = "iguala"
+        elif habitual and ((descuento >= 30 and ahorro >= 15)
+                           or (descuento >= 40 and ahorro >= 8)):
+            o["b"] = "chollazo"
+        elif (len(previas) >= 3 and distancia_minimo <= 3
+              and descuento is not None and descuento >= 15):
+            o["b"] = "casi"
+        elif bajada >= 10:
+            o["b"] = "bajada"
+            o["bd"] = round(bajada)
+    # Distintivos fuertes solo en ~15 % de las tarjetas visibles.
+    fuertes = sorted((o for o in ofertas if o["b"] in ("minimo", "iguala", "chollazo", "casi")),
+                     key=lambda o: o["_score"], reverse=True)
+    max_fuertes = max(1, round(len(ofertas) * 0.15))
+    for o in fuertes[max_fuertes:]:
+        if o["_bajada"] >= 10:
+            o["b"] = "bajada"
+            o["bd"] = round(o["_bajada"])
+        else:
+            o["b"] = ""
+    ofertas.sort(key=lambda o: (o["_score"], o["f"]), reverse=True)
+    from collections import Counter
+    return Counter(o["b"] for o in ofertas if o["b"])
+
+
 PLANTILLA = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MerkeMerke — chollos de tecnología, ropa, hogar y regalos</title>
-<meta name="description" content="Chollos de tecnología, ropa, hogar y regalos, y códigos de descuento de AliExpress, actualizados a diario.">
+<title>MerkeMerke — ideas de regalo al mejor precio</title>
+<meta name="description" content="Ideas de regalo para él, para ella, niños, hogar y tech, con los mejores precios y códigos de descuento, actualizadas a diario.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f6f4;color:#171717;-webkit-font-smoothing:antialiased}
@@ -303,6 +497,17 @@ input:focus{outline:2px solid #171717;outline-offset:1px;border-color:#171717}
 .filtros{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
 .filtros button{padding:6px 12px;border-radius:999px;border:1px solid #d6d6d0;background:#fff;color:#404040;cursor:pointer;font-size:.85rem}
 .filtros button.on{background:#171717;color:#fff;border-color:#171717;font-weight:650}
+.filtros button.esp{border-color:#c81e1e;color:#c81e1e;font-weight:650}
+.filtros button.esp.on{background:#c81e1e;color:#fff;border-color:#c81e1e}
+.badge{position:absolute;top:6px;left:6px;z-index:1;padding:3px 7px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.03em;color:#fff}
+.badge.minimo,.badge.iguala{background:#15803d}
+.badge.chollazo{background:#e11d48}
+.badge.casi{background:#fde68a;color:#92400e}
+.badge.bajada{background:#64748b}
+.card.minimo,.card.iguala{border-color:#15803d;box-shadow:0 0 0 1px #15803d}
+.card.chollazo{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48}
+.card.casi{border-color:#d97706}
+.hist{color:#737373;font-size:.72rem;line-height:1.4;margin:-3px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
 .card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:10px;display:flex;flex-direction:column}
 .foto{position:relative;height:118px;border-radius:8px;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#bbb;margin-bottom:8px;overflow:hidden}
@@ -313,13 +518,12 @@ input:focus{outline:2px solid #171717;outline-offset:1px;border-color:#171717}
 .precio{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:#c81e1e}
 a.ver{margin-top:auto;display:block;text-align:center;background:#171717;color:#fff;font-weight:650;font-size:.85rem;padding:8px 10px;border-radius:8px;text-decoration:none}
 a.ver:active{background:#404040}
-.cupon-card{background:#fffbeb;border:1px dashed #d97706;border-radius:8px;padding:6px 8px;margin:0 0 8px;font-size:.76rem;color:#78350f;line-height:1.45}
+.cupon-card{display:flex;align-items:center;gap:5px;background:#fffbeb;border:1px dashed #d97706;border-radius:7px;padding:3px 5px;margin:0 0 8px;font-size:.72rem;color:#78350f;white-space:nowrap;overflow:hidden}
 .cupon-card .dto{font-weight:800;color:#c81e1e}
-.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#92400e;background:#fff;border:1px solid #fde68a;border-radius:5px;padding:1px 5px}
-.cupon-card .alt{color:#a3a3a3;font-size:.68rem;display:block;margin-top:2px}
-.cupon-card .final{display:block;margin-top:3px;color:#404040}
-.cupon-card .final strong{color:#15803d;font-size:.95rem}
-.copiar{background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;padding:3px 8px;border-radius:999px;cursor:pointer;font-size:.72rem;margin-left:4px}
+.cupon-card .codigo{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#92400e}
+.cupon-card .final{color:#15803d;font-weight:750}
+.copiar{margin-left:auto;background:#fff;border:1px solid #d97706;color:#92400e;font-weight:650;padding:2px 7px;border-radius:999px;cursor:pointer;font-size:.7rem;flex:none}
+.copiar.copiado{background:#15803d;border-color:#15803d;color:#fff}
 footer{color:#8a8a8a;text-align:center;padding:20px;font-size:.8rem}
 .lang{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:2px;font-size:.78rem}
 .lang button{padding:2px 4px;border:0;background:none;color:#a3a3a3;cursor:pointer;font-weight:600;font-size:.78rem;letter-spacing:.04em}
@@ -330,7 +534,7 @@ footer{color:#8a8a8a;text-align:center;padding:20px;font-size:.8rem}
 </style></head><body>
 <header><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><h1>merke<span>merke</span></h1></div>
 <p class="sub" id="sub"></p>
-<p class="fecha"><span id="actualizado"></span>: __FECHA__ · <span id="aviso-precio"></span></p></header>
+</header>
 <main>
 <h2 id="tit-ofertas"></h2>
 <input id="busca" type="search">
@@ -344,30 +548,39 @@ const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","S
 let cat="Todo";
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'Las mejores ofertas del día',actualizado:'Actualizado',aviso:'El precio final y la disponibilidad se confirman en la tienda.',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Ofertas de hoy',busca:'Buscar chollos: móvil, ropa, regalo…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',cats:{Todo:'Todo',Ropa:'Ropa',Regalos:'Regalos',Belleza:'Belleza',Deporte:'Deporte','Móviles':'Móviles',TV:'TV',Audio:'Audio','Informática':'Informática',Gaming:'Gaming',Hogar:'Hogar',Movilidad:'Movilidad',Wearables:'Wearables','Tecnología':'Tecnología'}},
-eu:{sub:'Eguneko eskaintzarik onenak',actualizado:'Eguneratua',aviso:'Azken prezioa eta erabilgarritasuna dendan baieztatzen dira.',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',busca:'Bilatu eskaintzak: mugikorra, arropa, oparia…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',cats:{Todo:'Guztiak',Ropa:'Arropa',Regalos:'Opariak',Belleza:'Edertasuna',Deporte:'Kirola','Móviles':'Mugikorrak',TV:'TB',Audio:'Audioa','Informática':'Informatika',Gaming:'Gaming',Hogar:'Etxea',Movilidad:'Mugikortasuna',Wearables:'Wearables','Tecnología':'Teknologia'}}
+es:{sub:'Ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Regalos de hoy',busca:'Buscar regalos: para él, niños, tech…',sin:'Sin resultados.',pie:'MerkeMerke.com · Los precios y cupones pueden caducar o agotarse sin aviso.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar código',copiado:'¡Copiado! ✓',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],cats:{Todo:'Todo',Chollazos:'Chollazos',Minimos:'Mínimos',Novedades:'Novedades','Para él':'Para él','Para ella':'Para ella',Niños:'Niños',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'Opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko opariak',busca:'Bilatu opariak: berarentzat, haurrak, tech…',sin:'Emaitzarik ez.',pie:'MerkeMerke.com · Prezioak eta kupoiak abisurik gabe iraungi edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu kodea',copiado:'Kopiatuta! ✓',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],cats:{Todo:'Guztiak',Chollazos:'Eskaintza handiak',Minimos:'Minimoak',Novedades:'Berriak','Para él':'Gizonentzat','Para ella':'Emakumeentzat',Niños:'Haurrak',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
-const cats=["Todo",...new Set(ofertas.map(o=>o.c))];
+const especiales=["Chollazos","Minimos","Novedades"];
+const cats=["Todo",...especiales,...new Set(ofertas.map(o=>o.c))];
 const f=document.getElementById('filtros');
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function pintaFiltros(){f.innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.textContent=T[lang].cats[c]||c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;pintaFiltros();pinta()};f.appendChild(b)})}
+function pintaFiltros(){f.innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.textContent=T[lang].cats[c]||c;if(especiales.includes(c))b.className='esp';if(c===cat)b.classList.add('on');b.onclick=()=>{cat=c;pintaFiltros();pinta()};f.appendChild(b)})}
+function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
+function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
+function histHtml(o){const partes=[];if(o.h)partes.push(T[lang].habitual+' '+fmt(o.h)+(o.d>0?' · −'+o.d+'%':''));if(o.m)partes.push(T[lang].minimoVisto+': '+fmt(o.m)+' · '+fechaCorta(o.mf));return partes.length?`<div class="hist">${esc(partes.join(' · '))}</div>`:''}
 const cuponesVigentes=new Date()<=new Date('2026-12-18T23:59:59');
 function cuponHtml(o){if(!cuponesVigentes||o.t!=='AliExpress')return'';
 const aplicables=cupones.filter(c=>o.p>=c[3]);
-if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card">${T[lang].falta(fmt(min-o.p),dto)} <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button><span class="alt">${T[lang].siNo(alt)}</span></div>`}
+if(!aplicables.length){const [c,alt,dto,min]=cupones[0];return `<div class="cupon-card" title="${esc(T[lang].falta(fmt(min-o.p),dto)+' · '+T[lang].siNo(alt))}">🎟 <span class="dto">−${dto}€</span> <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 const [c,alt,dto,min]=aplicables[aplicables.length-1];
-return `<div class="cupon-card">${T[lang].cupon(dto,min)} <span class="codigo">${c}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button><span class="alt">${T[lang].siNo(alt)}</span><span class="final">${T[lang].final} <strong>${fmt(Math.max(o.p-dto,0))}</strong> <span class="alt">(${T[lang].estimado})</span></span></div>`}
+return `<div class="cupon-card" title="${esc(T[lang].estimado+' · '+T[lang].siNo(alt))}">🎟 <span class="dto">−${dto}€</span> <span class="codigo">${c}</span> <span class="final">→ ${fmt(Math.max(o.p-dto,0))}</span><button class="copiar" onclick="copiar(this,'${c}')">${T[lang].copiar}</button></div>`}
 function pinta(){const q=document.getElementById('busca').value.toLowerCase();
-document.getElementById('grid').innerHTML=ofertas.filter(o=>(cat==='Todo'||o.c===cat)&&o.n.toLowerCase().includes(q))
-.map(o=>`<article class="card"><div class="foto">📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
+let lista=ofertas.filter(o=>o.n.toLowerCase().includes(q));
+if(cat==='Chollazos')lista=lista.filter(o=>['chollazo','minimo','iguala'].includes(o.b));
+else if(cat==='Minimos')lista=lista.filter(o=>['minimo','iguala','casi'].includes(o.b));
+else if(cat==='Novedades')lista=[...lista].sort((a,b)=>b.f.localeCompare(a.f));
+else if(cat!=='Todo')lista=lista.filter(o=>o.c===cat);
+document.getElementById('grid').innerHTML=lista
+.map(o=>`<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila"><span class="precio">${fmt(o.p)}</span></div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
-document.getElementById('sub').textContent=t.sub;document.getElementById('actualizado').textContent=t.actualizado;document.getElementById('aviso-precio').textContent=t.aviso;
+document.getElementById('sub').textContent=t.sub;
 document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('busca').placeholder=t.busca;document.getElementById('pie').textContent=t.pie;
 pintaFiltros();pinta()}
 document.getElementById('busca').oninput=pinta;
-async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;setTimeout(()=>btn.textContent=T[lang].copiar,1800)}
+async function copiar(btn,codigo){try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}btn.textContent=T[lang].copiado;btn.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado')},1800)}
 ponLang(lang);
 </script></body></html>
 """
@@ -376,6 +589,19 @@ ponLang(lang);
 def main():
     ofertas = recoge()
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))
+    hoy = ahora.date()
+    historico = carga_historico()
+    if not historico["productos"] or "--sembrar" in sys.argv:
+        print(f"Siembra inicial: {siembra(historico, hoy)} observaciones antiguas")
+    conteo = distintivos(ofertas, historico, hoy)
+    for o in ofertas:
+        registra(historico, o["_k"], o["n"], o["t"], hoy.isoformat(), o["p"],
+                 precio_con_cupon(o["t"], o["p"], hoy))
+        for interno in ("_k", "_amb", "_score", "_bajada"):
+            o.pop(interno, None)
+    guarda_historico(historico)
+    print(f"Histórico: {len(historico['productos'])} productos; "
+          f"distintivos hoy: {dict(conteo) or 'ninguno'}")
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
              "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
     fecha = f"{ahora.day} de {meses[ahora.month - 1]} de {ahora.year}, {ahora:%H:%M}"

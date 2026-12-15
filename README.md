@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add index.html
+          git add index.html historico_precios.json
           if git diff --cached --quiet; then
             echo "Sin cambios"
             exit 0
