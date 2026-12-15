@@ -215,11 +215,12 @@ h1 span{color:#a52a24}
 .pestana:focus-visible{outline-color:rgba(165,42,36,.45)}
 /* Pestaña activa = botón de otro regalo: late como un corazón
    (doble latido con escala y anillo rojo) para invitar a pulsarla
-   otra vez; al pulsar se hunde y el ↻ gira. */
-#tab-random.on{animation:tab-latido 1.7s ease-in-out infinite;will-change:transform,box-shadow}
-@keyframes tab-latido{0%,100%{transform:scale(1);box-shadow:0 3px 10px rgba(32,32,30,.14),0 0 0 0 rgba(165,42,36,0)}12%{transform:scale(1.03);box-shadow:0 5px 14px rgba(32,32,30,.20),0 0 0 5px rgba(165,42,36,.20)}24%{transform:scale(1);box-shadow:0 3px 10px rgba(32,32,30,.14),0 0 0 0 rgba(165,42,36,0)}38%{transform:scale(1.02);box-shadow:0 4px 12px rgba(32,32,30,.18),0 0 0 4px rgba(165,42,36,.14)}56%{transform:scale(1);box-shadow:0 3px 10px rgba(32,32,30,.14),0 0 0 0 rgba(165,42,36,0)}}
+   otra vez; al pulsar se hunde y el ↻ gira. El icono va en un
+   círculo rojo suave para que se lea como acción, sin gritar. */
+#tab-random.on{font-weight:750;letter-spacing:.015em;animation:tab-latido 1.6s ease-in-out infinite;will-change:transform,box-shadow}
+@keyframes tab-latido{0%,100%{transform:scale(1);box-shadow:inset 0 0 0 1px rgba(255,138,128,.28),0 3px 10px rgba(32,32,30,.14),0 0 0 0 rgba(165,42,36,0)}12%{transform:scale(1.035);box-shadow:inset 0 0 0 1px rgba(255,138,128,.45),0 5px 14px rgba(32,32,30,.20),0 0 0 6px rgba(165,42,36,.24)}24%{transform:scale(1);box-shadow:inset 0 0 0 1px rgba(255,138,128,.28),0 3px 10px rgba(32,32,30,.14),0 0 0 0 rgba(165,42,36,0)}38%{transform:scale(1.022);box-shadow:inset 0 0 0 1px rgba(255,138,128,.38),0 4px 12px rgba(32,32,30,.18),0 0 0 5px rgba(165,42,36,.17)}56%{transform:scale(1);box-shadow:inset 0 0 0 1px rgba(255,138,128,.28),0 3px 10px rgba(32,32,30,.14),0 0 0 0 rgba(165,42,36,0)}}
 #tab-random.on:active{animation:none;transform:scale(.96)}
-.tab-otro-ico{display:inline-block;font-size:1.08em;line-height:1;color:#ff8a80;will-change:transform}
+.tab-otro-ico{display:inline-flex;align-items:center;justify-content:center;width:1.38em;height:1.38em;border-radius:999px;background:rgba(165,42,36,.94);box-shadow:0 0 0 1px rgba(255,255,255,.20);font-size:1em;line-height:1;color:#fff;will-change:transform}
 #tab-random.gira .tab-otro-ico{animation:tab-gira .9s cubic-bezier(.22,1,.36,1)}
 @keyframes tab-gira{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(1.35)}70%{transform:rotate(320deg) scale(1.15)}100%{transform:rotate(360deg) scale(1)}}
 .random{background:#fff;border-color:#e6e3de;box-shadow:0 8px 28px rgba(32,32,30,.05)}
