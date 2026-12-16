@@ -362,6 +362,7 @@ _MODELO_IGNORA = {
     "amoled", "lcd", "retina", "4k", "8k", "uhd", "hibiscus",
     "obsidian", "porcelain", "mint", "lavanda", "coral",
     "turquesa", "beige", "marfil", "fregasuelos", "fregona",
+    "blanca","blancas","blancos","negra","negras","negros","roja","rojas","rojos","azules","verdes","rosas","grises","dorada","plateada","plateado","marron","violeta","lila","algodon","lana","poliester","nylon","metal","madera","plastico","cristal","acero","oro","women","men","woman","man","mujer","hombre","femenino","femenina","masculino","masculina","unisex","nino","nina","ninos","ninas","infantil","juvenil","talla","size","facial","hidratante","antiedad","suave","ligera","ligero","comoda","comodo","ajustable","grande","pequena","pequeno",
 }
 _MODELO_ALIAS = {
     "xiaomi redmi": "redmi", "xiaomi poco": "poco",
@@ -391,6 +392,7 @@ def modelo_normalizado(nombre):
         "buds", "watch", "lenovo", "asus", "acer", "hp", "dell",
         "msi", "nintendo", "google", "philips", "bosch", "makita",
         "anker", "jbl", "bose", "sennheiser", "lg", "tcl", "hisense",
+        "lacoste","dior","chanel","nike","adidas","puma","eastpak","casio","nivea","cecotec","rowenta","braun","ikea","zara","mango","bershka","stradivarius","levis","tommy","hilfiger","calvin","klein","ralph","lauren","armani","versace","gucci","prada","burberry","hugo","boss","carolina","herrera","rabanne","givenchy","kenzo","azzaro","montblanc","bvlgari","dolce","gabbana","converse","vans","skechers","asics","reebok","fila",
     }
     accesorios = {
         "funda", "fundas", "carcasa", "carcasas", "correa", "correas",
@@ -398,9 +400,18 @@ def modelo_normalizado(nombre):
         "protector", "protectora", "soporte", "adaptador", "estuche",
         "bolsa", "mochila",
     }
+    categorias = {
+        "perfume", "colonia", "zapatillas", "mochila", "camiseta",
+        "vestido", "pantalon", "chaqueta", "gafas", "bolso",
+        "cartera", "gorra", "sudadera", "jersey", "falda", "botas",
+        "sandalias", "crema", "champu", "gel", "maquillaje",
+        "pintalabios", "mascara", "silla", "mesa", "lampara", "sofa",
+        "cama", "armario", "escritorio", "teclado", "raton",
+    }
     bi = next((i for i, t in enumerate(nt) if t in marcas), -1)
     if bi > 0:
-        nt = [nt[0]] + nt[bi:] if nt[0] in accesorios else nt[bi:]
+        nt = ([nt[0]] + nt[bi:]
+              if nt[0] in accesorios or nt[0] in categorias else nt[bi:])
     out = []
     for i, t in enumerate(nt):
         if t.isdigit() and i + 1 < len(nt) and nt[i + 1] in ("gb", "tb", "mb"):
@@ -418,6 +429,8 @@ def modelo_normalizado(nombre):
         out.append(t)
         if re.fullmatch(r"\d{4,}", t) or len(out) >= 6:
             break
+    if not out and nt:
+        out.append(nt[0])
     modelo = " ".join(out)
     for de, a in _MODELO_ALIAS.items():
         if modelo == de or modelo.startswith(de + " "):
@@ -1481,9 +1494,10 @@ return{exacta:!extras.length,etiqueta:extras.length?T[lang].varianteDistinta(ext
    «Xiaomi Redmi 17 4G» → «redmi 17»). Buscar compara modelos
    normalizados iguales, no subcadenas: «redmi 18 pro» solo da ese,
    nada de Note ni Note Pro. */
-const MODELO_SKIP=new Set(['transparente','magnetica','magnetico','silicona','cuero','piel','antichoque','protectora','protector','series','serie','pulgadas','inch','inches','pantalla','screen','display','amoled','lcd','retina','4k','8k','uhd','hibiscus','obsidian','porcelain','mint','lavanda','coral','turquesa','beige','marfil','fregasuelos','fregona','aspiradora','aspirador']);
+const MODELO_SKIP=new Set(['transparente','magnetica','magnetico','silicona','cuero','piel','antichoque','protectora','protector','series','serie','pulgadas','inch','inches','pantalla','screen','display','amoled','lcd','retina','4k','8k','uhd','hibiscus','obsidian','porcelain','mint','lavanda','coral','turquesa','beige','marfil','fregasuelos','fregona','aspiradora','aspirador','blanca','blancas','blancos','negra','negras','negros','roja','rojas','rojos','azules','verdes','rosas','grises','dorada','plateada','plateado','marron','violeta','lila','algodon','lana','poliester','nylon','metal','madera','plastico','cristal','acero','oro','women','men','woman','man','mujer','hombre','femenino','femenina','masculino','masculina','unisex','nino','nina','ninos','ninas','infantil','juvenil','talla','size','facial','hidratante','antiedad','suave','ligera','ligero','comoda','comodo','ajustable','grande','pequena','pequeno']);
 const MODELO_ALIAS={'xiaomi redmi':'redmi','xiaomi poco':'poco','samsung galaxy':'galaxy','apple iphone':'iphone','apple airpods':'airpods','apple watch':'watch','apple ipad':'ipad','apple macbook':'macbook','google pixel':'pixel'};
-const MODELO_MARCAS_SET=new Set(['iphone','galaxy','pixel','redmi','xiaomi','poco','honor','oneplus','oppo','vivo','realme','motorola','huawei','nothing','airpods','ipad','macbook','ps5','playstation','xbox','switch','roborock','dreame','ecovacs','dyson','lego','sony','samsung','apple','garmin','amazfit','buds','watch','lenovo','asus','acer','hp','dell','msi','nintendo','google','philips','bosch','makita','anker','jbl','bose','sennheiser','lg','tcl','hisense']);
+const MODELO_MARCAS_SET=new Set(['iphone','galaxy','pixel','redmi','xiaomi','poco','honor','oneplus','oppo','vivo','realme','motorola','huawei','nothing','airpods','ipad','macbook','ps5','playstation','xbox','switch','roborock','dreame','ecovacs','dyson','lego','sony','samsung','apple','garmin','amazfit','buds','watch','lenovo','asus','acer','hp','dell','msi','nintendo','google','philips','bosch','makita','anker','jbl','bose','sennheiser','lg','tcl','hisense','lacoste','dior','chanel','nike','adidas','puma','eastpak','casio','nivea','cecotec','rowenta','braun','ikea','zara','mango','bershka','stradivarius','levis','tommy','hilfiger','calvin','klein','ralph','lauren','armani','versace','gucci','prada','burberry','hugo','boss','carolina','herrera','rabanne','givenchy','kenzo','azzaro','montblanc','bvlgari','dolce','gabbana','converse','vans','skechers','asics','reebok','fila']);
+const MODELO_CAT=new Set(['perfume','colonia','zapatillas','mochila','camiseta','vestido','pantalon','chaqueta','gafas','bolso','cartera','gorra','sudadera','jersey','falda','botas','sandalias','crema','champu','gel','maquillaje','pintalabios','mascara','silla','mesa','lampara','sofa','cama','armario','escritorio','teclado','raton']);
 const MODELO_ACC=new Set(['funda','fundas','carcasa','carcasas','correa','correas','cargador','cargadores','cable','cables','base','protector','protectora','soporte','adaptador','estuche','bolsa','mochila']);
 function modeloNormalizado(nombre){
 const segmento=String(nombre||'').split(/[,|]/)[0];
@@ -1494,7 +1508,7 @@ if(nt[0]==='lego'){const cod=nt.find(t=>/^\d{4,}$/.test(t));if(cod)return 'lego 
    («Robot aspirador y fregasuelos Roborock…»), salvo sustantivo
    de accesorio («Funda iPhone 16», «Correa Galaxy Watch 7»). */
 const bi=nt.findIndex(t=>MODELO_MARCAS_SET.has(t));
-if(bi>0)nt=MODELO_ACC.has(nt[0])?[nt[0],...nt.slice(bi)]:nt.slice(bi);
+if(bi>0)nt=(MODELO_ACC.has(nt[0])||MODELO_CAT.has(nt[0]))?[nt[0],...nt.slice(bi)]:nt.slice(bi);
 const out=[];
 for(let i=0;i<nt.length;i++){
 const t=nt[i];
@@ -1506,6 +1520,7 @@ if(out.some(x=>/\d/.test(x))||out.length>=2)break;continue}
 out.push(t);
 if(/^\d{4,}$/.test(t))break;
 if(out.length>=6)break}
+if(!out.length&&nt.length)out.push(nt[0]);
 let modelo=out.join(' ');
 for(const [de,a] of Object.entries(MODELO_ALIAS))
 if(modelo===de||modelo.startsWith(de+' ')){modelo=a+modelo.slice(de.length);break}
