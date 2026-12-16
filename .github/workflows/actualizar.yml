@@ -100,14 +100,14 @@ jobs:
               # Hogar y cocina
               "robot aspirador", "freidora de aire", "lampara led",
               "aspiradora sin cable", "cafetera espresso", "batidora",
-              # Más aspiradores (pedido expreso)
-              "aspirador escoba sin cable", "aspirador de mano",
-              "aspirador coche", "mini aspirador inalambrico",
-              "robot aspirador laser", "robot aspirador roborock",
-              "robot aspirador dreame", "robot aspirador xiaomi",
-              "aspirador vertical sin cable", "aspirador ciclonico",
-              "aspiradora robot fregasuelos", "aspirador mascotas",
-              "aspirador colchon antiacaros", "aspirador potente hogar",
+              # Más aspiradores (pedido expreso). Términos cortos:
+              # la API con frases largas devuelve cero resultados.
+              "aspirador", "aspiradora", "aspirador mano",
+              "aspirador inalambrico", "aspirador vertical",
+              "aspirador escoba", "aspirador coche", "mini aspirador",
+              "robot aspiradora", "roborock", "dreame aspirador",
+              "ecovacs", "aspirador mascotas", "aspirador colchon",
+              "aspirador ciclonico", "aspirador potente",
               "humidificador", "organizador hogar", "silla ergonomica",
               "manta electrica", "utensilios cocina", "cuchillos cocina",
               "set herramientas", "taladro electrico", "masajeador",
@@ -251,8 +251,15 @@ jobs:
                            or producto.get("product_detail_url") or "").strip()
               if not titulo or not precio or precio <= 0 or not enlace:
                   return rechaza(f"sin titulo/precio/enlace titulo={bool(titulo)} precio={precio} enlace={bool(enlace)} claves={sorted(producto)[:20]}")
-              if precio < 3 or precio > 500:
-                  return rechaza("precio fuera de 3-500")
+              es_asp = ("aspirad" in busqueda or busqueda in
+                        ("roborock", "ecovacs"))
+              # Un robot aspirador de marca pasa de 500 € y un
+              # aspirador de verdad no cuesta 3 € (eso es recambio
+              # o aspirador nasal): techo y suelo propios.
+              if precio < (10 if es_asp else 3) or precio > (900 if es_asp else 500):
+                  return rechaza("precio fuera de rango")
+              if es_asp and not re.search(r"aspirad|vacuum", titulo.lower()):
+                  return rechaza("aspirador sin aspirador en titulo")
               # Buscando aspiradores no queremos recambios disfrazados
               # (cepillos, filtros, mopas para un robot concreto).
               if "aspirad" in busqueda and re.search(
@@ -271,8 +278,11 @@ jobs:
               # original sea el doble: la rebaja buena es la calculada.
               if original and original > precio:
                   descuento = (1 - precio / original) * 100
-              if descuento is not None and descuento < 20:
-                  return rechaza(f"descuento<20 ({descuento:.0f})")
+              # En aspiradores la rebaja real de marca es menor:
+              # con >=10 % ya es chollo; el resto sigue a >=20 %.
+              umbral_dto = 10 if es_asp else 20
+              if descuento is not None and descuento < umbral_dto:
+                  return rechaza(f"descuento<{umbral_dto} ({descuento:.0f})")
               if volumen < 10 and valoracion < 90:
                   return rechaza(f"volumen/valoracion bajos ({volumen}/{valoracion})")
               clave, ambigua = generar.clave_producto(enlace, "AliExpress", titulo)
