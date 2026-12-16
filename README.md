@@ -60,84 +60,54 @@ en los datos de la página. La elección manual tiene prioridad si esa
 oferta sigue hoy entre las recogidas y bajo ese tope; si no, ese tope
 se elige automáticamente.
 
-## Refresco diario automático
+## Refresco diario automático con AliExpress
 
-Hay que crear en este repo el archivo `.github/workflows/actualizar.yml`
-con este contenido completo (o dar al token de Muse permiso sobre este
-repo para que lo cree él):
-
-```yaml
-name: Actualizar ofertas
-
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: "23 7,13,19 * * *"
-
-permissions:
-  contents: write
-
-concurrency:
-  group: actualizar-ofertas
-  cancel-in-progress: true
-
-jobs:
-  actualizar:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Generar ofertas
-        run: python3 generar.py
-      - name: Guardar cambios
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git add index.html historico_precios.json regalo_del_dia.json
-          if git diff --cached --quiet; then
-            echo "Sin cambios"
-            exit 0
-          fi
-          git commit -m "Actualizar ofertas"
-          git push
-```
+El workflow completo está en `.github/workflows/actualizar.yml`, listo
+para pegar entero en el repo `Chollazos-tech` (Actions → New workflow).
+Usa los secretos `ALIEXPRESS_APP_KEY` y `ALIEXPRESS_APP_SECRET` de
+GitHub para llamar a la API oficial de afiliación
+(`aliexpress.affiliate.product.query`, firma HMAC-SHA256, con reserva
+a la puerta clásica TOP MD5 si la app solo responde por ahí), trae
+productos de regalo en euros con envío a España y enlace de afiliación
+`promotion_link`, los mezcla con las ofertas habituales sin tocar
+`generar.py`, regenera `index.html` e `historico_precios.json`, guarda
+`aliexpress.json` como registro y hace commit; GitHub Pages publica.
+Corre a mano (`workflow_dispatch`) y tres veces al día
+(`23 7,13,19 * * *` UTC). Si AliExpress falla en horario, la web se
+regenera igual con las ofertas habituales y queda aviso en el resumen;
+en manual, cero productos de AliExpress hace fallar el workflow para
+ver el motivo. Opcional: el secreto `ALIEXPRESS_TRACKING_ID` con el
+tracking ID de Portals atribuye las comisiones; sin él funciona igual.
+Las claves nunca van en el código ni en la web.
 
 Nota: GitHub a veces retrasa o salta los horarios programados; el
 `workflow_dispatch` permite lanzarlo a mano desde la pestaña Actions.
 
-## Buscar: mejor PVP automático
+## Buscar: solo AliExpress, Amazon y PcComponentes
 
-La pestaña «Buscar» consulta automáticamente SeeStocks
-(es.seestocks.com), comparador de tiendas españolas, mediante su MCP
-público de solo lectura (`POST https://es.seestocks.com/mcp`,
-`tools/call` → `buscar_productos`), sin clave y con CORS abierto.
-Su API JSON `/api/buscar` no manda cabeceras CORS, por eso se usa el
-MCP. Los resultados se muestran dentro de la web ordenados por
-precio total (precio + envío cuando consta), con tienda y enlace a
-la ficha, que salta a la tienda. Sin precios inventados.
+De momento la web solo presenta tres tiendas: AliExpress, Amazon y
+PcComponentes, integradas en una misma lista, sin apartados por
+tienda ni comparadores. `generar.py` descarta cualquier oferta de
+otra tienda al recogerla y al generar, y el cliente vuelve a
+filtrar por si otra fuente mezclara alguna.
+
+La pestaña «Buscar» muestra una sola lista: primero los productos
+reales del catálogo de esas tres tiendas que coinciden (AliExpress
+con su enlace de afiliación y su código de descuento si aplica),
+ordenados por coincidencia exacta de variante y precio —si buscas
+«redmi note 17», el Pro+ va después y etiquetado como variante
+distinta— y al final de la misma lista una fila por tienda para
+buscar el producto directamente en AliExpress, Amazon o
+PcComponentes. Sin precios inventados: el final, con envío, es el
+de cada tienda.
 
 Según se escribe salen sugerencias de variantes pulsables
 («iphone 17» → 256 GB, Pro, Pro Max…): variantes conocidas al
 instante para familias comunes y variantes reales extraídas de los
-nombres de los resultados cuando llegan. Al pulsar una, se rellena
-el buscador y se busca esa variante.
+nombres del catálogo. Al pulsar una, se rellena el buscador y se
+busca esa variante.
 
-AliExpress está integrado como fuente con bloque propio y enlace a
-su buscador ya rellenado. Sus datos en vivo exigen clave: la API de
-afiliación de Portals/Open Platform
-(`aliexpress.affiliate.product.query`) pide cuenta de afiliado
-aprobada, App Key + App Secret, `tracking_id` y firma HMAC en
-servidor. El secreto nunca puede ir en el cliente y la web es
-estática, así que hacen falta la aprobación de Portals y un backend
-donde firmar; sin eso no hay precios de AliExpress dentro de la web
-(no se hace scraping de su buscador).
-
-Otras fuentes con clave, preparadas pero no bloqueantes: Awin, eBay
-Browse y Amazon Creators. No se usarán hasta tener clave y un
-backend donde guardarla; nunca en el cliente.
-Descartadas sin clave: UPCitemdb (CORS solo a su dominio, ofertas
-mayormente de EE. UU. y antiguas), Open Prices (solo alimentación,
-cobertura escasa en España) e idealo/Kelkoo (sin API pública; solo
-enlaces de búsqueda en «Ampliar la búsqueda fuera»).
+AliExpress entra en el catálogo vía el workflow de arriba: la API de
+afiliación trae productos con enlace `promotion_link` al regenerar la
+web (la firma se hace en GitHub Actions con los secretos; el secreto
+nunca va en el cliente).
