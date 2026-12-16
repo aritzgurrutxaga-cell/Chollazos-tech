@@ -106,22 +106,22 @@ en la última hora, Muse no fuerza y avisa una vez de que GitHub
 volvió a programar. El dispatch manual desde Actions sigue siendo
 barrido completo (`modo=completo`, por defecto).
 
-## Buscar: solo AliExpress, Amazon y PcComponentes
+## Buscar: solo AliExpress, Amazon, PcComponentes y MediaMarkt
 
-De momento la web solo presenta tres tiendas: AliExpress, Amazon y
-PcComponentes, integradas en una misma lista, sin apartados por
+La web presenta cuatro tiendas: AliExpress, Amazon, PcComponentes
+y MediaMarkt, integradas en una misma lista, sin apartados por
 tienda ni comparadores. `generar.py` descarta cualquier oferta de
 otra tienda al recogerla y al generar, y el cliente vuelve a
 filtrar por si otra fuente mezclara alguna.
 
 La pestaña «Buscar» muestra una sola lista: primero los productos
-reales del catálogo de esas tres tiendas que coinciden (AliExpress
+reales del catálogo de esas cuatro tiendas que coinciden (AliExpress
 con su enlace de afiliación y su código de descuento si aplica),
 ordenados por coincidencia exacta de variante y precio —si buscas
 «redmi note 17», el Pro+ va después y etiquetado como variante
 distinta— y al final de la misma lista una fila por tienda para
-buscar el producto directamente en AliExpress, Amazon o
-PcComponentes. Sin precios inventados: el final, con envío, es el
+buscar el producto directamente en AliExpress, Amazon,
+PcComponentes o MediaMarkt. Sin precios inventados: el final, con envío, es el
 de cada tienda.
 
 Según se escribe se abre un desplegable de sugerencias bajo el

@@ -22,13 +22,13 @@ BASE = "https://nolodejesescapar.com"
 UA = {"User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)"}
 OUT = Path(__file__).with_name("index.html")
 # Fondo de armario: varias páginas de la fuente habitual (solo las
-# tres tiendas permitidas, enlaces directos a tienda y sin nombrarla
+# cuatro tiendas permitidas, enlaces directos a tienda y sin nombrarla
 # en la web), para que random/buscar tengan catálogo de sobra.
 MAX_OFERTAS = 420
 PAGINAS_FONDO = 8
-# De momento la web solo presenta estas tres tiendas, integradas en
-# una misma lista, sin apartados por tienda ni comparadores.
-TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes"}
+# La web presenta estas cuatro tiendas, integradas en una misma
+# lista, sin apartados por tienda ni comparadores.
+TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes", "MediaMarkt"}
 
 
 def get(url):
@@ -1209,7 +1209,7 @@ a.ver:hover{background:#efc93f;box-shadow:0 1px 4px rgba(32,32,30,.13)}
 a.ver:active{background:#e5bd2f}
 /* Botón con estilo propio por tienda, serio y reconocible:
    Amazon amarillo en pastilla, AliExpress rojo, PcComponentes
-   oscuro con acento naranja. */
+   oscuro con acento naranja, MediaMarkt rojo corporativo. */
 a.ver-amazon{background:#ffd814;border-color:#f0c400;color:#0f1111;border-radius:999px}
 a.ver-amazon:hover{background:#f7ca00}
 a.ver-amazon:active{background:#f0b800}
@@ -1222,6 +1222,10 @@ a.ver-pccomponentes{background:#171a21;border-color:#171a21;color:#fff;border-ra
 a.ver-pccomponentes:hover{background:#22262f}
 a.ver-pccomponentes:active{background:#0f1116}
 a.ver-pccomponentes::after{color:#ff6000}
+a.ver-mediamarkt{background:#df0000;border-color:#b80000;color:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(223,0,0,.28)}
+a.ver-mediamarkt:hover{background:#c40000}
+a.ver-mediamarkt:active{background:#a80000}
+a.ver-mediamarkt::after{color:#ffd9d9}
 .rres.pulso::after{border-color:rgba(165,42,36,.38)}
 .velo-suspense{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98),rgba(250,249,246,.97) 58%,rgba(243,240,236,.95))}
 .velo-suspense .velo-regalo{font-size:2.55rem;filter:drop-shadow(0 8px 14px rgba(32,32,30,.16))}
@@ -1505,7 +1509,7 @@ body.paso2 .rres-wrap .rres{flex:1;min-height:0}
 </main>
 <footer id="pie"></footer>
 <script>
-const TIENDAS_OK=['AliExpress','Amazon','PcComponentes'];
+const TIENDAS_OK=['AliExpress','Amazon','PcComponentes','MediaMarkt'];
 const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t));
 /* Cada producto del catálogo, asociado a su modelo normalizado. */
 ofertas.forEach(o=>{if(!o.m)o.m=modeloNormalizado(o.n);if(!o.q)o.q=busquedasDe(o.n,o.m)});
@@ -1546,7 +1550,7 @@ c.appendChild(b)});
 const n=document.createElement('span');n.className='fcuenta';c.appendChild(n)})}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function claseTienda(t){return t==='Amazon'?'ver-amazon':t==='AliExpress'?'ver-aliexpress':t==='PcComponentes'?'ver-pccomponentes':''}
+function claseTienda(t){return t==='Amazon'?'ver-amazon':t==='AliExpress'?'ver-aliexpress':t==='PcComponentes'?'ver-pccomponentes':t==='MediaMarkt'?'ver-mediamarkt':''}
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
 function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
 /* Rebaja visible: frente al anterior, contando el cupón si aplica,
@@ -1567,8 +1571,9 @@ return `<span class="precio">${fmt(o.p)}</span>`}
 function cuponBadgeHtml(o){const c=cuponDe(o);if(!c||!c.aplica)return'';return `<span class="badge-cupon">${esc(T[lang].cuponBadge)}</span>`}
 function tarjetaHtml(o,etiqueta){return `<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div>${etiqueta?`<span class="var-chip">${esc(etiqueta)}</span>`:""}<div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver ${claseTienda(o.t)}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`}
 const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-/* Buscar: una sola lista integrada, solo AliExpress, Amazon y
-   PcComponentes, sin botón externo. Amazon y PcComponentes salen del
+/* Buscar: una sola lista integrada, solo AliExpress, Amazon,
+   PcComponentes y MediaMarkt, sin botón externo. Amazon,
+   PcComponentes y MediaMarkt salen del
    catálogo; AliExpress se busca en directo contra su API de
    afiliación a través de nuestro Worker de Cloudflare (firma con los
    secretos guardados allí, enlaces de afiliación y código de
