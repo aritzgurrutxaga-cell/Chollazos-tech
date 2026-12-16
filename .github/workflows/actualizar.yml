@@ -200,6 +200,14 @@ jobs:
                   return None
 
 
+          MOTIVOS = {}
+
+
+          def rechaza(motivo):
+              MOTIVOS[motivo] = MOTIVOS.get(motivo, 0) + 1
+              return None
+
+
           def convierte(producto, hoy):
               titulo = re.sub(r"\s+", " ",
                               str(producto.get("product_title") or "")).strip()
@@ -207,9 +215,9 @@ jobs:
               enlace = str(producto.get("promotion_link")
                            or producto.get("product_detail_url") or "").strip()
               if not titulo or not precio or precio <= 0 or not enlace:
-                  return None
+                  return rechaza(f"sin titulo/precio/enlace titulo={bool(titulo)} precio={precio} enlace={bool(enlace)} claves={sorted(producto)[:20]}")
               if precio < 3 or precio > 500:
-                  return None
+                  return rechaza("precio fuera de 3-500")
               original = numero(producto.get("target_original_price"))
               descuento = numero(producto.get("discount"))
               # Calidad mínima: rebaja real y algo de ventas/valoración,
@@ -217,9 +225,9 @@ jobs:
               volumen = numero(producto.get("lastest_volume")) or 0
               valoracion = numero(producto.get("evaluate_rate")) or 0
               if descuento is not None and descuento < 20:
-                  return None
+                  return rechaza(f"descuento<20 ({descuento})")
               if volumen < 10 and valoracion < 90:
-                  return None
+                  return rechaza(f"volumen/valoracion bajos ({volumen}/{valoracion})")
               clave, ambigua = generar.clave_producto(enlace, "AliExpress", titulo)
               # El enlace de afiliación (s.click…) no lleva el ID en la ruta:
               # la clave estable sale del product_id de la API.
@@ -276,6 +284,7 @@ jobs:
                       errores.append(f"{busqueda} vía {puerta[0]}: {error or 'sin productos'}")
                   else:
                       print(f"::warning::AliExpress sin resultados para «{busqueda}»")
+              print(f"AliExpress: {len(crudos)} productos crudos de la API")
               ofertas, vistos = [], set()
               for producto in crudos:
                   oferta = convierte(producto, hoy)
@@ -290,8 +299,9 @@ jobs:
               for o in ofertas:
                   o.pop("_volumen", None)
                   o.pop("_valoracion", None)
-              if not ofertas and errores:
-                  return [], "; ".join(errores[:3])
+              if not ofertas:
+                  detalle = "; ".join(f"{k}: {v}" for k, v in sorted(MOTIVOS.items(), key=lambda x: -x[1])[:5])
+                  return [], detalle or "; ".join(errores[:3])
               return ofertas, ""
 
 
