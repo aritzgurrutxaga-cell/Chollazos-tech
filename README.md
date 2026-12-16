@@ -106,3 +106,22 @@ jobs:
 
 Nota: GitHub a veces retrasa o salta los horarios programados; el
 `workflow_dispatch` permite lanzarlo a mano desde la pestaña Actions.
+
+## Buscar: mejor PVP automático
+
+La pestaña «Buscar» consulta automáticamente SeeStocks
+(es.seestocks.com), comparador de tiendas españolas, mediante su MCP
+público de solo lectura (`POST https://es.seestocks.com/mcp`,
+`tools/call` → `buscar_productos`), sin clave y con CORS abierto.
+Su API JSON `/api/buscar` no manda cabeceras CORS, por eso se usa el
+MCP. Los resultados se muestran dentro de la web ordenados por
+precio total (precio + envío cuando consta), con tienda y enlace a
+la ficha, que salta a la tienda. Sin precios inventados.
+
+Fuentes con clave, preparadas pero no bloqueantes: AliExpress
+Portals, Awin, eBay Browse y Amazon Creators. No se usarán hasta
+tener clave y un backend donde guardarla; nunca en el cliente.
+Descartadas sin clave: UPCitemdb (CORS solo a su dominio, ofertas
+mayormente de EE. UU. y antiguas), Open Prices (solo alimentación,
+cobertura escasa en España) e idealo/Kelkoo (sin API pública; solo
+enlaces de búsqueda en «Ampliar la búsqueda fuera»).
