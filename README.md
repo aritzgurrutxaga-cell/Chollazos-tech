@@ -68,7 +68,7 @@ en los datos de la página. La elección manual tiene prioridad si esa
 oferta sigue hoy entre las recogidas y bajo ese tope; si no, ese tope
 se elige automáticamente.
 
-## Refresco diario automático con AliExpress
+## Refresco cada hora con AliExpress
 
 El workflow completo está en `.github/workflows/actualizar.yml`, listo
 para pegar entero en el repo `Chollazos-tech` (Actions → New workflow).
@@ -80,8 +80,16 @@ productos de regalo en euros con envío a España y enlace de afiliación
 `promotion_link`, los mezcla con las ofertas habituales sin tocar
 `generar.py`, regenera `index.html` e `historico_precios.json`, guarda
 `aliexpress.json` como registro y hace commit; GitHub Pages publica.
-Corre a mano (`workflow_dispatch`) y tres veces al día
-(`23 7,13,19 * * *` UTC). Si AliExpress falla en horario, la web se
+Corre a mano (`workflow_dispatch`, barrido completo) y cada hora
+(`23 * * * *` UTC). Para no saturar la API de AliExpress —98
+búsquedas por barrido serían 2.352 llamadas al día y agotarían la
+cuota de la app—, cada ejecución programada consulta solo una
+octava parte de las búsquedas en rotación por hora (12-13 llamadas
+por hora, las mismas ~294 al día que antes con tres barridos; cada
+búsqueda se refresca cada 8 horas y el catálogo acumulativo
+conserva el resto con su último precio). La fuente habitual se
+recoge cada hora con 2 páginas (8 en el barrido manual).
+Si AliExpress falla en horario, la web se
 regenera igual con las ofertas habituales y queda aviso en el resumen;
 en manual, cero productos de AliExpress hace fallar el workflow para
 ver el motivo. Opcional: el secreto `ALIEXPRESS_TRACKING_ID` con el
