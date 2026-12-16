@@ -262,10 +262,12 @@ jobs:
                   return rechaza("aspirador sin aspirador en titulo")
               # Buscando aspiradores no queremos recambios disfrazados
               # (cepillos, filtros, mopas para un robot concreto).
-              if "aspirad" in busqueda and re.search(
+              if es_asp and re.search(
                       r"^(accesorios?|repuestos?|recambios?|cepillos?|filtros?|"
-                      r"bolsas?|mopas?|panos?|tanques?)\b|"
-                      r"\bpara (robot )?aspirador|accesorios? para",
+                      r"bolsas?|mopas?|panos?|tanques?|caja de polvo|"
+                      r"alfombrilla|deposito|estacion de carga|base de carga|"
+                      r"solucion de limpieza|liquido de limpieza)\b|"
+                      r"\bpara (el )?(robot )?aspirador|accesorios? para",
                       titulo.lower()):
                   return rechaza("accesorio aspirador")
               original = numero(producto.get("target_original_price"))
