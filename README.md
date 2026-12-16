@@ -118,9 +118,25 @@ MCP. Los resultados se muestran dentro de la web ordenados por
 precio total (precio + envío cuando consta), con tienda y enlace a
 la ficha, que salta a la tienda. Sin precios inventados.
 
-Fuentes con clave, preparadas pero no bloqueantes: AliExpress
-Portals, Awin, eBay Browse y Amazon Creators. No se usarán hasta
-tener clave y un backend donde guardarla; nunca en el cliente.
+Según se escribe salen sugerencias de variantes pulsables
+(«iphone 17» → 256 GB, Pro, Pro Max…): variantes conocidas al
+instante para familias comunes y variantes reales extraídas de los
+nombres de los resultados cuando llegan. Al pulsar una, se rellena
+el buscador y se busca esa variante.
+
+AliExpress está integrado como fuente con bloque propio y enlace a
+su buscador ya rellenado. Sus datos en vivo exigen clave: la API de
+afiliación de Portals/Open Platform
+(`aliexpress.affiliate.product.query`) pide cuenta de afiliado
+aprobada, App Key + App Secret, `tracking_id` y firma HMAC en
+servidor. El secreto nunca puede ir en el cliente y la web es
+estática, así que hacen falta la aprobación de Portals y un backend
+donde firmar; sin eso no hay precios de AliExpress dentro de la web
+(no se hace scraping de su buscador).
+
+Otras fuentes con clave, preparadas pero no bloqueantes: Awin, eBay
+Browse y Amazon Creators. No se usarán hasta tener clave y un
+backend donde guardarla; nunca en el cliente.
 Descartadas sin clave: UPCitemdb (CORS solo a su dominio, ofertas
 mayormente de EE. UU. y antiguas), Open Prices (solo alimentación,
 cobertura escasa en España) e idealo/Kelkoo (sin API pública; solo
