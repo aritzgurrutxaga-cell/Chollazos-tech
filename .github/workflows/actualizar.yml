@@ -83,6 +83,13 @@ jobs:
           BUSQUEDAS = [
               # Tech y gaming
               "auriculares bluetooth", "auriculares gaming", "smartwatch",
+              # Más smartwatches y auriculares (pedido expreso)
+              "reloj inteligente hombre", "reloj inteligente mujer",
+              "smartwatch amoled", "smartwatch llamadas bluetooth",
+              "pulsera actividad", "reloj deportivo gps",
+              "auriculares inalambricos", "auriculares anc cancelacion ruido",
+              "auriculares deportivos", "auriculares diadema bluetooth",
+              "earbuds bluetooth", "auriculares con microfono",
               "altavoz bluetooth", "teclado mecanico", "raton gaming",
               "mando ps5", "consola retro", "proyector mini",
               "cargador rapido usb", "power bank", "camara seguridad wifi",
