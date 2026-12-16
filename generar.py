@@ -24,8 +24,8 @@ OUT = Path(__file__).with_name("index.html")
 # Fondo de armario: varias páginas de la fuente habitual (solo las
 # tres tiendas permitidas, enlaces directos a tienda y sin nombrarla
 # en la web), para que random/buscar tengan catálogo de sobra.
-MAX_OFERTAS = 260
-PAGINAS_FONDO = 4
+MAX_OFERTAS = 420
+PAGINAS_FONDO = 8
 # De momento la web solo presenta estas tres tiendas, integradas en
 # una misma lista, sin apartados por tienda ni comparadores.
 TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes"}
@@ -2097,6 +2097,63 @@ ponPestana(location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'busca
 """
 
 
+# --- Catálogo acumulativo -------------------------------------------------
+# Cada refresco suma productos nuevos a los ya almacenados en vez de
+# sustituirlos: el catálogo crece en cada actualización. Los frescos
+# van primero (precio y fecha de hoy); los acumulados que no vuelven
+# a salir se quedan detrás con su último precio conocido. Tope alto
+# para que la página siga cargando bien en móvil; al llegar, caen
+# los acumulados más antiguos.
+CATALOGO = Path(__file__).with_name("catalogo.json")
+CATALOGO_MAX = 4000
+
+
+def _clave_catalogo(o):
+    return o.get("id") or o.get("_k") or o.get("u") or (
+        (o.get("n") or "").lower() + "|" + (o.get("t") or ""))
+
+
+def carga_catalogo_previo():
+    try:
+        datos = json.loads(CATALOGO.read_text(encoding="utf-8"))
+        if isinstance(datos, dict):
+            datos = datos.get("ofertas") or []
+        if isinstance(datos, list) and datos:
+            return datos
+    except Exception:  # noqa: BLE001 - sin catálogo previo, se siembra
+        pass
+    try:
+        pagina = OUT.read_text(encoding="utf-8")
+        i = pagina.index("const ofertas=") + len("const ofertas=")
+        ofertas, _ = json.JSONDecoder().raw_decode(pagina[i:])
+        return ofertas if isinstance(ofertas, list) else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def fusiona_catalogo(actuales, previas):
+    vistos = {_clave_catalogo(o) for o in actuales}
+    acumuladas = []
+    for o in previas:
+        if not isinstance(o, dict):
+            continue
+        if o.get("t") not in TIENDAS_PERMITIDAS or not o.get("u"):
+            continue
+        if not o.get("n") or not (o.get("p") or 0) > 0:
+            continue
+        clave = _clave_catalogo(o)
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        limpia_o = {k: v for k, v in o.items() if not k.startswith("_")}
+        limpia_o["m"] = modelo_normalizado(limpia_o["n"])
+        limpia_o["q"] = busquedas_de(limpia_o["n"], limpia_o["m"])
+        acumuladas.append(limpia_o)
+    acumuladas.sort(key=lambda o: o.get("f") or "", reverse=True)
+    total = (actuales + acumuladas)[:CATALOGO_MAX]
+    return total, len(total) - len(actuales)
+
+
 def main():
     ofertas = [o for o in recoge() if o.get("t") in TIENDAS_PERMITIDAS]
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))
@@ -2122,6 +2179,12 @@ def main():
         for interno in ("_k", "_amb", "_score", "_bajada"):
             o.pop(interno, None)
     guarda_historico(historico)
+    catalogo, acumuladas = fusiona_catalogo(ofertas, carga_catalogo_previo())
+    CATALOGO.write_text(json.dumps(
+        {"actualizado": ahora.isoformat(), "productos": len(catalogo),
+         "ofertas": catalogo}, ensure_ascii=False), encoding="utf-8")
+    print(f"Catálogo: {len(ofertas)} frescas + {acumuladas} acumuladas "
+          f"= {len(catalogo)} productos")
     print(f"Histórico: {len(historico['productos'])} productos; "
           f"distintivos hoy: {dict(conteo) or 'ninguno'}")
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -2129,9 +2192,9 @@ def main():
     fecha = f"{ahora.day} de {meses[ahora.month - 1]} de {ahora.year}, {ahora:%H:%M}"
     pagina = (PLANTILLA
               .replace("__FECHA__", fecha)
-              .replace("__OFERTAS__", json.dumps(ofertas, ensure_ascii=False)))
+              .replace("__OFERTAS__", json.dumps(catalogo, ensure_ascii=False)))
     OUT.write_text(pagina, encoding="utf-8")
-    print(f"{OUT}: {len(ofertas)} ofertas, {fecha}")
+    print(f"{OUT}: {len(catalogo)} ofertas, {fecha}")
 
 
 if __name__ == "__main__":
