@@ -1247,6 +1247,11 @@ const ACC_RE=/\b(fundas?|carcasas?|cases?|covers?|protector(?:es)?(?: de pantall
 const REP_RE=/(digitalizador|digitizer|reparacion|reemplazo|ensamblaje|assembly|pelicula|hidrogel|prueba antes del envio|^(?:tft|lcd)\b|pantalla[^.]{0,90}\bpara\b|pantalla (?:lcd|tft|tactil)\b|(?:screen|display|lcd|oled)[^.]{0,60}\bfor\b|screen replacement|display replacement)/;
 const PARA_RE=/\b(?:para|for)\s+(?:el\s+|la\s+)?(iphone|galaxy|pixel|redmi|xiaomi|poco|honor|oneplus|oppo|vivo|realme|motorola|huawei|nothing|ps5|playstation|xbox|switch|ipad|macbook|airpods|apple watch|smartphone|telefono|movil)\b/;
 const MOVIL_RE=/\b(iphone|galaxy|pixel|redmi|xiaomi|poco|honor|oneplus|oppo|vivo|realme|motorola|huawei|nothing phone|smartphone|movil|telefono)\b/;
+/* Categorías que comparten marca con un móvil pero no son un móvil:
+   «Redmi Buds 8 Pro» son auriculares (~45-70 €), no un teléfono
+   Redmi; aplicarles el suelo de precio de móvil tiraba los baratos
+   y solo dejaba los de 80 € o más. */
+const NO_MOVIL_RE=/\b(buds|earbuds|auriculares|audifonos|headphones|airpods|watch|smartwatch|reloj|band|pulsera|pad|tablet|tableta|tv|television|monitor|aspirador|robot|altavoz|speaker|camara|dron|patinete|scooter|bicicleta|freidora|cafetera)\b/;
 
 /* El sustantivo buscado es el producto, no el destino: «silla»
    no debe dar «cola para sillas» ni «funda para silla»; en cambio
@@ -1275,9 +1280,9 @@ if(MOVIL_RE.test(nq)&&!/\b(pad|tablet|tableta|watch|reloj|smartwatch)\b/.test(nq
  &&/\b(pad|tablet|tableta|smartwatch)\b/.test(n))return true;
 /* Un móvil/consola/portátil de verdad no cuesta 5 €: si el precio
  es de accesorio, no es el producto principal. */
-if(/\b(iphone|galaxy|pixel)\b/.test(nq)&&precio<200)return true;
-if(/\b(honor|oneplus|oppo|vivo|realme|motorola|huawei|xiaomi)\b/.test(nq)&&precio<120)return true;
-if(/\b(redmi|poco|smartphone|movil|telefono)\b/.test(nq)&&precio<80)return true;
+if(!NO_MOVIL_RE.test(nq)&&/\b(iphone|galaxy|pixel)\b/.test(nq)&&precio<200)return true;
+if(!NO_MOVIL_RE.test(nq)&&/\b(honor|oneplus|oppo|vivo|realme|motorola|huawei|xiaomi)\b/.test(nq)&&precio<120)return true;
+if(!NO_MOVIL_RE.test(nq)&&/\b(redmi|poco|smartphone|movil|telefono)\b/.test(nq)&&precio<80)return true;
 if(/\b(ps5|playstation|xbox|switch|consola)\b/.test(nq)&&precio<100)return true;
 if(/\b(ipad|macbook|portatil|laptop)\b/.test(nq)&&precio<150)return true;
 return false;
