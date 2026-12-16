@@ -432,6 +432,12 @@ body.paso2 .rcontrol{min-height:40px}
 #buscar-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:1rem;color:#20201e}
 #buscar-limpiar{border:0;background:#eeeeeb;color:#55534d;border-radius:999px;width:32px;height:32px;font-size:1rem;cursor:pointer;flex:none}
 .buscar-nota{color:#73716b;font-size:.85rem;margin:10px 2px 0}
+/* Barra de progreso mientras llegan resultados en directo:
+   visible hasta que la busqueda termina, luego desaparece. */
+.buscar-progreso{height:5px;background:#ece9e2;border-radius:999px;overflow:hidden;margin:14px 2px 2px}
+.buscar-progreso i{display:block;height:100%;width:42%;border-radius:999px;background:linear-gradient(90deg,#a52a24,#e07a2f);animation:buscar-barra 1.05s ease-in-out infinite}
+@keyframes buscar-barra{0%{transform:translateX(-115%)}100%{transform:translateX(265%)}}
+@media (prefers-reduced-motion:reduce){.buscar-progreso i{animation:none;width:100%;opacity:.55}}
 .buscar-vacio{text-align:center;color:#73716b;padding:28px 12px}
 .buscar-vacio b{display:block;color:#20201e;font-size:1rem;margin-bottom:5px}
 /* Sugerencias de variantes según se escribe: pastillas pulsables
@@ -445,7 +451,7 @@ body.paso2 .rcontrol{min-height:40px}
 .var-lista button:focus-visible{outline:3px solid rgba(165,42,36,.45);outline-offset:2px}
 .auto-estado{color:#73716b;font-size:.9rem;margin:14px 2px 0}
 .buscar-cab{display:flex;align-items:baseline;gap:8px;margin:16px 2px 0}.buscar-cab h2{font-size:1.02rem}.auto-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.auto-fila{display:flex;gap:12px;align-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:10px 12px;text-decoration:none;color:#20201e;box-shadow:0 2px 8px rgba(32,32,30,.04)}
+.auto-fila{display:flex;gap:12px;align-items:center;content-visibility:auto;contain-intrinsic-size:auto 92px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:10px 12px;text-decoration:none;color:#20201e;box-shadow:0 2px 8px rgba(32,32,30,.04)}
 .auto-fila:active{transform:scale(.99)}
 .auto-fila.mejor{border-color:#1c7c43;box-shadow:0 0 0 1px #1c7c43 inset}
 .auto-foto{width:58px;height:58px;flex:none;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.3rem}
@@ -615,8 +621,13 @@ const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036
    exacta de variante y precio. Sin comparadores ni apartados. */
 const BUSCAR_API='https://merkemerke-buscar.aritzgurrutxaga.workers.dev/';
 let buscarSeq=0,buscarTimer=null,buscarRemotoQ='',buscarRemotos=[];
+const buscarCache=new Map();let buscarAbort=null,buscarRaf=0;
+/* Índice del catálogo una sola vez: antes cada tecla retokenizaba
+   los ~1.200 productos varias veces y la búsqueda se arrastraba. */
+ofertas.forEach(o=>{o._todo=tokensModelo(o.n+' '+o.t+' '+o.c+' '+(o.m||'')+' '+(o.q||'')+' '+(o.tg||[]).join(' '));o._norm=normaliza(o.n)});
+const relevanteToks=(toks,terminos)=>terminos.every(t=>tokenCasa(t,toks));
 let ddPermitido=false,ddTocando=false,ddPendiente=null,ddUltimoScroll=0,resTocando=false,resPendiente=false;
-function escribeBuscar(){ddPermitido=true;pintaBuscar()}
+function escribeBuscar(){ddPermitido=true;if(buscarRaf)cancelAnimationFrame(buscarRaf);buscarRaf=requestAnimationFrame(()=>{buscarRaf=0;pintaBuscar()})}
 function cierraBusqueda(){ddPermitido=false;ddPendiente=null;ocultaDropdown();document.getElementById('buscar-input').blur();pintaBuscar();ocultaDropdown();requestAnimationFrame(()=>{const w=document.querySelector('.buscar-wrap');if(w)window.scrollTo({top:Math.max(0,w.getBoundingClientRect().top+window.scrollY-8),behavior:'smooth'})})}
 function buscaAuto(e){e.preventDefault();cierraBusqueda();return false}
 function ponBusqueda(q){document.getElementById('buscar-input').value=q;cierraBusqueda()}
@@ -893,7 +904,7 @@ const caja=document.getElementById('buscar-dropdown');if(!caja)return;
 const crudo=(q||'').trim();
 if(crudo.length<2){ocultaDropdown();return}
 const base=baseBonita(crudo);const nq=normaliza(crudo);
-const propios=ofertas.filter(o=>esRelevante(o.n+' '+(o.m||'')+' '+(o.q||''),crudo)&&!esAccesorio(o.n,q,o.p)).map(o=>o.n);
+const propios=ofertas.filter(o=>relevanteToks(o._todo,nq.split(/\s+/).filter(Boolean))&&!esAccesorio(o.n,q,o.p)).slice(0,40).map(o=>o.n);
 const sufijos=[...variantesConocidas(crudo),
 ...variantesDeNombres(crudo,nombresAuto||[]),
 ...variantesDeNombres(crudo,propios)];
@@ -932,7 +943,7 @@ const vistosP=new Set();const productos=[];
 for(const o of [...remotosProd,...ofertas]){
 if(productos.length>=30)break;
 if(!TIENDAS_OK.includes(o.t))continue;
-if(!esRelevante(o.n+' '+(o.m||'')+' '+(o.q||''),crudo))continue;
+if(!relevanteToks(o._todo||tokensModelo(o.n+' '+(o.m||'')+' '+(o.q||'')),terminos))continue;
 if(esAccesorio(o.n,crudo,precioEfectivo(o)))continue;
 const k=normaliza(o.n).slice(0,45);if(vistosP.has(k))continue;vistosP.add(k);
 productos.push(o)}
@@ -969,14 +980,13 @@ if(ops[ddActiva])ops[ddActiva].scrollIntoView({block:'nearest'})}
 else if(e.key==='Enter'&&ddActiva>=0&&ops[ddActiva]){e.preventDefault();ponBusqueda(ops[ddActiva].getAttribute('data-q'))}}
 function pintaBuscar(){const inp=document.getElementById('buscar-input');if(!inp)return;
 const crudo=inp.value.trim();const q=normaliza(crudo);const terminos=q.split(/\s+/).filter(Boolean);
+if(buscarCache.has(q)&&buscarRemotoQ!==q){buscarRemotoQ=q;buscarRemotos=buscarCache.get(q)}
 document.getElementById('buscar-limpiar').hidden=!q;
 const caja=document.getElementById('buscar-resultados');if(!caja)return;
 if(!terminos.length){pintaVariantes('');caja.innerHTML='';caja.dataset.html='';return}
 pintaVariantes(crudo,buscarRemotoQ===q?buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n):[]);
-const catalogo=ofertas.filter(o=>TIENDAS_OK.includes(o.t)).filter(o=>{
-const todo=tokensModelo(o.n+' '+o.t+' '+o.c+' '+(o.m||'')+' '+(o.q||'')+' '+(o.tg||[]).join(' '));
-return terminos.every(t=>tokenCasa(t,todo))});
-const remotos=(buscarRemotoQ===q?buscarRemotos:[]).filter(o=>esRelevante(o.n+' '+(o.m||'')+' '+(o.q||''),crudo));
+const catalogo=ofertas.filter(o=>relevanteToks(o._todo,terminos));
+const remotos=(buscarRemotoQ===q?buscarRemotos:[]).filter(o=>relevanteToks(o._todo||tokensModelo(o.n+' '+(o.m||'')+' '+(o.q||'')),terminos));
 const claves=new Set(catalogo.map(o=>normaliza(o.n).slice(0,60)+'|'+o.p));
 const mezclados=catalogo.concat(remotos.filter(o=>!claves.has(normaliza(o.n).slice(0,60)+'|'+o.p)));
 const mqSet=new Set(modeloNormalizado(crudo).split(' ').filter(Boolean));
@@ -992,29 +1002,43 @@ if(vistosTit.has(k))return false;vistosTit.add(k);return true});
 const mains=unicos.filter(x=>!x.acc);
 const base=quiereAccesorio(crudo)?unicos:mains;
 const exactas=base.filter(x=>x.exacta);
-const res=(esModeloConcreto(crudo)&&exactas.length?exactas:base).slice(0,15);
+const res=esModeloConcreto(crudo)&&exactas.length?exactas:base;
 const cargando=crudo.length>=3&&buscarRemotoQ!==q;
 const cab='<div class="buscar-cab"><h2>'+esc(T[lang].buscarAutoTit)+'</h2><span class="cuenta">'+esc(T[lang].buscarRes(res.length))+'</span></div>';
-const aviso=(cargando?'<p class="auto-estado">'+esc(T[lang].buscarCargando)+'</p>'
+const aviso=(cargando?'<div class="buscar-progreso" role="progressbar" aria-label="'+esc(T[lang].buscarCargando)+'"><i></i></div><p class="auto-estado">'+esc(T[lang].buscarCargando)+'…</p>'
 :res.length&&!exactas.length&&esModeloConcreto(crudo)?'<p class="auto-estado">'+esc(T[lang].sinExacta)+'</p>'
 :!mains.length&&unicos.length&&!quiereAccesorio(crudo)?'<p class="auto-estado">'+esc(T[lang].soloAccesorios)+'</p>':'');
 const vacio=res.length||cargando||(!mains.length&&unicos.length&&!quiereAccesorio(crudo))?'':'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>';
 const htmlRes=cab+aviso+'<div class="auto-lista">'+res.map((x,i)=>filaBuscarHtml(x.o,i,crudo)).join('')+'</div>'+vacio;
 if(htmlRes!==caja.dataset.html){if(resTocando&&caja.dataset.html){resPendiente=true}else{caja.innerHTML=htmlRes;caja.dataset.html=htmlRes}}
 if(cargando){const seq=++buscarSeq;clearTimeout(buscarTimer);
-buscarTimer=setTimeout(()=>{fetch(BUSCAR_API+'?q='+encodeURIComponent(crudo))
+buscarTimer=setTimeout(()=>{if(buscarAbort)buscarAbort.abort();
+const ctrl=new AbortController();buscarAbort=ctrl;
+Promise.race([fetch(BUSCAR_API+'?q='+encodeURIComponent(crudo),{signal:ctrl.signal}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))])
 .then(r=>r.ok?r.json():{resultados:[]}).then(d=>{
 if(seq!==buscarSeq)return;
 buscarRemotoQ=q;buscarRemotos=(d.resultados||[]).filter(o=>TIENDAS_OK.includes(o.t));
-pintaVariantes(crudo,buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n));pintaBuscar()})
-.catch(()=>{if(seq!==buscarSeq)return;buscarRemotoQ=q;buscarRemotos=[];pintaBuscar()})},450)}}
+buscarRemotos.forEach(o=>{o._todo=tokensModelo(o.n+' '+(o.m||'')+' '+(o.q||''))});
+buscarCache.set(q,buscarRemotos);pintaBuscar()})
+.catch(e=>{if(seq!==buscarSeq||buscarAbort!==ctrl)return;buscarRemotoQ=q;buscarRemotos=[];pintaBuscar()})},160)}}
 function limpiaBuscar(){const inp=document.getElementById('buscar-input');inp.value='';ddPermitido=false;ocultaDropdown();pintaBuscar();inp.focus()}
 /* No repintar dropdown ni resultados mientras el dedo esta encima:
    hacerlo reemplazaba el DOM bajo el toque, el click se perdia y
    la lista saltaba/desaparecia al bajar. Se difiere a soltar. */
 function aplicaDdPendiente(){if(ddTocando||Date.now()-ddUltimoScroll<250){setTimeout(aplicaDdPendiente,250);return}if(ddPendiente){const f=ddPendiente;ddPendiente=null;f()}}
 (function(){const dd=document.getElementById('buscar-dropdown');if(dd){dd.addEventListener('pointerdown',()=>{ddTocando=true});const finDd=()=>{ddTocando=false;setTimeout(aplicaDdPendiente,300)};dd.addEventListener('pointerup',finDd);dd.addEventListener('pointercancel',finDd);dd.addEventListener('scroll',()=>{ddUltimoScroll=Date.now()},{passive:true})}
-const res=document.getElementById('buscar-resultados');if(res){res.addEventListener('pointerdown',()=>{resTocando=true});const finRes=()=>{resTocando=false;setTimeout(()=>{if(resPendiente&&!resTocando){resPendiente=false;pintaBuscar()}},400)};res.addEventListener('pointerup',finRes);res.addEventListener('pointercancel',finRes)}})();
+const res=document.getElementById('buscar-resultados');if(res){res.addEventListener('pointerdown',()=>{resTocando=true});const finRes=()=>{resTocando=false;setTimeout(()=>{if(resPendiente&&!resTocando){resPendiente=false;pintaBuscar()}},400)};res.addEventListener('pointerup',finRes);res.addEventListener('pointercancel',finRes)}
+/* Al bajar para ver resultados, fuera el teclado: solo blur del
+   input, sin tocar ddPermitido ni repintar, así ni el desplegable
+   ni los resultados se cierran. Tocar el buscador lo devuelve. */
+const inp=document.getElementById('buscar-input');
+if(inp){let toqueY=null,scrollBase=window.scrollY,focoEn=0;
+inp.addEventListener('focus',()=>{focoEn=Date.now();scrollBase=window.scrollY});
+const ocultaTeclado=()=>{if(document.activeElement===inp)inp.blur()};
+document.addEventListener('touchstart',e=>{toqueY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchmove',e=>{if(toqueY===null||document.activeElement!==inp)return;if(toqueY-e.touches[0].clientY>28){ocultaTeclado();toqueY=null}},{passive:true});
+window.addEventListener('scroll',()=>{if(document.activeElement!==inp)return;if(Date.now()-focoEn<600){scrollBase=window.scrollY;return}if(window.scrollY-scrollBase>48)ocultaTeclado();else if(window.scrollY<scrollBase)scrollBase=window.scrollY},{passive:true});
+window.addEventListener('wheel',e=>{if(e.deltaY>24)ocultaTeclado()},{passive:true})}})();
 let visiblesChollos=60;
 function pinta(reset){
 if(reset)visiblesChollos=60;
