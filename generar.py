@@ -889,7 +889,7 @@ def elige_regalos_del_dia(ofertas, hoy):
     """
     manuales = elecciones_manuales(hoy)
     for o in ofertas:
-        o["q"] = round(calidad_dia(o, hoy)[0], 2)
+        o["qd"] = round(calidad_dia(o, hoy)[0], 2)
     elegidos = []
     ya_elegidos = set()  # general: un regalo distinto por tope
     combinaciones = [(None, clave, minimo, maximo)
@@ -1960,7 +1960,7 @@ function eligeDia(pool){if(poolRespaldo||!pool.length)return null;
 const claves=interesesSel.size?[...interesesSel].map(i=>i+'|'+franjaActual):[franjaActual];
 const ganadores=pool.filter(o=>claves.some(c=>(o.dia||[]).includes(c)));
 if(!ganadores.length)return null;
-return ganadores.reduce((mejor,o)=>((o.q||0)>(mejor.q||0)?o:mejor),ganadores[0])}
+return ganadores.reduce((mejor,o)=>((o.qd||0)>(mejor.qd||0)?o:mejor),ganadores[0])}
 function precargaDia(){const pool=poolRandom();diaActual=eligeDia(pool);
 const resto=pool.filter(o=>o!==diaActual);
 for(let i=resto.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[resto[i],resto[j]]=[resto[j],resto[i]]}
