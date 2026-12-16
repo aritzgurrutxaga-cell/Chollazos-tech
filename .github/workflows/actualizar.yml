@@ -301,7 +301,7 @@ jobs:
                               puerta_ok = puerta
                               print(f"AliExpress: puerta válida {puerta[0]}")
                           crudos.extend((busqueda, pr) for pr in productos)
-                            time.sleep(0.25)
+                          time.sleep(0.25)
                           break
                       errores.append(f"{busqueda} vía {puerta[0]}: {error or 'sin productos'}")
                   else:
