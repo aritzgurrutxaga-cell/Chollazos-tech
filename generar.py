@@ -708,7 +708,7 @@ h2{margin:0;font-size:1.05rem;font-weight:750;letter-spacing:-.02em}
 .cuenta{color:#8a8a8a;font-size:.8rem}
 /* Pestañas como en gasolina.eus: dos secciones, lettering profesional
    en mayúsculas con tracking; la activa en negro sólido como el logo */
-.pestanas{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ececea;border:1px solid #e0e0da;border-radius:999px;padding:4px;margin:2px 0 12px}
+.pestanas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:#ececea;border:1px solid #e0e0da;border-radius:999px;padding:4px;margin:2px 0 12px}
 .pestana{min-height:46px;border:0;border-radius:999px;background:transparent;color:#737373;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 6px;font-family:inherit;font-size:.7rem;font-weight:750;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .18s ease,color .18s ease,transform .12s cubic-bezier(.34,1.56,.64,1)}
 .pestana:active{transform:scale(.97)}
 .pestana.on{background:#171717;color:#fff;box-shadow:0 4px 12px rgba(23,23,23,.18)}
@@ -890,7 +890,7 @@ h1{font-weight:760}
 h1 span{color:#a52a24}
 .sub{color:#8b8882}
 .pestanas{background:#eeeeeb;border-color:#e3e1dc}
-.pestana{color:#6f6c66;font-size:.82rem;font-weight:650;letter-spacing:.01em;text-transform:none}
+.pestana{color:#6f6c66;font-size:.78rem;padding:8px 3px;font-weight:650;letter-spacing:.01em;text-transform:none}
 .pestana.on{background:#20201e;box-shadow:0 3px 10px rgba(32,32,30,.14)}
 .pestana:focus-visible{outline-color:rgba(165,42,36,.45)}
 /* Pestaña activa = botón de otro regalo: late como un corazón
@@ -1078,6 +1078,14 @@ body.paso2 .r-chollo{padding:4px 9px;font-size:.76rem}
 body.paso2 .fs a.ver{min-height:40px}
 body.paso2 .rcontrol{min-height:40px}
 }
+.buscar-caja{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #d8d5cd;border-radius:16px;padding:0 14px;min-height:56px;box-shadow:0 4px 14px rgba(32,32,30,.06)}
+.buscar-caja:focus-within{border-color:#20201e}
+.buscar-ico{font-size:1.05rem;color:#6f6c66}
+#buscar-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:1rem;color:#20201e}
+#buscar-limpiar{border:0;background:#eeeeeb;color:#55534d;border-radius:999px;width:32px;height:32px;font-size:1rem;cursor:pointer;flex:none}
+.buscar-nota{color:#73716b;font-size:.85rem;margin:10px 2px 0}
+.buscar-vacio{text-align:center;color:#73716b;padding:28px 12px}
+.buscar-vacio b{display:block;color:#20201e;font-size:1rem;margin-bottom:5px}
 @media(prefers-reduced-motion:reduce){.btn-sugerir{animation:none}}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
@@ -1086,6 +1094,7 @@ body.paso2 .rcontrol{min-height:40px}
 <nav class="pestanas" role="tablist" aria-label="Secciones">
 <button type="button" class="pestana on" id="tab-random" role="tab" aria-selected="true" aria-controls="panel-random" onclick="ponPestana('random')"></button>
 <button type="button" class="pestana" id="tab-chollos" role="tab" aria-selected="false" aria-controls="panel-chollos" onclick="ponPestana('chollos')"></button>
+<button type="button" class="pestana" id="tab-buscar" role="tab" aria-selected="false" aria-controls="panel-buscar" onclick="ponPestana('buscar')"></button>
 </nav>
 <section class="random" id="panel-random" role="tabpanel" aria-labelledby="tab-random">
 <div class="paso1" id="paso1">
@@ -1108,6 +1117,12 @@ body.paso2 .rcontrol{min-height:40px}
 <div class="cab"><h2 id="tit-ofertas"></h2><span class="cuenta" id="cuenta"></span></div>
 <div class="grid" id="grid"></div>
 </section>
+<section id="panel-buscar" role="tabpanel" aria-labelledby="tab-buscar" hidden>
+<div class="buscar-caja"><span class="buscar-ico" aria-hidden="true">🔍</span><input id="buscar-input" type="search" autocomplete="off" enterkeyhint="search" oninput="pintaBuscar()"><button type="button" id="buscar-limpiar" aria-label="Limpiar" hidden onclick="limpiaBuscar()">✕</button></div>
+<p class="buscar-nota" id="buscar-nota"></p>
+<div class="cab"><h2 id="tit-buscar"></h2><span class="cuenta" id="cuenta-buscar"></span></div>
+<div class="grid" id="grid-buscar"></div>
+</section>
 </main>
 <footer id="pie"></footer>
 <script>
@@ -1115,8 +1130,8 @@ const ofertas=__OFERTAS__;
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',buscarTit:'Buscar',buscarPh:'Busca un producto: auriculares, lego…',buscarNota:'Busca entre las ofertas de hoy por producto, marca o tienda.',buscarRes:n=>n+(n===1?' resultado':' resultados'),buscarVacio:'Nada con ese nombre hoy',buscarVacioSub:'Prueba con otra palabra o mira los chollos de hoy.',buscarSugerencias:'Para empezar, prueba con:',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',buscarTit:'Bilatu',buscarPh:'Bilatu produktu bat: entzungailuak, lego…',buscarNota:'Bilatu gaurko eskaintzetan produktuaren, markaren edo dendaren arabera.',buscarRes:n=>n+' emaitza',buscarVacio:'Izen horrekin ezer ez gaur',buscarVacioSub:'Probatu beste hitz batekin edo ikusi gaurko eskaintzak.',buscarSugerencias:'Hasteko, probatu:',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -1162,11 +1177,26 @@ if(o.pa)return `<span class="precio-antes">${fmt(o.pa)}</span><span class="preci
 if(conCupon)return `<span class="precio-antes">${fmt(o.p)}</span><span class="precio bueno">${fmt(final)}</span>`;
 return `<span class="precio">${fmt(o.p)}</span>`}
 function cuponBadgeHtml(o){if(!cuponesVigentes||o.t!=='AliExpress'||!cupones.some(c=>o.p>=c[3]))return'';return `<span class="badge-cupon">${esc(T[lang].cuponBadge)}</span>`}
+function tarjetaHtml(o){return `<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`}
+const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function pintaBuscar(){const inp=document.getElementById('buscar-input');if(!inp)return;
+const q=normaliza(inp.value.trim());const terminos=q.split(/\s+/).filter(Boolean);
+document.getElementById('buscar-limpiar').hidden=!q;
+const grid=document.getElementById('grid-buscar');const cuenta=document.getElementById('cuenta-buscar');
+if(!terminos.length){cuenta.textContent='';grid.innerHTML='<div class="buscar-vacio"><b>'+esc(T[lang].buscarSugerencias)+'</b>'+esc('auriculares · lego · airfryer · silla · reloj')+'</div>';return}
+const res=ofertas.map(o=>{const titulo=normaliza(o.n);const todo=titulo+' '+normaliza(o.t)+' '+normaliza(o.c)+' '+normaliza((o.tg||[]).join(' '));
+if(!terminos.every(t=>todo.includes(t)))return null;
+let puntos=terminos.reduce((a,t)=>a+(titulo.includes(t)?3:1),0);
+const rv=rebajaVisible(o);if(rv)puntos+=rv.dto/100;
+return{o,puntos}}).filter(Boolean).sort((a,b)=>b.puntos-a.puntos).map(x=>x.o);
+cuenta.textContent=T[lang].buscarRes(res.length);
+grid.innerHTML=res.length?res.map(tarjetaHtml).join(''):'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>'}
+function limpiaBuscar(){const inp=document.getElementById('buscar-input');inp.value='';pintaBuscar();inp.focus()}
 function pinta(){
 let lista=ofertas;
 if(interesesSel.size)lista=lista.filter(o=>[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)));
 document.getElementById('cuenta').textContent=lista.length;document.querySelectorAll('.fcuenta').forEach(fc=>fc.textContent=interesesSel.size?T[lang].res(lista.length):'');document.getElementById('grid').innerHTML=lista
-.map(o=>`<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`).join('')||'<p>'+T[lang].sin+'</p>'}
+.map(tarjetaHtml).join('')||'<p>'+T[lang].sin+'</p>'}
 
 /* No sé qué regalar por franjas de precio, con barra: el regalo del día de
    cada franja viene precargado al abrir y al cambiar de franja; «Otro»
@@ -1187,9 +1217,10 @@ return inferiores.length?inferiores:[...ofertas].sort((a,b)=>precioEfectivo(a)-p
 /* La pestaña «No sé qué regalar», al estar activa, cambia su texto a
    «Otro regalo ↻» y late: pulsarla de nuevo da el siguiente regalo.
    Al pasar a Chollos vuelve a «No sé qué regalar» y deja de latir. */
-function pintaPestanas(){const tr=document.getElementById('tab-random');const tc=document.getElementById('tab-chollos');const activa=pestana==='random';
+function pintaPestanas(){const tr=document.getElementById('tab-random');const tc=document.getElementById('tab-chollos');const tb=document.getElementById('tab-buscar');const activa=pestana==='random';
 if(tr){tr.textContent=T[lang].randomTit;tr.setAttribute('aria-label',T[lang].randomTit);tr.title=''}
-if(tc)tc.textContent=T[lang].chollosTit}
+if(tc)tc.textContent=T[lang].chollosTit;
+if(tb)tb.textContent='🔍 '+T[lang].buscarTit}
 const hitos=[[20,'0-20','20 €'],[50,'20-50','50 €'],[100,'50-100','100 €'],[200,'100-200','200 €'],[500,'200+','200+ €']];
 function pintaPresupuesto(){const c=document.getElementById('hitos');c.innerHTML='';hitos.forEach(([x,fr,etiqueta],i)=>{const b=document.createElement('button');b.type='button';b.className='hito'+(franjaActual===fr?' on':'');b.style.left='calc(15px + (100% - 30px) * '+(i/4)+')';b.setAttribute('aria-label',T[lang].franjas[fr]);b.setAttribute('aria-pressed',franjaActual===fr);const s=document.createElement('span');s.textContent=etiqueta;b.appendChild(s);b.onclick=()=>ponPresupuesto(x);c.appendChild(b)});
 const paso=hitos.findIndex(h=>h[1]===franjaActual);const r=document.getElementById('rango');r.value=paso;r.setAttribute('aria-valuetext',T[lang].franjas[franjaActual]);document.getElementById('rango-val').textContent=T[lang].franjas[franjaActual];
@@ -1348,12 +1379,12 @@ document.getElementById('paso-cats').textContent=t.pasoCats;
 document.getElementById('btn-sugerir').innerHTML='<span class="sug-ico" aria-hidden="true">🎁</span>'+esc(t.sugerir);
 document.getElementById('paso-nota').textContent=t.pasoNota;
 pintaFsTit();
-document.getElementById('tit-ofertas').textContent=t.titOfertas;pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
+document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-buscar').textContent=t.buscarTit;document.getElementById('buscar-nota').textContent=t.buscarNota;document.getElementById('buscar-input').placeholder=t.buscarPh;pintaBuscar();pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
 pintaIntereses();pinta()}
 async function copiar(btn,codigo){bloqueaAuto('cupon',6000);try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const caja=btn.closest('.cupon-card');btn.textContent=T[lang].copiado;btn.classList.add('copiado');if(caja)caja.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado');if(caja)caja.classList.remove('copiado')},1800)}
-function ponPestana(p){if(p==='random'&&pestana==='random')return;if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';['random','chollos'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':'#random')}catch(e){}window.scrollTo(0,0)}
+function ponPestana(p){if(p==='random'&&pestana==='random')return;if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';document.getElementById('panel-buscar').hidden=p!=='buscar';['random','chollos','buscar'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':p==='buscar'?'#buscar':'#random')}catch(e){}window.scrollTo(0,0)}
 ponLang(lang);
-ponPestana(location.hash==='#chollos'?'chollos':'random');
+ponPestana(location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'buscar':'random');
 </script></body></html>
 """
 
