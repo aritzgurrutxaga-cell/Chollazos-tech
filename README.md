@@ -96,8 +96,15 @@ ver el motivo. Opcional: el secreto `ALIEXPRESS_TRACKING_ID` con el
 tracking ID de Portals atribuye las comisiones; sin él funciona igual.
 Las claves nunca van en el código ni en la web.
 
-Nota: GitHub a veces retrasa o salta los horarios programados; el
-`workflow_dispatch` permite lanzarlo a mano desde la pestaña Actions.
+Nota: GitHub no está programando el schedule de este repo (0
+ejecuciones `schedule` a 16 dic 2026, igual que en gasolina.eus), así
+que Muse lo fuerza cada hora sobre el minuto 38 con el token de Aritz
+(cron `merkemerke-dispatch-horario`), lanzando el dispatch con
+`modo=horario` para que haga la misma tanda rotada que haría el
+schedule, sin saturar AliExpress. Si una ejecución `schedule` aparece
+en la última hora, Muse no fuerza y avisa una vez de que GitHub
+volvió a programar. El dispatch manual desde Actions sigue siendo
+barrido completo (`modo=completo`, por defecto).
 
 ## Buscar: solo AliExpress, Amazon y PcComponentes
 
