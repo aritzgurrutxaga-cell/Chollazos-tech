@@ -593,7 +593,7 @@ def cupon_vigente(o, fecha):
         minimo = float(o.get("cmin") or 0)
     except (TypeError, ValueError):
         return None
-    if dto <= 0 or dto >= (o.get("p") or 0):
+    if dto <= 0 or dto >= (o.get("p") or 0) or (minimo and dto >= minimo):
         return None
     if o.get("cq") is not None and not (o["cq"] > 0):
         return None
@@ -1504,7 +1504,7 @@ ofertas.forEach(o=>{if(!o.m)o.m=modeloNormalizado(o.n);if(!o.q)o.q=busquedasDe(o
    cdesde/chasta/cq) y sigue vigente al verlo: caducado o agotado,
    ni código ni precio rebajado. Nada de códigos fijos de campaña. */
 function cuponDe(o){const codigo=o.cd||o.codigo||o.cupon||'';const dto=+(o.cdt??o.codigoDto??o.cuponDto??0);const minimo=+(o.cmin||0);
-if(!codigo||!(dto>0)||dto>=o.p)return null;
+if(!codigo||!(dto>0)||dto>=o.p||(minimo&&dto>=minimo))return null;
 if(o.cq!=null&&!(o.cq>0))return null;
 const ahora=Date.now();
 if(o.cdesde&&ahora<o.cdesde)return null;
