@@ -21,7 +21,11 @@ from zoneinfo import ZoneInfo
 BASE = "https://nolodejesescapar.com"
 UA = {"User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)"}
 OUT = Path(__file__).with_name("index.html")
-MAX_OFERTAS = 80
+# Fondo de armario: varias páginas de la fuente habitual (solo las
+# tres tiendas permitidas, enlaces directos a tienda y sin nombrarla
+# en la web), para que random/buscar tengan catálogo de sobra.
+MAX_OFERTAS = 260
+PAGINAS_FONDO = 4
 # De momento la web solo presenta estas tres tiendas, integradas en
 # una misma lista, sin apartados por tienda ni comparadores.
 TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes"}
@@ -293,9 +297,20 @@ def imagen_destacada(d):
 def desde_wp_api():
     if not robots_permite("/wp-json/"):
         return []
-    datos = json.loads(get(BASE + "/wp-json/wp/v2/posts?per_page=100"
-                           "&_embed=wp:featuredmedia"
-                           "&_fields=title,link,date,content,featured_media,_links,_embedded"))
+    datos = []
+    for pagina in range(1, PAGINAS_FONDO + 1):
+        try:
+            lote = json.loads(get(
+                BASE + f"/wp-json/wp/v2/posts?per_page=100&page={pagina}"
+                "&_embed=wp:featuredmedia"
+                "&_fields=title,link,date,content,featured_media,_links,_embedded"))
+        except Exception:
+            if pagina == 1:
+                raise
+            break  # con lo ya traído basta como fondo
+        if not lote:
+            break
+        datos.extend(lote)
     ofertas = []
     for d in datos:
         contenido = d.get("content", {}).get("rendered", "")
@@ -327,15 +342,19 @@ def recoge():
         except Exception as e:  # noqa: BLE001
             errores.append(f"{nombre}: {e}")
             continue
-        ofertas = []
+        ofertas, vistos = [], set()
         for titulo, enlace, fecha, cats, imagen, anterior in crudas:
             p = precio(titulo)
-            if p is None or not enlace:
+            if p is None or not enlace or "nolodejesescapar.com" in enlace:
                 continue
             nombre_tienda = tienda(enlace, titulo, cats)
             if nombre_tienda not in TIENDAS_PERMITIDAS:
                 continue
             clave, ambigua = clave_producto(enlace, nombre_tienda, titulo)
+            marca = (clave, nombre_tienda, limpia(titulo).lower())
+            if clave in vistos or marca in vistos:
+                continue  # repetida en páginas del fondo: manda la nueva
+            vistos.add(clave); vistos.add(marca)
             oferta = {
                 "n": limpia(titulo), "c": categoria(titulo),
                 "t": nombre_tienda, "p": p, "u": enlace,
@@ -961,6 +980,21 @@ h1 span{color:#a52a24}
 a.ver{background:#f7d54d;border-color:#e3c24a;box-shadow:0 1px 3px rgba(32,32,30,.10)}
 a.ver:hover{background:#efc93f;box-shadow:0 1px 4px rgba(32,32,30,.13)}
 a.ver:active{background:#e5bd2f}
+/* Botón con estilo propio por tienda, serio y reconocible:
+   Amazon amarillo en pastilla, AliExpress rojo, PcComponentes
+   oscuro con acento naranja. */
+a.ver-amazon{background:#ffd814;border-color:#f0c400;color:#0f1111;border-radius:999px}
+a.ver-amazon:hover{background:#f7ca00}
+a.ver-amazon:active{background:#f0b800}
+a.ver-amazon::after{color:#b12704}
+a.ver-aliexpress{background:#e62e04;border-color:#c62802;color:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(230,46,4,.25)}
+a.ver-aliexpress:hover{background:#d12803}
+a.ver-aliexpress:active{background:#b92402}
+a.ver-aliexpress::after{color:#ffd9d0}
+a.ver-pccomponentes{background:#171a21;border-color:#171a21;color:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(23,26,33,.28)}
+a.ver-pccomponentes:hover{background:#22262f}
+a.ver-pccomponentes:active{background:#0f1116}
+a.ver-pccomponentes::after{color:#ff6000}
 .rres.pulso::after{border-color:rgba(165,42,36,.38)}
 .velo-suspense{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98),rgba(250,249,246,.97) 58%,rgba(243,240,236,.95))}
 .velo-suspense .velo-regalo{font-size:2.55rem;filter:drop-shadow(0 8px 14px rgba(32,32,30,.16))}
@@ -1130,6 +1164,40 @@ body.paso2 .rcontrol{min-height:40px}
 .auto-precio span{color:#73716b;font-size:.76rem;display:block;margin-top:2px}
 .var-chip{display:inline-block;background:#fdf3e3;color:#8a5a00;font-weight:700;font-size:.72rem;border-radius:999px;padding:2px 8px;margin-top:3px}.auto-badge{display:inline-block;background:#e7f4ec;color:#146c3c;font-weight:750;font-size:.72rem;border-radius:999px;padding:2px 8px;margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){.btn-sugerir{animation:none}}
+
+/* «No sé qué regalar» estirado hasta abajo y más abierto: el panel
+   ocupa el alto visible, respira en vertical y el botón de sugerir
+   queda abajo, en la zona del pulgar. */
+.random{min-height:calc(100dvh - 188px);display:flex;flex-direction:column;padding:24px 16px 28px}
+.paso1{flex:1;gap:12px}
+.paso-tit{margin:22px 2px 6px;font-size:.86rem}
+.paso-tit:first-child{margin-top:4px}
+.rango{padding:10px 14px 6px}
+.rdisp{text-align:center;margin:8px 0 2px}
+.btn-sugerir{margin-top:auto;min-height:66px;font-size:1.12rem;border-radius:18px}
+@media(min-width:900px){.random{min-height:calc(100dvh - 270px)}}
+/* Categorías como tarjetas vistosas con color e icono propios,
+   menos minimalistas, en «No sé qué regalar» y en Chollos. */
+.intereses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;border-top:0;padding:0;margin:4px 0}
+#intereses{padding:0}
+.intereses-chollos{padding:12px}
+.intereses button{min-height:58px;padding:8px 6px;border-radius:16px;font-size:.82rem;font-weight:750;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1.5px solid transparent;box-shadow:0 3px 10px rgba(32,32,30,.09);transition:transform .12s ease,box-shadow .15s ease}
+.intereses button .cat-ico{font-size:1.25rem;line-height:1}
+.intereses button:active{transform:scale(.96)}
+.intereses button.int-todos{background:linear-gradient(135deg,#20201e,#4a4540);color:#fff}
+.intereses button.int-deportista{background:linear-gradient(135deg,#dcfce7,#86efac);color:#14532d}
+.intereses button.int-friki{background:linear-gradient(135deg,#ede9fe,#c4b5fd);color:#4c1d95}
+.intereses button.int-motor{background:linear-gradient(135deg,#ffedd5,#fdba74);color:#7c2d12}
+.intereses button.int-musica{background:linear-gradient(135deg,#fce7f3,#f9a8d4);color:#831843}
+.intereses button.int-cocina{background:linear-gradient(135deg,#fef3c7,#fcd34d);color:#78350f}
+.intereses button.int-lectura{background:linear-gradient(135deg,#dbeafe,#93c5fd);color:#1e3a8a}
+.intereses button.int-gaming{background:linear-gradient(135deg,#e0e7ff,#a5b4fc);color:#312e81}
+.intereses button.int-belleza{background:linear-gradient(135deg,#ffe4e6,#fda4af);color:#881337}
+.intereses button.int-hogar{background:linear-gradient(135deg,#ccfbf1,#5eead4);color:#134e4a}
+.intereses button.int-tech{background:linear-gradient(135deg,#e0f2fe,#7dd3fc);color:#0c4a6e}
+.intereses button.int-ropa{background:linear-gradient(135deg,#fae8ff,#e879f9);color:#701a75}
+.intereses button.on{outline:3px solid #20201e;outline-offset:1px;transform:scale(1.02);box-shadow:0 6px 16px rgba(32,32,30,.20);filter:saturate(1.18)}
+.fcuenta{grid-column:1/-1;text-align:center}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
 </header>
@@ -1184,21 +1252,22 @@ function pintaIntereses(){
 const c=document.getElementById(id);if(!c)return;c.innerHTML='';
 /* «Todos» visible y activo por defecto: sin tag elegido, manda él */
 const bt=document.createElement('button');
-bt.textContent=T[lang].todos;
+bt.innerHTML='<span class="cat-ico">✨</span><span>'+T[lang].todos+'</span>';
 bt.setAttribute('aria-pressed',!interesesSel.size);
-if(!interesesSel.size)bt.className='on';
+bt.className='int-todos'+(!interesesSel.size?' on':'');
 bt.onclick=()=>{interesesSel.clear();pintaIntereses();pinta(true);pintaPresupuesto();precargaDia()};
 c.appendChild(bt);
 interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{
 const b=document.createElement('button');
-b.textContent=T[lang].intereses[i]||i;
+b.innerHTML='<span class="cat-ico">'+({deportista:'🏃',friki:'👾',motor:'🚗',musica:'🎵',cocina:'🍳',lectura:'📚',gaming:'🎮',belleza:'💄',hogar:'🏠',tech:'📱',ropa:'👕'}[i]||'🎁')+'</span><span>'+(T[lang].intereses[i]||i)+'</span>';
 b.setAttribute('aria-pressed',interesesSel.has(i));
-if(interesesSel.has(i))b.className='on';
+b.className='int-'+i+(interesesSel.has(i)?' on':'');
 b.onclick=()=>{if(interesesSel.has(i))interesesSel.delete(i);else interesesSel.add(i);pintaIntereses();pinta(true);pintaPresupuesto();precargaDia()};
 c.appendChild(b)});
 const n=document.createElement('span');n.className='fcuenta';c.appendChild(n)})}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function claseTienda(t){return t==='Amazon'?'ver-amazon':t==='AliExpress'?'ver-aliexpress':t==='PcComponentes'?'ver-pccomponentes':''}
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
 function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
 /* Rebaja visible: frente al anterior, contando el cupón si aplica,
@@ -1221,7 +1290,7 @@ if(o.pa)return `<span class="precio-antes">${fmt(o.pa)}</span><span class="preci
 if(conCupon)return `<span class="precio-antes">${fmt(o.p)}</span><span class="precio bueno">${fmt(final)}</span>`;
 return `<span class="precio">${fmt(o.p)}</span>`}
 function cuponBadgeHtml(o){if(!cuponesVigentes||o.t!=='AliExpress'||!cupones.some(c=>o.p>=c[3]))return'';return `<span class="badge-cupon">${esc(T[lang].cuponBadge)}</span>`}
-function tarjetaHtml(o,etiqueta){return `<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div>${etiqueta?`<span class="var-chip">${esc(etiqueta)}</span>`:""}<div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`}
+function tarjetaHtml(o,etiqueta){return `<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div>${etiqueta?`<span class="var-chip">${esc(etiqueta)}</span>`:""}<div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver ${claseTienda(o.t)}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`}
 const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 /* Buscar: una sola lista integrada, solo AliExpress, Amazon y
    PcComponentes, sin botón externo. Amazon y PcComponentes salen del
@@ -1583,7 +1652,7 @@ const esChollo=esDia||['minimo','iguala','chollazo'].includes(o.b)||dtoDia>=30;
 const banner=esChollo?`<div class="r-chollo">${esc(esDia?'★ '+T[lang].diaBadge:T[lang].chollo)}${dtoDia?'<span class="r-dto">−'+dtoDia+'%</span>':''}</div>`:(dtoDia>=10?`<div class="r-chollo suave">${esc(T[lang].buenPrecio)}<span class="r-dto">−${dtoDia}%</span></div>`:'');
 const rv=rebajaVisible(o);
 const ahorro=rv&&rv.dto>=5?`<div class="r-ahorro"><span>${esc(T[lang].antes)} <s>${fmt(o.pa)}</s></span><span class="r-ahorro-dto">−${rv.dto}%</span><strong>${esc(T[lang].ahorras(fmt(rv.ahorro)))}</strong><span class="r-ahorro-origen">${esc(T[lang].ahorroOrigen)}</span></div>`:'';
-return `<div class="rslide">${banner}<article class="rcard"><div class="rtop"><div class="rfoto">${esDia?'':badgeHtml(o)}${cuponBadgeHtml(o)}${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila">${precioHtml(o)}</div>${ahorro}${rv?'':histHtml(o)}</div></div>${cuponHtml(o)}<div class="racciones"><a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article></div>`}
+return `<div class="rslide">${banner}<article class="rcard"><div class="rtop"><div class="rfoto">${esDia?'':badgeHtml(o)}${cuponBadgeHtml(o)}${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="rinfo"><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div><div class="fila">${precioHtml(o)}</div>${ahorro}${rv?'':histHtml(o)}</div></div>${cuponHtml(o)}<div class="racciones"><a class="ver ${claseTienda(o.t)}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></div></article></div>`}
 function pintaRandomLista(indice,crece,automatico){pintaPestanas();const r=document.getElementById('rres');
 indiceActualRandom=Math.min(listaRandom.length-1,Math.max(0,indice||0));
 regaloRandom=listaRandom[indiceActualRandom]||null;
