@@ -1114,19 +1114,17 @@ function desbloqueaAuto(){}
 function reiniciaAuto(){pintaAuto()}
 /* Al deslizar, la tarjeta centrada manda: contador, progreso,
    realce de la activa y un toque háptico suave al encajar otra. */
-/* Aviso superpuesto «Desliza →»: parpadea unos segundos al abrir
-   las sugerencias (solo se ve una tarjeta, nada asoma) y se va
-   solo, o en cuanto el dedo toca/desliza el carrusel. No bloquea
-   el gesto: pointer-events:none en CSS. */
-let avisoDeslizaTimer=null;
-function ocultaAvisoDesliza(){clearTimeout(avisoDeslizaTimer);avisoDeslizaTimer=null;
+/* Aviso superpuesto «Desliza →»: parpadea al abrir las
+   sugerencias (solo se ve una tarjeta, nada asoma) y NO se quita
+   solo ni al tocar: se queda hasta deslizar por primera vez
+   (scroll del carrusel, ver abajo) o salir con «← Cambiar».
+   No bloquea el gesto: pointer-events:none en CSS. */
+function ocultaAvisoDesliza(){
 const a=document.getElementById('r-desliza-aviso');if(a)a.hidden=true}
 function muestraAvisoDesliza(){const a=document.getElementById('r-desliza-aviso');
 if(!a||listaRandom.length<2){ocultaAvisoDesliza();return}
 document.getElementById('r-desliza-aviso-txt').textContent=T[lang].deslizaCorto;
-a.hidden=false;clearTimeout(avisoDeslizaTimer);
-avisoDeslizaTimer=setTimeout(ocultaAvisoDesliza,3400)}
-document.getElementById('rres').addEventListener('pointerdown',ocultaAvisoDesliza,{passive:true});
+a.hidden=false}
 /* Difuminado smooth al deslizar: la tarjeta centrada queda nítida
    y a tamaño completo; al alejarse del centro se difumina, baja su
    opacidad y encoge un pelín, de forma continua con el dedo. Solo

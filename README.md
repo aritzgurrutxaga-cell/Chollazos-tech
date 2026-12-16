@@ -28,8 +28,8 @@ y una fila de ahorro clara: precio anterior tachado, % de descuento
 y euros que se ahorran, con el origen del descuento explicado. No
 avanza automáticamente: se pasa deslizando en horizontal, con una
 sola tarjeta visible (la siguiente no asoma, para que no parezca un
-scroll infinito) y un aviso superpuesto «Desliza →» parpadeando unos
-segundos al abrir las sugerencias, que se va solo o al primer toque.
+scroll infinito) y un aviso superpuesto «Desliza →» parpadeando al
+abrir las sugerencias, que no se quita hasta deslizar por primera vez.
 Bajo el carrusel no hay mensaje de deslizar, solo la barra de
 progreso.
 Al deslizar, la tarjeta centrada queda nítida y las que se alejan
