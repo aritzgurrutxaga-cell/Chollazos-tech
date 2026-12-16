@@ -1178,7 +1178,7 @@ body.paso2 .rcontrol{min-height:40px}
    menos minimalistas, en «No sé qué regalar» y en Chollos. */
 .intereses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border-top:0;padding:0;margin:4px 0}
 #intereses{padding:0}
-.intereses-chollos{padding:12px}
+.intereses-chollos{padding:10px}
 .intereses button{min-height:50px;padding:8px 6px;border-radius:16px;font-size:.82rem;font-weight:750;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1.5px solid transparent;box-shadow:0 3px 10px rgba(32,32,30,.09);transition:transform .12s ease,box-shadow .15s ease}
 .intereses button .cat-ico{font-size:1.25rem;line-height:1}
 .intereses button:active{transform:scale(.96)}
@@ -1196,20 +1196,20 @@ body.paso2 .rcontrol{min-height:40px}
 .intereses button.int-ropa{background:linear-gradient(135deg,#fae8ff,#e879f9);color:#701a75}
 .intereses button.on{outline:3px solid #20201e;outline-offset:1px;transform:scale(1.02);box-shadow:0 6px 16px rgba(32,32,30,.20);filter:saturate(1.18)}
 .fcuenta{grid-column:1/-1;text-align:center}
-/* «No sé qué regalar» más compacto y minimalista: filtros en 4
-   columnas con icono pequeño y sin sombra, panel sin estirar, para
-   que «Sugerir regalos» quede arriba y visible sin scroll en móvil.
-   Solo este panel; Chollos conserva las tarjetas vistosas. */
+/* Filtros compactos y minimalistas en «No sé qué regalar» y en
+   Chollos: 4 columnas con icono pequeño y sin sombra. En el primero,
+   además, panel sin estirar para que «Sugerir regalos» quede arriba
+   y visible sin scroll en móvil. */
 .random{min-height:0;padding:14px 12px 16px}
 .paso1{flex:none;gap:5px}
 .paso-tit{margin:10px 2px 2px;font-size:.78rem}
 .paso-tit:first-child{margin-top:2px}
 .rango{padding:4px 12px 0}
 .rdisp{margin:5px 0 1px}
-#panel-random .intereses{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:3px 0}
-#panel-random .intereses button{min-height:42px;padding:5px 3px;border-radius:13px;font-size:.72rem;font-weight:700;gap:2px;border:1px solid rgba(32,32,30,.08);box-shadow:none}
-#panel-random .intereses button .cat-ico{font-size:.95rem}
-#panel-random .intereses button.on{outline-width:2px;transform:none;box-shadow:0 3px 9px rgba(32,32,30,.18)}
+#panel-random .intereses,#panel-chollos .intereses{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:3px 0}
+#panel-random .intereses button,#panel-chollos .intereses button{min-height:42px;padding:5px 3px;border-radius:13px;font-size:.72rem;font-weight:700;gap:2px;border:1px solid rgba(32,32,30,.08);box-shadow:none}
+#panel-random .intereses button .cat-ico,#panel-chollos .intereses button .cat-ico{font-size:.95rem}
+#panel-random .intereses button.on,#panel-chollos .intereses button.on{outline-width:2px;transform:none;box-shadow:0 3px 9px rgba(32,32,30,.18)}
 .btn-sugerir{margin-top:10px;min-height:54px;font-size:1rem}
 .btn-sugerir .sug-ico{width:26px;height:26px;font-size:.9rem}
 .paso-nota{margin:3px 0 0}
