@@ -1545,11 +1545,10 @@ body.paso2 .rres-wrap .rres{flex:1;min-height:0}
 /* Títulos de paso 1 y 2: lettering editorial bien visible —
    serif grande y oscura en caja normal (no versalita gris),
    número pequeño en rojo y línea fina. */
-.paso-tit{display:flex;align-items:baseline;gap:10px;font-size:0;line-height:1.15;margin:14px 2px 6px}
+.paso-tit{display:block;font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6f6c66;line-height:1.15;margin:13px 2px 3px}
 .paso-tit:first-child{margin-top:4px}
-.paso-tit b{flex:none;font-family:Georgia,'Times New Roman',serif;font-size:.95rem;font-weight:700;font-style:italic;color:#a52a24;letter-spacing:0}
-.paso-tit span{font-family:Georgia,'Times New Roman',serif;font-size:1.22rem;font-weight:600;letter-spacing:.005em;text-transform:none;color:#1d1c1a;white-space:nowrap}
-.paso-tit::after{content:'';flex:1;height:1px;align-self:center;background:linear-gradient(90deg,#cfc8ba,transparent)}
+.paso-tit b{color:#a52a24}
+.paso-tit span{font-size:.78rem}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
 </header>
