@@ -2402,6 +2402,12 @@ def fusiona_catalogo(actuales, previas):
             if (limpia_o.get("t") != "AliExpress"
                     or anfitrion == urllib.parse.urlparse(BASE).netloc):
                 limpia_o["pr"] = 1
+        if limpia_o.get("pr") == 1 and not limpia_o.get("fh") \
+                and limpia_o.get("f"):
+            # Acumuladas anteriores al campo fh: en la fuente
+            # habitual f ya era la fecha de publicación (solo día),
+            # así que se deja explícita en fh para todo el catálogo.
+            limpia_o["fh"] = limpia_o["f"]
         acumuladas.append(limpia_o)
     acumuladas.sort(key=lambda o: o.get("f") or "", reverse=True)
     total = (actuales + acumuladas)[:CATALOGO_MAX]
