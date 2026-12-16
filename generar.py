@@ -1083,7 +1083,19 @@ body.paso2 .r-chollo{padding:4px 9px;font-size:.76rem}
 body.paso2 .fs a.ver{min-height:40px}
 body.paso2 .rcontrol{min-height:40px}
 }
+.buscar-wrap{position:relative}
 .buscar-caja{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #d8d5cd;border-radius:16px;padding:0 14px;min-height:56px;box-shadow:0 4px 14px rgba(32,32,30,.06)}
+.buscar-dropdown{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #d8d5cd;border-radius:16px;box-shadow:0 18px 44px rgba(32,32,30,.22);overflow:hidden;max-height:min(62vh,480px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.buscar-dropdown[hidden]{display:none}
+.dd-tit{display:block;font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8b8882;padding:12px 16px 5px}
+.dd-op{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;border:0;border-top:1px solid #f0eee8;background:#fff;padding:12px 16px;font-family:inherit;font-size:.95rem;color:#20201e;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dd-op:first-of-type{border-top:0}
+.dd-op .dd-ico{flex:none;color:#8b8882;font-size:.9rem}
+.dd-op .dd-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-op .dd-sub{display:block;font-size:.78rem;color:#73716b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.dd-op .dd-precio{flex:none;font-weight:800}
+.dd-op.activa,.dd-op:hover{background:#faf6f2}
+.dd-op.activa .dd-ico{color:#a52a24}
 .buscar-caja:focus-within{border-color:#20201e}
 .buscar-ico{font-size:1.05rem;color:#6f6c66}
 #buscar-input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:1rem;color:#20201e}
@@ -1149,8 +1161,8 @@ body.paso2 .rcontrol{min-height:40px}
 <div class="grid" id="grid"></div>
 </section>
 <section id="panel-buscar" role="tabpanel" aria-labelledby="tab-buscar" hidden>
-<form class="buscar-caja" onsubmit="return buscaAuto(event)"><span class="buscar-ico" aria-hidden="true">🔍</span><input id="buscar-input" type="search" autocomplete="off" enterkeyhint="search" oninput="pintaBuscar()"><button type="button" id="buscar-limpiar" aria-label="Limpiar" hidden onclick="limpiaBuscar()">✕</button></form>
-<div class="buscar-variantes" id="buscar-variantes" hidden></div>
+<div class="buscar-wrap"><form class="buscar-caja" onsubmit="return buscaAuto(event)"><span class="buscar-ico" aria-hidden="true">🔍</span><input id="buscar-input" type="search" role="combobox" aria-expanded="false" aria-controls="buscar-dropdown" aria-autocomplete="list" autocomplete="off" enterkeyhint="search" oninput="pintaBuscar()" onfocus="abreDropdown()" onkeydown="teclaDropdown(event)" onblur="cierraDropdown()"><button type="button" id="buscar-limpiar" aria-label="Limpiar" hidden onclick="limpiaBuscar()">✕</button></form>
+<div class="buscar-dropdown" id="buscar-dropdown" role="listbox" hidden></div></div>
 <p class="buscar-nota" id="buscar-nota"></p>
 <div id="buscar-resultados" aria-live="polite"></div>
 </section>
@@ -1162,8 +1174,8 @@ const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t));
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',buscarTit:'Buscar',buscarPh:'Producto concreto: iPhone 16, LEGO 75331…',buscarNota:'Buscamos en AliExpress, Amazon y PcComponentes, todo junto y ordenado por precio. El precio final, con envío, es el de cada tienda.',buscarAutoTit:'Resultados',buscarMejor:'Mejor precio',buscarEnvioGratis:'envío gratis',buscarEnvio:x=>'envío '+x,buscarEnvioNo:'envío sin indicar',buscarTotal:'total',buscarRes:n=>n+(n===1?' resultado':' resultados'),buscarVacio:'Sin resultados para ese producto',buscarVacioSub:'Prueba con otro nombre o elige una variante.',buscarCargando:'Buscando en AliExpress…',buscarSugerencias:'Para empezar, prueba con:',buscarVariantes:'Variantes',varianteDistinta:v=>'Variante distinta: '+v,sinExacta:'Sin coincidencia exacta; se muestran variantes cercanas.',accesorio:'Accesorio',soloAccesorios:'No encontramos el producto principal; estos son accesorios para él.',codigoAli:(c,dto)=>'Código −'+dto+' €: '+c,buscarEnTienda:(q,t)=>'Buscar «'+q+'» en '+t,diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',verMas:n=>'Ver más ('+n+' restantes)',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',buscarTit:'Bilatu',buscarPh:'Produktu zehatza: iPhone 16, LEGO 75331…',buscarNota:'AliExpress, Amazon eta PcComponentesen bilatzen dugu, dena elkarrekin eta prezioaren arabera ordenatuta. Azken prezioa, bidalketarekin, denda bakoitzekoa da.',buscarAutoTit:'Emaitzak',buscarMejor:'Preziorik onena',buscarEnvioGratis:'bidalketa doan',buscarEnvio:x=>'bidalketa '+x,buscarEnvioNo:'bidalketa adierazi gabe',buscarTotal:'guztira',buscarRes:n=>n+' emaitza',buscarVacio:'Ez dago emaitzarik produktu horretarako',buscarVacioSub:'Probatu beste izen batekin edo aukeratu aldaera bat.',buscarCargando:'AliExpressen bilatzen…',buscarSugerencias:'Hasteko, probatu:',buscarVariantes:'Aldaerak',varianteDistinta:v=>'Beste aldaera: '+v,sinExacta:'Ez dago bat-etortze zehatzik; hurbileko aldaerak erakusten dira.',accesorio:'Osagarria',soloAccesorios:'Ez dugu produktu nagusia aurkitu; hauek harentzako osagarriak dira.',codigoAli:(c,dto)=>'Kodea −'+dto+' €: '+c,buscarEnTienda:(q,t)=>'Bilatu «'+q+'» '+t+'(e)n',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',verMas:n=>'Ikusi gehiago ('+n+' geratzen dira)',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',buscarTit:'Buscar',buscarPh:'Producto concreto: iPhone 16, LEGO 75331…',buscarNota:'Buscamos en AliExpress, Amazon y PcComponentes, todo junto y ordenado por precio. El precio final, con envío, es el de cada tienda.',buscarAutoTit:'Resultados',buscarMejor:'Mejor precio',buscarEnvioGratis:'envío gratis',buscarEnvio:x=>'envío '+x,buscarEnvioNo:'envío sin indicar',buscarTotal:'total',buscarRes:n=>n+(n===1?' resultado':' resultados'),buscarVacio:'Sin resultados para ese producto',buscarVacioSub:'Prueba con otro nombre o elige una variante.',buscarCargando:'Buscando en AliExpress…',buscarSugerencias:'Para empezar, prueba con:',buscarVariantes:'Variantes',buscarSugTit:'Sugerencias',buscarProdTit:'Productos',varianteDistinta:v=>'Variante distinta: '+v,sinExacta:'Sin coincidencia exacta; se muestran variantes cercanas.',accesorio:'Accesorio',soloAccesorios:'No encontramos el producto principal; estos son accesorios para él.',codigoAli:(c,dto)=>'Código −'+dto+' €: '+c,buscarEnTienda:(q,t)=>'Buscar «'+q+'» en '+t,diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',verMas:n=>'Ver más ('+n+' restantes)',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',buscarTit:'Bilatu',buscarPh:'Produktu zehatza: iPhone 16, LEGO 75331…',buscarNota:'AliExpress, Amazon eta PcComponentesen bilatzen dugu, dena elkarrekin eta prezioaren arabera ordenatuta. Azken prezioa, bidalketarekin, denda bakoitzekoa da.',buscarAutoTit:'Emaitzak',buscarMejor:'Preziorik onena',buscarEnvioGratis:'bidalketa doan',buscarEnvio:x=>'bidalketa '+x,buscarEnvioNo:'bidalketa adierazi gabe',buscarTotal:'guztira',buscarRes:n=>n+' emaitza',buscarVacio:'Ez dago emaitzarik produktu horretarako',buscarVacioSub:'Probatu beste izen batekin edo aukeratu aldaera bat.',buscarCargando:'AliExpressen bilatzen…',buscarSugerencias:'Hasteko, probatu:',buscarVariantes:'Aldaerak',buscarSugTit:'Iradokizunak',buscarProdTit:'Produktuak',varianteDistinta:v=>'Beste aldaera: '+v,sinExacta:'Ez dago bat-etortze zehatzik; hurbileko aldaerak erakusten dira.',accesorio:'Osagarria',soloAccesorios:'Ez dugu produktu nagusia aurkitu; hauek harentzako osagarriak dira.',codigoAli:(c,dto)=>'Kodea −'+dto+' €: '+c,buscarEnTienda:(q,t)=>'Bilatu «'+q+'» '+t+'(e)n',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',verMas:n=>'Ikusi gehiago ('+n+' geratzen dira)',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -1220,8 +1232,8 @@ const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036
    exacta de variante y precio. Sin comparadores ni apartados. */
 const BUSCAR_API='https://merkemerke-buscar.aritzgurrutxaga.workers.dev/';
 let buscarSeq=0,buscarTimer=null,buscarRemotoQ='',buscarRemotos=[];
-function buscaAuto(e){e.preventDefault();pintaBuscar();document.getElementById('buscar-input').blur();return false}
-function ponBusqueda(q){const inp=document.getElementById('buscar-input');inp.value=q;pintaBuscar();inp.blur()}
+function buscaAuto(e){e.preventDefault();ocultaDropdown();document.getElementById('buscar-input').blur();pintaBuscar();ocultaDropdown();return false}
+function ponBusqueda(q){const inp=document.getElementById('buscar-input');inp.value=q;ocultaDropdown();inp.blur();pintaBuscar();ocultaDropdown()}
 /* Coincidencia exacta de variante: si buscas «redmi note 17», un
    «Pro+» no es el mismo producto: va después y etiquetado. */
 function varianteInfo(q,nombre){
@@ -1366,9 +1378,9 @@ if(sig&&sig.length>=2&&!stop.has(sig)&&!/^\d+$/.test(sig))
 suma(sig.charAt(0).toUpperCase()+sig.slice(1),4)}}});
 return[...cuenta.values()].sort((a,b)=>b.c-a.c).map(x=>x.v)}
 function pintaVariantes(q,nombresAuto){
-const caja=document.getElementById('buscar-variantes');if(!caja)return;
+const caja=document.getElementById('buscar-dropdown');if(!caja)return;
 const crudo=(q||'').trim();
-if(crudo.length<3){caja.hidden=true;caja.innerHTML='';return}
+if(crudo.length<2){ocultaDropdown();return}
 const base=baseBonita(crudo);const nq=normaliza(crudo);
 const propios=ofertas.filter(o=>nq.split(/\s+/).every(t=>normaliza(o.n).includes(t))&&!esAccesorio(o.n,q,o.p)).map(o=>o.n);
 const sufijos=[...variantesConocidas(crudo),
@@ -1396,18 +1408,55 @@ cand=base+' '+resto.join(' ')}
 const k=normaliza(cand);
 if(vistas.has(k)||k===nq)continue;
 vistas.add(k);lista.push(cand);if(lista.length>=6)break}
-if(!lista.length){caja.hidden=true;caja.innerHTML='';return}
-caja.hidden=false;
-caja.innerHTML='<span class="var-tit">'+esc(T[lang].buscarVariantes)+'</span><div class="var-lista" role="group" aria-label="'+esc(T[lang].buscarVariantes)+'">'+
-lista.map(x=>'<button type="button" data-var="'+esc(x)+'">🔍 '+esc(x)+'</button>').join('')+'</div>';
-caja.querySelectorAll('button[data-var]').forEach(b=>b.onclick=()=>ponBusqueda(b.getAttribute('data-var')))}
-
+/* Desplegable de sugerencias según se escribe: primero búsquedas
+   (variantes y completados), luego productos reales del catálogo y
+   de AliExpress en directo que coinciden. El cliente elige una y
+   se busca eso; flechas + Enter también valen. */
+const completados=['iPhone 17','iPhone 17 Pro','iPhone 16','Samsung Galaxy S25','Redmi Note 17','auriculares','auriculares Sony','smartwatch','silla gaming','airfryer','freidora de aire','LEGO','Roborock','PS5','Nintendo Switch 2','iPad','MacBook Air','AirPods Pro','Dyson','cafetera','aspirador','patinete eléctrico','tablet','portátil','monitor','teclado','ratón','altavoz bluetooth','cámara','dron','zapatillas','mochila','reloj inteligente']
+.filter(x=>normaliza(x).includes(nq)&&normaliza(x)!==nq);
+const busquedas=[...new Set([...(crudo.length>=3?lista:[]),...completados])].slice(0,7);
+const terminos=nq.split(/\s+/).filter(Boolean);
+const remotosProd=(typeof buscarRemotos!=='undefined'&&buscarRemotoQ===nq?buscarRemotos:[]);
+const vistosP=new Set();const productos=[];
+for(const o of [...remotosProd,...ofertas]){
+if(productos.length>=5)break;
+if(!TIENDAS_OK.includes(o.t))continue;
+if(!terminos.every(t=>normaliza(o.n).includes(t)))continue;
+if(esAccesorio(o.n,crudo,precioEfectivo(o)))continue;
+const k=normaliza(o.n).slice(0,45);if(vistosP.has(k))continue;vistosP.add(k);
+productos.push(o)}
+productos.sort((a,b)=>precioEfectivo(a)-precioEfectivo(b));
+if(!busquedas.length&&!productos.length){ocultaDropdown();return}
+if(document.activeElement!==document.getElementById('buscar-input')){ocultaDropdown();return}
+let html='';
+if(busquedas.length)html+='<span class="dd-tit">'+esc(T[lang].buscarSugTit)+'</span>'+
+busquedas.map(x=>'<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(x)+'"><span class="dd-ico">🔍</span><span class="dd-txt">'+esc(x)+'</span></button>').join('');
+if(productos.length)html+='<span class="dd-tit">'+esc(T[lang].buscarProdTit)+'</span>'+
+productos.map(o=>'<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(nombreCorto(o.n))+'"><span class="dd-ico">📦</span><span class="dd-txt">'+esc(o.n)+'<span class="dd-sub">'+esc(o.t)+'</span></span><span class="dd-precio">'+esc(fmt(precioEfectivo(o)))+'</span></button>').join('');
+caja.innerHTML=html;caja.hidden=false;ddActiva=-1;
+document.getElementById('buscar-input').setAttribute('aria-expanded','true');
+caja.querySelectorAll('button[data-q]').forEach(b=>{
+b.addEventListener('pointerdown',e=>{e.preventDefault();ponBusqueda(b.getAttribute('data-q'))})})}
+let ddActiva=-1;
+function nombreCorto(n){return (n||'').replace(/\([^)]*\)/g,' ').replace(/[,|–—-].*$/,'').trim().split(/\s+/).slice(0,7).join(' ')}
+function ocultaDropdown(){const caja=document.getElementById('buscar-dropdown');if(caja){caja.hidden=true;caja.innerHTML=''}ddActiva=-1;const inp=document.getElementById('buscar-input');if(inp)inp.setAttribute('aria-expanded','false')}
+function cierraDropdown(){setTimeout(ocultaDropdown,120)}
+function abreDropdown(){const inp=document.getElementById('buscar-input');if(inp&&inp.value.trim().length>=2)pintaVariantes(inp.value.trim())}
+function teclaDropdown(e){const caja=document.getElementById('buscar-dropdown');
+if(e.key==='Escape'){ocultaDropdown();return}
+if(!caja||caja.hidden)return;
+const ops=[...caja.querySelectorAll('button[data-q]')];if(!ops.length)return;
+if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
+ddActiva=e.key==='ArrowDown'?Math.min(ddActiva+1,ops.length-1):Math.max(ddActiva-1,0);
+ops.forEach((o,i)=>{o.classList.toggle('activa',i===ddActiva);o.setAttribute('aria-selected',i===ddActiva?'true':'false')});
+if(ops[ddActiva])ops[ddActiva].scrollIntoView({block:'nearest'})}
+else if(e.key==='Enter'&&ddActiva>=0&&ops[ddActiva]){e.preventDefault();ponBusqueda(ops[ddActiva].getAttribute('data-q'))}}
 function pintaBuscar(){const inp=document.getElementById('buscar-input');if(!inp)return;
 const crudo=inp.value.trim();const q=normaliza(crudo);const terminos=q.split(/\s+/).filter(Boolean);
 document.getElementById('buscar-limpiar').hidden=!q;
 const caja=document.getElementById('buscar-resultados');if(!caja)return;
 if(!terminos.length){pintaVariantes('');caja.innerHTML='<div class="buscar-sug">'+['iPhone 16','LEGO','airfryer','auriculares Sony','Roborock'].map(x=>`<button type="button" onclick="ponBusqueda('${x}')">${x}</button>`).join('')+'</div>';return}
-pintaVariantes(crudo);
+pintaVariantes(crudo,buscarRemotoQ===q?buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n):[]);
 const catalogo=ofertas.filter(o=>TIENDAS_OK.includes(o.t)).filter(o=>{
 const todo=normaliza(o.n)+' '+normaliza(o.t)+' '+normaliza(o.c)+' '+normaliza((o.tg||[]).join(' '));
 return terminos.every(t=>todo.includes(t))});

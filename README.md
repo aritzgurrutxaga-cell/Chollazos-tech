@@ -101,11 +101,13 @@ buscar el producto directamente en AliExpress, Amazon o
 PcComponentes. Sin precios inventados: el final, con envío, es el
 de cada tienda.
 
-Según se escribe salen sugerencias de variantes pulsables
-(«iphone 17» → 256 GB, Pro, Pro Max…): variantes conocidas al
-instante para familias comunes y variantes reales extraídas de los
-nombres del catálogo. Al pulsar una, se rellena el buscador y se
-busca esa variante.
+Según se escribe se abre un desplegable de sugerencias bajo el
+buscador para que el cliente elija: primero búsquedas (variantes
+como «iphone 17» → 256 GB, Pro, Pro Max… y completados comunes) y
+debajo productos reales del catálogo y de AliExpress en directo que
+coinciden, con tienda y precio. Se elige con el dedo/ratón o con
+flechas + Enter; Esc o salir del buscador lo cierra. Al elegir, se
+rellena el buscador y se busca eso.
 
 AliExpress entra en el catálogo vía el workflow de arriba: la API de
 afiliación trae productos con enlace `promotion_link` al regenerar la
