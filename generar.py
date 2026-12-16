@@ -1316,10 +1316,10 @@ body.paso2 .rcontrol{min-height:40px}
 }
 .buscar-wrap{position:relative}
 .buscar-caja{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #d8d5cd;border-radius:16px;padding:0 14px;min-height:56px;box-shadow:0 4px 14px rgba(32,32,30,.06)}
-.buscar-dropdown{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #d8d5cd;border-radius:16px;box-shadow:0 18px 44px rgba(32,32,30,.22);overflow:hidden;max-height:min(62vh,480px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.buscar-dropdown{margin-top:8px;background:#fff;border:1px solid #d8d5cd;border-radius:16px;box-shadow:0 10px 30px rgba(32,32,30,.14);overflow-x:hidden;max-height:min(46dvh,420px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .buscar-dropdown[hidden]{display:none}
 .dd-tit{display:block;font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8b8882;padding:12px 16px 5px}
-.dd-op{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;border:0;border-top:1px solid #f0eee8;background:#fff;padding:12px 16px;font-family:inherit;font-size:.95rem;color:#20201e;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dd-op{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;border:0;border-top:1px solid #f0eee8;background:#fff;padding:12px 16px;font-family:inherit;font-size:.95rem;color:#20201e;text-align:left;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;min-height:52px}
 .dd-op:first-of-type{border-top:0}
 .dd-op .dd-ico{flex:none;color:#8b8882;font-size:.9rem}
 .dd-op .dd-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1345,7 +1345,7 @@ body.paso2 .rcontrol{min-height:40px}
 .var-lista button:focus-visible{outline:3px solid rgba(165,42,36,.45);outline-offset:2px}
 .auto-estado{color:#73716b;font-size:.9rem;margin:14px 2px 0}
 .buscar-cab{display:flex;align-items:baseline;gap:8px;margin:16px 2px 0}.buscar-cab h2{font-size:1.02rem}.auto-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.auto-fila{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:10px 12px;text-decoration:none;color:#20201e;box-shadow:0 2px 8px rgba(32,32,30,.04)}
+.auto-fila{display:flex;gap:12px;align-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:10px 12px;text-decoration:none;color:#20201e;box-shadow:0 2px 8px rgba(32,32,30,.04)}
 .auto-fila:active{transform:scale(.99)}
 .auto-fila.mejor{border-color:#1c7c43;box-shadow:0 0 0 1px #1c7c43 inset}
 .auto-foto{width:58px;height:58px;flex:none;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.3rem}
@@ -1441,7 +1441,7 @@ body.paso2 .rcontrol{min-height:40px}
 <div class="grid" id="grid"></div>
 </section>
 <section id="panel-buscar" role="tabpanel" aria-labelledby="tab-buscar" hidden>
-<div class="buscar-wrap"><form class="buscar-caja" onsubmit="return buscaAuto(event)"><span class="buscar-ico" aria-hidden="true">🔍</span><input id="buscar-input" type="search" role="combobox" aria-expanded="false" aria-controls="buscar-dropdown" aria-autocomplete="list" autocomplete="off" enterkeyhint="search" oninput="pintaBuscar()" onfocus="abreDropdown()" onkeydown="teclaDropdown(event)" onblur="cierraDropdown()"><button type="button" id="buscar-limpiar" aria-label="Limpiar" hidden onclick="limpiaBuscar()">✕</button></form>
+<div class="buscar-wrap"><form class="buscar-caja" onsubmit="return buscaAuto(event)"><span class="buscar-ico" aria-hidden="true">🔍</span><input id="buscar-input" type="search" role="combobox" aria-expanded="false" aria-controls="buscar-dropdown" aria-autocomplete="list" autocomplete="off" enterkeyhint="search" oninput="escribeBuscar()" onfocus="abreDropdown()" onkeydown="teclaDropdown(event)"><button type="button" id="buscar-limpiar" aria-label="Limpiar" hidden onclick="limpiaBuscar()">✕</button></form>
 <div class="buscar-dropdown" id="buscar-dropdown" role="listbox" hidden></div></div>
 <p class="buscar-nota" id="buscar-nota"></p>
 <div id="buscar-resultados" aria-live="polite"></div>
@@ -1515,8 +1515,11 @@ const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036
    exacta de variante y precio. Sin comparadores ni apartados. */
 const BUSCAR_API='https://merkemerke-buscar.aritzgurrutxaga.workers.dev/';
 let buscarSeq=0,buscarTimer=null,buscarRemotoQ='',buscarRemotos=[];
-function buscaAuto(e){e.preventDefault();ocultaDropdown();document.getElementById('buscar-input').blur();pintaBuscar();ocultaDropdown();return false}
-function ponBusqueda(q){const inp=document.getElementById('buscar-input');inp.value=q;ocultaDropdown();inp.blur();pintaBuscar();ocultaDropdown()}
+let ddPermitido=false,ddTocando=false,ddPendiente=null,ddUltimoScroll=0,resTocando=false,resPendiente=false;
+function escribeBuscar(){ddPermitido=true;pintaBuscar()}
+function cierraBusqueda(){ddPermitido=false;ddPendiente=null;ocultaDropdown();document.getElementById('buscar-input').blur();pintaBuscar();ocultaDropdown();requestAnimationFrame(()=>{const w=document.querySelector('.buscar-wrap');if(w)window.scrollTo({top:Math.max(0,w.getBoundingClientRect().top+window.scrollY-8),behavior:'smooth'})})}
+function buscaAuto(e){e.preventDefault();cierraBusqueda();return false}
+function ponBusqueda(q){document.getElementById('buscar-input').value=q;cierraBusqueda()}
 /* Coincidencia exacta de modelo/variante, general: el nombre del
    modelo es la secuencia de tokens buscada. Si el título mete otro
    token de modelo entre medias («Redmi 17 Pro» → «Redmi NOTE 17
@@ -1836,23 +1839,26 @@ const k=normaliza(o.n).slice(0,45);if(vistosP.has(k))continue;vistosP.add(k);
 productos.push(o)}
 productos.sort((a,b)=>(varianteInfo(crudo,b.n).exacta-varianteInfo(crudo,a.n).exacta)||(precioEfectivo(a)-precioEfectivo(b)));
 if(!busquedas.length&&!productos.length){ocultaDropdown();return}
-if(document.activeElement!==document.getElementById('buscar-input')){ocultaDropdown();return}
+if(!ddPermitido){ocultaDropdown();return}
 let html='';
 if(busquedas.length)html+='<span class="dd-tit">'+esc(T[lang].buscarSugTit)+'</span>'+
 busquedas.map(x=>'<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(x)+'"><span class="dd-ico">🔍</span><span class="dd-txt">'+esc(x)+'</span></button>').join('');
 if(productos.length)html+='<span class="dd-tit">'+esc(T[lang].buscarProdTit)+'</span>'+
 productos.map(o=>'<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(nombreCorto(o.n))+'"><span class="dd-txt">'+esc(o.n)+'<span class="dd-sub">'+esc(o.t)+'</span></span><span class="dd-precio">'+esc(fmt(precioEfectivo(o)))+'</span></button>').join('');
-caja.innerHTML=html;caja.hidden=false;ddActiva=-1;
+if(!caja.hidden&&caja.dataset.html===html)return;
+if(ddTocando){ddPendiente=()=>pintaVariantes(q,nombresAuto);return}
+const st=caja.scrollTop;caja.innerHTML=html;caja.dataset.html=html;caja.hidden=false;ddActiva=-1;caja.scrollTop=st;
 document.getElementById('buscar-input').setAttribute('aria-expanded','true');
 caja.querySelectorAll('button[data-q]').forEach(b=>{
-b.addEventListener('pointerdown',e=>{e.preventDefault();ponBusqueda(b.getAttribute('data-q'))})})}
+b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});
+b.addEventListener('click',()=>ponBusqueda(b.getAttribute('data-q')))})}
 let ddActiva=-1;
 function nombreCorto(n){return (n||'').replace(/\([^)]*\)/g,' ').replace(/[,|–—-].*$/,'').trim().split(/\s+/).slice(0,7).join(' ')}
-function ocultaDropdown(){const caja=document.getElementById('buscar-dropdown');if(caja){caja.hidden=true;caja.innerHTML=''}ddActiva=-1;const inp=document.getElementById('buscar-input');if(inp)inp.setAttribute('aria-expanded','false')}
+function ocultaDropdown(){const caja=document.getElementById('buscar-dropdown');if(caja){caja.hidden=true;caja.innerHTML='';caja.dataset.html=''}ddActiva=-1;const inp=document.getElementById('buscar-input');if(inp)inp.setAttribute('aria-expanded','false')}
 function cierraDropdown(){setTimeout(ocultaDropdown,120)}
-function abreDropdown(){const inp=document.getElementById('buscar-input');if(inp&&inp.value.trim().length>=2)pintaVariantes(inp.value.trim())}
+function abreDropdown(){const inp=document.getElementById('buscar-input');if(inp&&inp.value.trim().length>=2){ddPermitido=true;pintaVariantes(inp.value.trim())}}
 function teclaDropdown(e){const caja=document.getElementById('buscar-dropdown');
-if(e.key==='Escape'){ocultaDropdown();return}
+if(e.key==='Escape'){ddPermitido=false;ocultaDropdown();return}
 if(!caja||caja.hidden)return;
 const ops=[...caja.querySelectorAll('button[data-q]')];if(!ops.length)return;
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
@@ -1864,7 +1870,7 @@ function pintaBuscar(){const inp=document.getElementById('buscar-input');if(!inp
 const crudo=inp.value.trim();const q=normaliza(crudo);const terminos=q.split(/\s+/).filter(Boolean);
 document.getElementById('buscar-limpiar').hidden=!q;
 const caja=document.getElementById('buscar-resultados');if(!caja)return;
-if(!terminos.length){pintaVariantes('');caja.innerHTML='';return}
+if(!terminos.length){pintaVariantes('');caja.innerHTML='';caja.dataset.html='';return}
 pintaVariantes(crudo,buscarRemotoQ===q?buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n):[]);
 const catalogo=ofertas.filter(o=>TIENDAS_OK.includes(o.t)).filter(o=>{
 const todo=tokensModelo(o.n+' '+o.t+' '+o.c+' '+(o.m||'')+' '+(o.q||'')+' '+(o.tg||[]).join(' '));
@@ -1888,7 +1894,8 @@ const aviso=(cargando?'<p class="auto-estado">'+esc(T[lang].buscarCargando)+'</p
 :!res.length&&esModeloConcreto(crudo)?'<p class="auto-estado">'+esc(T[lang].sinExacta)+'</p>'
 :!mains.length&&unicos.length&&!quiereAccesorio(crudo)?'<p class="auto-estado">'+esc(T[lang].soloAccesorios)+'</p>':'');
 const vacio=res.length||cargando||esModeloConcreto(crudo)||(!mains.length&&unicos.length&&!quiereAccesorio(crudo))?'':'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>';
-caja.innerHTML=cab+aviso+'<div class="auto-lista">'+res.map((x,i)=>filaBuscarHtml(x.o,i,crudo)).join('')+'</div>'+vacio;
+const htmlRes=cab+aviso+'<div class="auto-lista">'+res.map((x,i)=>filaBuscarHtml(x.o,i,crudo)).join('')+'</div>'+vacio;
+if(htmlRes!==caja.dataset.html){if(resTocando&&caja.dataset.html){resPendiente=true}else{caja.innerHTML=htmlRes;caja.dataset.html=htmlRes}}
 if(cargando){const seq=++buscarSeq;clearTimeout(buscarTimer);
 buscarTimer=setTimeout(()=>{fetch(BUSCAR_API+'?q='+encodeURIComponent(crudo))
 .then(r=>r.ok?r.json():{resultados:[]}).then(d=>{
@@ -1896,7 +1903,13 @@ if(seq!==buscarSeq)return;
 buscarRemotoQ=q;buscarRemotos=(d.resultados||[]).filter(o=>TIENDAS_OK.includes(o.t));
 pintaVariantes(crudo,buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n));pintaBuscar()})
 .catch(()=>{if(seq!==buscarSeq)return;buscarRemotoQ=q;buscarRemotos=[];pintaBuscar()})},450)}}
-function limpiaBuscar(){const inp=document.getElementById('buscar-input');inp.value='';pintaBuscar();inp.focus()}
+function limpiaBuscar(){const inp=document.getElementById('buscar-input');inp.value='';ddPermitido=false;ocultaDropdown();pintaBuscar();inp.focus()}
+/* No repintar dropdown ni resultados mientras el dedo esta encima:
+   hacerlo reemplazaba el DOM bajo el toque, el click se perdia y
+   la lista saltaba/desaparecia al bajar. Se difiere a soltar. */
+function aplicaDdPendiente(){if(ddTocando||Date.now()-ddUltimoScroll<250){setTimeout(aplicaDdPendiente,250);return}if(ddPendiente){const f=ddPendiente;ddPendiente=null;f()}}
+(function(){const dd=document.getElementById('buscar-dropdown');if(dd){dd.addEventListener('pointerdown',()=>{ddTocando=true});const finDd=()=>{ddTocando=false;setTimeout(aplicaDdPendiente,300)};dd.addEventListener('pointerup',finDd);dd.addEventListener('pointercancel',finDd);dd.addEventListener('scroll',()=>{ddUltimoScroll=Date.now()},{passive:true})}
+const res=document.getElementById('buscar-resultados');if(res){res.addEventListener('pointerdown',()=>{resTocando=true});const finRes=()=>{resTocando=false;setTimeout(()=>{if(resPendiente&&!resTocando){resPendiente=false;pintaBuscar()}},400)};res.addEventListener('pointerup',finRes);res.addEventListener('pointercancel',finRes)}})();
 let visiblesChollos=60;
 function pinta(reset){
 if(reset)visiblesChollos=60;
@@ -2090,7 +2103,7 @@ pintaFsTit();
 document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('buscar-nota').textContent=t.buscarNota;document.getElementById('buscar-input').placeholder=t.buscarPh;pintaBuscar();pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
 pintaIntereses();pinta()}
 async function copiar(btn,codigo){bloqueaAuto('cupon',6000);try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const caja=btn.closest('.cupon-card');btn.textContent=T[lang].copiado;btn.classList.add('copiado');if(caja)caja.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado');if(caja)caja.classList.remove('copiado')},1800)}
-function ponPestana(p){if(p==='random'&&pestana==='random')return;if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';document.getElementById('panel-buscar').hidden=p!=='buscar';['random','chollos','buscar'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':p==='buscar'?'#buscar':'#random')}catch(e){}window.scrollTo(0,0)}
+function ponPestana(p){if(p==='random'&&pestana==='random')return;ddPermitido=false;ocultaDropdown();if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';document.getElementById('panel-buscar').hidden=p!=='buscar';['random','chollos','buscar'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':p==='buscar'?'#buscar':'#random')}catch(e){}window.scrollTo(0,0)}
 ponLang(lang);
 ponPestana(location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'buscar':'random');
 </script></body></html>
