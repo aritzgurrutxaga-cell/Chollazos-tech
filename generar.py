@@ -1719,10 +1719,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 function claseTienda(t){return t==='Amazon'?'ver-amazon':t==='AliExpress'?'ver-aliexpress':t==='PcComponentes'?'ver-pccomponentes':t==='MediaMarkt'?'ver-mediamarkt':t==='Zalando'?'ver-zalando':''}
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
 function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
-/* Fecha de la oferta en Chollos y sugerencias: «Publicado» con hora
-   en las de la fuente habitual (fh); en AliExpress API no hay fecha
-   de publicación, así que «Visto» con el día de recogida (f). */
-function fechaOfertaHtml(o){const iso=o.fh||o.f;if(!iso)return'';const hora=o.fh&&o.fh.length>10?o.fh.slice(11,16):'';const txt=(o.pr?T[lang].publicado:T[lang].visto)+' '+fechaCorta(iso.slice(0,10))+(hora&&hora!=='00:00'?' · '+hora:'');return '<div class="fecha-oferta">'+esc(txt)+'</div>'}
+/* Fecha de la oferta en Chollos y sugerencias, estilo «hace X»:
+   «Publicado hace 2 días» en las de la fuente habitual (fh); en
+   AliExpress API no hay fecha de publicación, así que «Visto» con
+   el día de recogida (f), sin inventar la hora. */
+function haceTxt(iso){const conHora=iso.length>10&&iso.slice(11,16)!=='00:00';const eu=lang==='eu';if(!conHora){const hoy=new Date();hoy.setHours(0,0,0,0);const dia=new Date(iso.slice(0,10)+'T00:00:00');const dias=Math.round((hoy-dia)/864e5);if(dias<=0)return eu?'gaur':'hoy';if(dias===1)return eu?'orain dela egun 1':'hace 1 día';return eu?'orain dela '+dias+' egun':'hace '+dias+' días'}const min=Math.max(0,Math.floor((Date.now()-new Date(iso))/6e4));if(min<1)return eu?'oraintxe':'ahora mismo';if(min<60)return eu?'orain dela '+min+(min===1?' minutu':' minutu'):'hace '+min+(min===1?' minuto':' minutos');const h=Math.floor(min/60);if(h<24)return eu?'orain dela '+h+(h===1?' ordu':' ordu'):'hace '+h+(h===1?' hora':' horas');const d=Math.floor(h/24);return eu?'orain dela '+d+(d===1?' egun':' egun'):'hace '+d+(d===1?' día':' días')}
+function fechaOfertaHtml(o){const iso=o.fh||o.f;if(!iso)return'';const txt=(o.pr?T[lang].publicado:T[lang].visto)+' '+haceTxt(iso);return '<div class="fecha-oferta">'+esc(txt)+'</div>'}
 /* Rebaja visible: frente al anterior, contando el cupón si aplica,
    para que banner, precio tachado y ahorro digan lo mismo. */
 const precioEfectivo=o=>{const c=cuponDe(o);return c&&c.aplica?Math.max(o.p-c.dto,0):o.p};
