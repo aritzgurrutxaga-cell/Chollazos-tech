@@ -31,6 +31,9 @@ scroll infinito) y un aviso superpuesto «Desliza →» parpadeando unos
 segundos al abrir las sugerencias, que se va solo o al primer toque.
 Bajo el carrusel no hay mensaje de deslizar, solo la barra de
 progreso.
+Al deslizar, la tarjeta centrada queda nítida y las que se alejan
+se difuminan, bajan de opacidad y encogen un pelín de forma
+continua (sin efecto con movimiento reducido).
 «← Cambiar» (o Esc) vuelve al paso 1. En móvil
 el paso 2 cabe de una vez en la pantalla, sin scroll de página: la
 foto se ajusta al alto visible y los controles quedan siempre a la
