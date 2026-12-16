@@ -1240,20 +1240,47 @@ if(capQ&&capN&&capQ!==capN)extras.push(capN+' GB');
 return{exacta:!extras.length,etiqueta:extras.length?T[lang].varianteDistinta(extras.join(' ')):''}}
 
 /* Intención: «funda iphone 16» busca fundas; «iphone 16» busca el
-   móvil, no accesorios. Accesorios al final y etiquetados. */
-const ACC_RE=/\b(fundas?|carcasas?|cases?|covers?|protector(?:es)?(?: de pantalla)?|cristal templado|screen protector|templado|cargador(?:es)?|chargers?|cables?|adaptador(?:es)?|adapters?|correas?|straps?|soportes?|holders?|mounts?|estuches?|bolsas?|mochilas?|repuestos?|recambios?|replacement|pegatinas?|skins?|laminas?|micas?|tarjeteros?|grips?|accesorios?|accessories|tapas?|cubiertas?|pantalla (?:lcd|oled) para|bateria de repuesto|compatible con|mando|controller|joystick|dock|base de carga|power ?bank|bateria externa|microfono lavalier|anillo magnetico|agarre|estencil|placa base|herramientas?|dispositivo de prueba|placa de control|estacion de soldadura|mueble|kit de limpieza|tapones|pasta termica|altavoz para|puerto de carga)\b/;
-const PARA_RE=/\b(?:para|for)\s+(?:el\s+|la\s+)?(iphone|galaxy|pixel|redmi|xiaomi|poco|ps5|playstation|xbox|switch|ipad|macbook|airpods|apple watch|smartphone|telefono|movil)\b/;
-function quiereAccesorio(q){return ACC_RE.test(normaliza(q))}
+   móvil. Sin intención explícita, accesorios y recambios fuera. */
+const ACC_RE=/\b(fundas?|carcasas?|cases?|covers?|protector(?:es)?(?: de pantalla)?|cristal templado|screen protector|templado|cargador(?:es)?|chargers?|cables?|kabel|cavo|laadkabel|cords?|wires?|adaptador(?:es)?|adapters?|correas?|straps?|soportes?|holders?|mounts?|estuches?|bolsas?|mochilas?|repuestos?|recambios?|replacement|pegatinas?|skins?|laminas?|micas?|peliculas?|hidrogel|tarjeteros?|grips?|accesorios?|accessories|tapas?|cubiertas?|digitalizador(?:es)?|digitizer|ensamblaje|assembly|piezas?|reparacion|reemplazo|modulo de pantalla|tapa trasera|back cover|flex|conector(?:es)?|connector|plug|puerto de carga|bateria de repuesto|compatible con|mando|controller|joystick|dock|base de carga|power ?bank|bateria externa|microfono lavalier|anillo magnetico|agarre|estencil|placa base|herramientas?|dispositivo de prueba|placa de control|estacion de soldadura|mueble|kit de limpieza|tapones|pasta termica|altavoz para|auriculares con cable|linea de carga|charging line|data line|bandeja sim|ranura sim|cola|pegamento|adhesivo|tornillos?|tuercas?|arandelas?|bisagras?|lubricante|aceite para|limpiador|quitamanchas)\b/;
+/* Recambios que se disfrazan de producto principal: pantallas,
+ películas y piezas para un móvil no son el móvil. */
+const REP_RE=/(digitalizador|digitizer|reparacion|reemplazo|ensamblaje|assembly|pelicula|hidrogel|prueba antes del envio|^(?:tft|lcd)\b|pantalla[^.]{0,90}\bpara\b|pantalla (?:lcd|tft|tactil)\b|(?:screen|display|lcd|oled)[^.]{0,60}\bfor\b|screen replacement|display replacement)/;
+const PARA_RE=/\b(?:para|for)\s+(?:el\s+|la\s+)?(iphone|galaxy|pixel|redmi|xiaomi|poco|honor|oneplus|oppo|vivo|realme|motorola|huawei|nothing|ps5|playstation|xbox|switch|ipad|macbook|airpods|apple watch|smartphone|telefono|movil)\b/;
+const MOVIL_RE=/\b(iphone|galaxy|pixel|redmi|xiaomi|poco|honor|oneplus|oppo|vivo|realme|motorola|huawei|nothing phone|smartphone|movil|telefono)\b/;
+
+/* El sustantivo buscado es el producto, no el destino: «silla»
+   no debe dar «cola para sillas» ni «funda para silla»; en cambio
+   «silla para oficina» sí es una silla. Si lo buscado solo aparece
+   después de «para/for» y no como sustantivo principal antes, es
+   un accesorio o consumible para ese producto. */
+function esParaOtro(nombre,q){
+  const n=normaliza(nombre); const m=n.match(/\b(?:para|for)\b/);
+  if(!m)return false;
+  const antes=n.slice(0,m.index), despues=n.slice(m.index+m[0].length);
+  const terminos=normaliza(q).split(/\s+/).filter(t=>t.length>2&&!/^\d+$/.test(t));
+  if(!terminos.length)return false;
+  const en=(txt,t)=>new RegExp('\\b'+t.replace(/s$/,'')+'s?\\b').test(txt);
+  if(terminos.some(t=>en(antes,t)))return false;
+  return terminos.some(t=>en(despues,t));
+}
+function quiereAccesorio(q){return ACC_RE.test(normaliza(q))||REP_RE.test(normaliza(q))}
 function esAccesorio(nombre,q,precio){
 if(quiereAccesorio(q))return false;
 const n=normaliza(nombre);
-if(ACC_RE.test(n)||PARA_RE.test(n))return true;
+if(ACC_RE.test(n)||REP_RE.test(n)||PARA_RE.test(n)||esParaOtro(nombre,q))return true;
 const nq=normaliza(q);
+/* Buscando un móvil, una tablet o un reloj no es el producto. */
+if(MOVIL_RE.test(nq)&&!/\b(pad|tablet|tableta|watch|reloj|smartwatch)\b/.test(nq)
+ &&/\b(pad|tablet|tableta|smartwatch)\b/.test(n))return true;
+/* Un móvil/consola/portátil de verdad no cuesta 5 €: si el precio
+ es de accesorio, no es el producto principal. */
 if(/\b(iphone|galaxy|pixel)\b/.test(nq)&&precio<200)return true;
-  if(/\b(redmi|poco|smartphone|movil)\b/.test(nq)&&precio<80)return true;
+if(/\b(honor|oneplus|oppo|vivo|realme|motorola|huawei|xiaomi)\b/.test(nq)&&precio<120)return true;
+if(/\b(redmi|poco|smartphone|movil|telefono)\b/.test(nq)&&precio<80)return true;
 if(/\b(ps5|playstation|xbox|switch|consola)\b/.test(nq)&&precio<100)return true;
 if(/\b(ipad|macbook|portatil|laptop)\b/.test(nq)&&precio<150)return true;
-return false}
+return false;
+}
 
 function esRelevante(nombre,q){
 const n=' '+normaliza(nombre).replace(/[^a-z0-9+]+/g,' ')+' ';
@@ -1389,14 +1416,12 @@ const vistosTit=new Set();const unicos=puntuados.filter(x=>{
 const k=normaliza(x.o.n).replace(/[^a-z0-9]+/g,' ').slice(0,45);
 if(vistosTit.has(k))return false;vistosTit.add(k);return true});
 const mains=unicos.filter(x=>!x.acc);
-const res=quiereAccesorio(crudo)?unicos.slice(0,15)
-:mains.slice(0,12).concat(unicos.filter(x=>x.acc)
-.slice(0,mains.length?3:5)).slice(0,15);
+const res=quiereAccesorio(crudo)?unicos.slice(0,15):mains.slice(0,15);
 const cargando=crudo.length>=3&&buscarRemotoQ!==q;
 const cab='<div class="buscar-cab"><h2>'+esc(T[lang].buscarAutoTit)+'</h2><span class="cuenta">'+esc(T[lang].buscarRes(res.length))+'</span></div>';
-const aviso=(res.length&&!mains.length&&!quiereAccesorio(crudo)?'<p class="auto-estado">'+esc(T[lang].soloAccesorios)+'</p>':res.length&&!res.some(x=>x.exacta&&!x.acc)?'<p class="auto-estado">'+esc(T[lang].sinExacta)+'</p>':'')
+const aviso=(!mains.length&&unicos.length&&!quiereAccesorio(crudo)?'<p class="auto-estado">'+esc(T[lang].soloAccesorios)+'</p>':res.length&&!res.some(x=>x.exacta&&!x.acc)?'<p class="auto-estado">'+esc(T[lang].sinExacta)+'</p>':'')
 +(cargando?'<p class="auto-estado">'+esc(T[lang].buscarCargando)+'</p>':'');
-const vacio=res.length||cargando?'':'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>';
+const vacio=res.length||cargando||(!mains.length&&unicos.length&&!quiereAccesorio(crudo))?'':'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>';
 caja.innerHTML=cab+aviso+'<div class="auto-lista">'+res.map((x,i)=>filaBuscarHtml(x.o,i,crudo)).join('')+'</div>'+vacio;
 if(cargando){const seq=++buscarSeq;clearTimeout(buscarTimer);
 buscarTimer=setTimeout(()=>{fetch(BUSCAR_API+'?q='+encodeURIComponent(crudo))
