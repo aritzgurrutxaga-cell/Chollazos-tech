@@ -362,7 +362,7 @@ _MODELO_IGNORA = {
     "amoled", "lcd", "retina", "4k", "8k", "uhd", "hibiscus",
     "obsidian", "porcelain", "mint", "lavanda", "coral",
     "turquesa", "beige", "marfil", "fregasuelos", "fregona",
-    "blanca","blancas","blancos","negra","negras","negros","roja","rojas","rojos","azules","verdes","rosas","grises","dorada","plateada","plateado","marron","violeta","lila","algodon","lana","poliester","nylon","metal","madera","plastico","cristal","acero","oro","women","men","woman","man","mujer","hombre","femenino","femenina","masculino","masculina","unisex","nino","nina","ninos","ninas","infantil","juvenil","talla","size","facial","hidratante","antiedad","suave","ligera","ligero","comoda","comodo","ajustable","grande","pequena","pequeno",
+    "blanca","blancas","blancos","negra","negras","negros","roja","rojas","rojos","azules","verdes","rosas","grises","dorada","plateada","plateado","marron","violeta","lila","algodon","lana","poliester","nylon","metal","madera","plastico","cristal","acero","oro","women","men","woman","man","mujer","hombre","femenino","femenina","masculino","masculina","unisex","nino","nina","ninos","ninas","infantil","juvenil","talla","size","facial","hidratante","antiedad","eau","toilette","parfum","suave","ligera","ligero","comoda","comodo","ajustable","grande","pequena","pequeno",
 }
 _MODELO_ALIAS = {
     "xiaomi redmi": "redmi", "xiaomi poco": "poco",
@@ -379,8 +379,7 @@ def modelo_normalizado(nombre):
     plano = unicodedata.normalize("NFD", segmento.lower())
     plano = "".join(c for c in plano if not unicodedata.combining(c))
     sinonimos = {"carcasa": "funda", "carcasas": "funda",
-                 "colonia": "perfume", "deportivas": "zapatillas",
-                 "deportiva": "zapatillas", "cascos": "auriculares"}
+                 "colonia": "perfume", "cascos": "auriculares"}
     nt = []
     for t in re.split(r"[^a-z0-9+]+", plano):
         if not t:
@@ -1587,12 +1586,12 @@ return{exacta:!extras.length,etiqueta:extras.length?T[lang].varianteDistinta(ext
    «Xiaomi Redmi 17 4G» → «redmi 17»). Buscar compara modelos
    normalizados iguales, no subcadenas: «redmi 18 pro» solo da ese,
    nada de Note ni Note Pro. */
-const MODELO_SKIP=new Set(['transparente','magnetica','magnetico','silicona','cuero','piel','antichoque','protectora','protector','series','serie','pulgadas','inch','inches','pantalla','screen','display','amoled','lcd','retina','4k','8k','uhd','hibiscus','obsidian','porcelain','mint','lavanda','coral','turquesa','beige','marfil','fregasuelos','fregona','aspiradora','aspirador','blanca','blancas','blancos','negra','negras','negros','roja','rojas','rojos','azules','verdes','rosas','grises','dorada','plateada','plateado','marron','violeta','lila','algodon','lana','poliester','nylon','metal','madera','plastico','cristal','acero','oro','women','men','woman','man','mujer','hombre','femenino','femenina','masculino','masculina','unisex','nino','nina','ninos','ninas','infantil','juvenil','talla','size','facial','hidratante','antiedad','suave','ligera','ligero','comoda','comodo','ajustable','grande','pequena','pequeno']);
+const MODELO_SKIP=new Set(['transparente','magnetica','magnetico','silicona','cuero','piel','antichoque','protectora','protector','series','serie','pulgadas','inch','inches','pantalla','screen','display','amoled','lcd','retina','4k','8k','uhd','hibiscus','obsidian','porcelain','mint','lavanda','coral','turquesa','beige','marfil','fregasuelos','fregona','aspiradora','aspirador','blanca','blancas','blancos','negra','negras','negros','roja','rojas','rojos','azules','verdes','rosas','grises','dorada','plateada','plateado','marron','violeta','lila','algodon','lana','poliester','nylon','metal','madera','plastico','cristal','acero','oro','women','men','woman','man','mujer','hombre','femenino','femenina','masculino','masculina','unisex','nino','nina','ninos','ninas','infantil','juvenil','talla','size','facial','hidratante','antiedad','suave','ligera','ligero','comoda','comodo','ajustable','grande','pequena','pequeno','eau','toilette','parfum']);
 const MODELO_ALIAS={'xiaomi redmi':'redmi','xiaomi poco':'poco','samsung galaxy':'galaxy','apple iphone':'iphone','apple airpods':'airpods','apple watch':'watch','apple ipad':'ipad','apple macbook':'macbook','google pixel':'pixel'};
 const MODELO_MARCAS_SET=new Set(['iphone','galaxy','pixel','redmi','xiaomi','poco','honor','oneplus','oppo','vivo','realme','motorola','huawei','nothing','airpods','ipad','macbook','ps5','playstation','xbox','switch','roborock','dreame','ecovacs','dyson','lego','sony','samsung','apple','garmin','amazfit','buds','watch','lenovo','asus','acer','hp','dell','msi','nintendo','google','philips','bosch','makita','anker','jbl','bose','sennheiser','lg','tcl','hisense','lacoste','dior','chanel','nike','adidas','puma','eastpak','casio','nivea','cecotec','rowenta','braun','ikea','zara','mango','bershka','stradivarius','levis','tommy','hilfiger','calvin','klein','ralph','lauren','armani','versace','gucci','prada','burberry','hugo','boss','carolina','herrera','rabanne','givenchy','kenzo','azzaro','montblanc','bvlgari','dolce','gabbana','converse','vans','skechers','asics','reebok','fila']);
 const MODELO_CAT=new Set(['perfume','colonia','zapatillas','mochila','camiseta','vestido','pantalon','chaqueta','gafas','bolso','cartera','gorra','sudadera','jersey','falda','botas','sandalias','crema','champu','gel','maquillaje','pintalabios','mascara','silla','mesa','lampara','sofa','cama','armario','escritorio','teclado','raton']);
 const MODELO_ACC=new Set(['funda','fundas','carcasa','carcasas','correa','correas','cargador','cargadores','cable','cables','base','protector','protectora','soporte','adaptador','estuche','bolsa','mochila']);
-const MODELO_SINONIMOS={carcasa:'funda',carcasas:'funda',colonia:'perfume',deportivas:'zapatillas',deportiva:'zapatillas',cascos:'auriculares'};
+const MODELO_SINONIMOS={carcasa:'funda',carcasas:'funda',colonia:'perfume',cascos:'auriculares'};
 function modeloNormalizado(nombre){
 const segmento=String(nombre||'').split(/[,|]/)[0];
 let nt=tokensModelo(segmento).flatMap(t=>t==='airfryer'?['freidora','aire']:[MODELO_SINONIMOS[t]||t]);
