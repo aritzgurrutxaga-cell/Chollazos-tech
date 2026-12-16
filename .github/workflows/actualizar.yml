@@ -125,7 +125,7 @@ jobs:
                   "v": "2.0",
                   "keywords": busqueda,
                   "page_no": "1",
-                  "page_size": "20",
+                  "page_size": "50",
                   "sort": "LAST_VOLUME_DESC",
                   "ship_to_country": "ES",
                   "target_currency": "EUR",
@@ -224,8 +224,12 @@ jobs:
               # para que el catálogo no se llene de relleno sin descuento.
               volumen = numero(producto.get("lastest_volume")) or 0
               valoracion = numero(producto.get("evaluate_rate")) or 0
+              # El campo discount de la API viene a 0 aunque el precio
+              # original sea el doble: la rebaja buena es la calculada.
+              if original and original > precio:
+                  descuento = (1 - precio / original) * 100
               if descuento is not None and descuento < 20:
-                  return rechaza(f"descuento<20 ({descuento})")
+                  return rechaza(f"descuento<20 ({descuento:.0f})")
               if volumen < 10 and valoracion < 90:
                   return rechaza(f"volumen/valoracion bajos ({volumen}/{valoracion})")
               clave, ambigua = generar.clave_producto(enlace, "AliExpress", titulo)
@@ -285,8 +289,6 @@ jobs:
                   else:
                       print(f"::warning::AliExpress sin resultados para «{busqueda}»")
               print(f"AliExpress: {len(crudos)} productos crudos de la API")
-              for m in crudos[:5]:
-                  print("MUESTRA", {k: m.get(k) for k in ("target_sale_price","target_original_price","discount","evaluate_rate","lastest_volume")})
               ofertas, vistos = [], set()
               for producto in crudos:
                   oferta = convierte(producto, hoy)
