@@ -1542,6 +1542,12 @@ body.paso2 .rres-wrap .rres{flex:1;min-height:0}
 .btn-sugerir{margin-top:14px;min-height:54px;font-size:1rem}
 .btn-sugerir .sug-ico{width:26px;height:26px;font-size:.9rem}
 .paso-nota{margin:5px 0 0}
+/* Títulos de paso 1 y 2: lettering editorial, número en círculo,
+   etiqueta en versalitas con tracking amplio y línea fina. */
+.paso-tit{display:flex;align-items:center;gap:9px;font-size:0;line-height:1}
+.paso-tit b{flex:none;width:21px;height:21px;border-radius:50%;background:#20201e;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:750;letter-spacing:0}
+.paso-tit span{font-size:.72rem;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:#6f6a61;white-space:nowrap}
+.paso-tit::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#ddd8cf,transparent)}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')">EU</button><span>|</span><button id="btn-es" onclick="ponLang('es')">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
 </header>
@@ -1863,10 +1869,10 @@ for(let i=0;i<li;i++){const t=nt[i];
 if(MODELO_IGNORA.has(t)||MODELO_SKIP.has(t)||/^\d/.test(t)||['nuevo','nueva','gran','grande','profesional','original','pack','kit','set','edicion','libre','inteligente','digital','deportivo','deportiva','videojuegos','pc','mini','electrico','electrica','automatico','automatica','premium'].includes(t))continue;
 return !(qt.includes(t)||FABRICANTES.has(t)||cats.includes(t))}
 return false}
-function esAccesorio(nombre,q,precio){
+function esAccesorio(nombre,q,precio,modelo){
 if(quiereAccesorio(q))return false;
 const n=normaliza(nombre);
-if(ACC_RE.test(n)||REP_RE.test(n)||PARA_RE.test(n)||CABEZA_RE.test(n)||esParaOtro(nombre,q)||esOtroProducto(nombre,q))return true;
+if(ACC_RE.test(n)||REP_RE.test(n)||PARA_RE.test(n)||CABEZA_RE.test(n)||esParaOtro(nombre,q)||esOtroProducto(nombre+' '+(modelo||''),q))return true;
 const nq=normaliza(q);
 /* Buscando un móvil, una tablet o un reloj no es el producto. */
 if(MOVIL_RE.test(nq)&&!/\b(pad|tablet|tableta|watch|reloj|smartwatch)\b/.test(nq)
@@ -1897,7 +1903,7 @@ const codigo=c.codigo,dto=c.dto;
 const texto=dto?T[lang].codigoAli(codigo,dto):'★ '+codigo;
 return '<span class="var-chip codigo-chip" role="button" title="'+esc(T[lang].copiar)+'" onclick="copiarCodigo(event,\''+esc(codigo)+'\')">★ '+esc(texto.replace(/^★ /,''))+'</span>'}
 function filaBuscarHtml(o,i,crudo){
-const exactaFila=esModeloConcreto(crudo)?esExactaModelo(crudo,o):varianteInfo(crudo,o.n).exacta;const v={exacta:exactaFila,etiqueta:exactaFila?'':(varianteInfo(crudo,o.n).etiqueta||T[lang].varianteDistinta(o.m||nombreCorto(o.n)))};const rv=rebajaVisible(o);const acc=esAccesorio(o.n,crudo,precioEfectivo(o));
+const exactaFila=esModeloConcreto(crudo)?esExactaModelo(crudo,o):varianteInfo(crudo,o.n).exacta;const v={exacta:exactaFila,etiqueta:exactaFila?'':(varianteInfo(crudo,o.n).etiqueta||T[lang].varianteDistinta(o.m||nombreCorto(o.n)))};const rv=rebajaVisible(o);const acc=esAccesorio(o.n,crudo,precioEfectivo(o),o.m);
 const precio=precioEfectivo(o);
 return `<a class="auto-fila${i===0&&v.exacta&&!acc?' mejor':''}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">${o.i?`<img src="${esc(o.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="auto-info"><h3>${esc(o.n)}</h3><span class="auto-tienda">${esc(o.t)}</span>${acc?'<span class="var-chip">'+esc(T[lang].accesorio)+'</span>':''}${v.etiqueta?'<span class="var-chip">'+esc(v.etiqueta)+'</span>':''}${rv&&rv.dto>=5?'<span class="var-chip">−'+rv.dto+'%</span>':''}${codigoAliHtml(o)}</span><span class="auto-precio">${i===0&&v.exacta&&!acc?'<span class="auto-badge">★ '+esc(T[lang].buscarMejor)+'</span>':''}<b>${fmt(precio)}</b>${o.pa?'<span><s>'+fmt(o.pa)+'</s></span>':''}</span></a>`}
 
@@ -1930,7 +1936,7 @@ const modelo=(o.m||modeloNormalizado(o.n)||'').trim();
 if(!modelo||modelo===nq)continue;
 const mt=modelo.split(' ');
 if(!terminos.every(t=>mt.some(x=>x===t||x.startsWith(t))))continue;
-if(esAccesorio(o.n,crudo,precioEfectivo(o)))continue;
+if(esAccesorio(o.n,crudo,precioEfectivo(o),o.m))continue;
 const precio=precioEfectivo(o);const prev=porModelo.get(modelo);
 if(prev){prev.n++;prev.min=Math.min(prev.min,precio)}
 else porModelo.set(modelo,{modelo,mt,n:1,min:precio})}
@@ -1981,7 +1987,7 @@ const puntuados=mezclados.map(o=>{const precio=precioEfectivo(o);
 const exacta=esModeloConcreto(crudo)?esExactaModelo(crudo,o):varianteInfo(crudo,o.n).exacta;
 const moSet=new Set((o.m||modeloNormalizado(o.n)).split(' ').filter(Boolean));
 const cercania=[...mqSet].filter(t=>!moSet.has(t)).length+[...moSet].filter(t=>!mqSet.has(t)).length;
-return{o,exacta,precio,cercania,acc:esAccesorio(o.n,crudo,precio)}})
+return{o,exacta,precio,cercania,acc:esAccesorio(o.n,crudo,precio,o.m)}})
 .sort((a,b)=>(a.acc-b.acc)||(b.exacta-a.exacta)||(a.cercania-b.cercania)||(a.precio-b.precio));
 const vistosTit=new Set();const unicos=puntuados.filter(x=>{
 const k=normaliza(x.o.n).replace(/[^a-z0-9]+/g,' ').slice(0,45);
