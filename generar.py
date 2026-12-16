@@ -1263,11 +1263,12 @@ function esParaOtro(nombre,q){
   if(terminos.some(t=>en(antes,t)))return false;
   return terminos.some(t=>en(despues,t));
 }
-function quiereAccesorio(q){return ACC_RE.test(normaliza(q))||REP_RE.test(normaliza(q))}
+const CABEZA_RE=/^(?:\d+\s*(?:uds?|unidades|piezas|pcs)\s+)?(patas?|cojin|almohadilla|ruedas?|cuerda|reposabrazos|respaldo de repuesto|asiento de repuesto|modelo de tren|juguete de peluche)\b/;
+function quiereAccesorio(q){return ACC_RE.test(normaliza(q))||REP_RE.test(normaliza(q))||CABEZA_RE.test(normaliza(q))}
 function esAccesorio(nombre,q,precio){
 if(quiereAccesorio(q))return false;
 const n=normaliza(nombre);
-if(ACC_RE.test(n)||REP_RE.test(n)||PARA_RE.test(n)||esParaOtro(nombre,q))return true;
+if(ACC_RE.test(n)||REP_RE.test(n)||PARA_RE.test(n)||CABEZA_RE.test(n)||esParaOtro(nombre,q))return true;
 const nq=normaliza(q);
 /* Buscando un móvil, una tablet o un reloj no es el producto. */
 if(MOVIL_RE.test(nq)&&!/\b(pad|tablet|tableta|watch|reloj|smartwatch)\b/.test(nq)
