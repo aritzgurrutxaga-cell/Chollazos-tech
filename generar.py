@@ -1745,100 +1745,43 @@ const exactaFila=esModeloConcreto(crudo)?esExactaModelo(crudo,o):varianteInfo(cr
 const precio=precioEfectivo(o);
 return `<a class="auto-fila${i===0&&v.exacta&&!acc?' mejor':''}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">${o.i?`<img src="${esc(o.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="auto-info"><h3>${esc(o.n)}</h3><span class="auto-tienda">${esc(o.t)}</span>${acc?'<span class="var-chip">'+esc(T[lang].accesorio)+'</span>':''}${v.etiqueta?'<span class="var-chip">'+esc(v.etiqueta)+'</span>':''}${rv&&rv.dto>=5?'<span class="var-chip">−'+rv.dto+'%</span>':''}${codigoAliHtml(o)}</span><span class="auto-precio">${i===0&&v.exacta&&!acc?'<span class="auto-badge">★ '+esc(T[lang].buscarMejor)+'</span>':''}<b>${fmt(precio)}</b>${o.pa?'<span><s>'+fmt(o.pa)+'</s></span>':''}</span></a>`}
 
-/* Sugerencias de variantes según se escribe («iphone 17» → 256 GB,
-   Pro, Pro Max…), pulsables: rellenan el buscador y buscan.
-   Dos capas: variantes conocidas al instante para familias comunes
-   y, cuando llegan resultados, variantes reales extraídas de sus
-   nombres (capacidades, Pro/Ultra/Plus, tamaños, modelos tras la
-   marca). Nunca se sugiere lo que ya está escrito. */
-function baseBonita(q){return q.replace(/\biphone\b/gi,'iPhone').replace(/\bipad\b/gi,'iPad').replace(/\bairpods\b/gi,'AirPods').replace(/\bmacbook\b/gi,'MacBook').replace(/\bps5\b/gi,'PS5').replace(/\bplaystation\b/gi,'PlayStation').replace(/\bxbox\b/gi,'Xbox').replace(/\blego\b/gi,'LEGO').replace(/\bsamsung\b/gi,'Samsung').replace(/\bgalaxy\b/gi,'Galaxy').replace(/\bpixel\b/gi,'Pixel').replace(/\broborock\b/gi,'Roborock').replace(/\bdyson\b/gi,'Dyson').replace(/\bgb\b/gi,'GB').replace(/\btb\b/gi,'TB').replace(/\bpro\b/gi,'Pro').replace(/\bmax\b/gi,'Max').replace(/\bultra\b/gi,'Ultra').replace(/\bs(\d+)\b/gi,'S$1')}
-function variantesConocidas(q){
-const n=normaliza(q);let m;
-if(m=n.match(/\biphone\s*(\d+)(e)?\b/)){const v=+m[1];
-if(m[2])return['128 GB','256 GB'];
-return v>=17?['256 GB','Pro','Pro Max','Pro 256 GB','Pro Max 256 GB','512 GB','1 TB']
-:['128 GB','256 GB','Pro','Pro Max','Plus','512 GB','Pro 256 GB']}
-if(/\biphone\s*se\b/.test(n))return['128 GB','256 GB','64 GB'];
-if(/\biphone\b/.test(n))return['17','17 Pro','17 Pro Max','16','16e','17 256 GB'];
-if(m=n.match(/\bgalaxy\s*s(\d+)\b/)||n.match(/\bsamsung\s*s(\d+)\b/))
-return['256 GB','Ultra','Plus','FE','128 GB','512 GB','Ultra 512 GB'];
-if(/\bgalaxy\s*z\s*flip\b/.test(n))return['256 GB','512 GB','FE'];
-if(/\bgalaxy\s*z\s*fold\b/.test(n))return['256 GB','512 GB','1 TB'];
-if(/\bpixel\s*\d+\b/.test(n))return['Pro','Pro XL','256 GB','128 GB','Pro 256 GB','512 GB'];
-if(/\b(redmi|xiaomi|poco)\b/.test(n)&&/\d/.test(n))return['Pro','Pro+','256 GB','512 GB','128 GB'];
-if(/\bipad\b/.test(n))return['Air','Pro','mini','128 GB','256 GB','Air 256 GB','Pro 256 GB'];
-if(/\bmacbook\b/.test(n))return['Air','Pro','Air 13 pulgadas','Pro 14 pulgadas','512 GB SSD','1 TB SSD'];
-if(/\bapple\s*watch\b/.test(n))return['Ultra','SE','42 mm','46 mm','GPS','Cellular'];
-if(/\bairpods\b/.test(n))return['Pro','Max','4','Pro ANC'];
-if(/\b(ps5|playstation\s*5)\b/.test(n))return['Digital','Pro','Slim','1 TB','Digital 1 TB','Pro 2 TB','pack mando'];
-if(/\bxbox\s*series\s*x\b/.test(n))return['1 TB','Digital','2 TB'];
-if(/\bxbox\s*series\s*s\b/.test(n))return['512 GB','1 TB'];
-if(/\bnintendo\s*switch\b|\bswitch\b/.test(n))return['2','OLED','Lite','2 pack Mario Kart'];
-if(/\b(tv|televisor|smart\s*tv|oled|qled)\b/.test(n))return['55 pulgadas','65 pulgadas','43 pulgadas','50 pulgadas','75 pulgadas','OLED 55 pulgadas'];
-if(/\b(portatil|laptop|notebook)\b/.test(n))return['14 pulgadas','16 pulgadas','512 GB SSD','1 TB SSD','16 GB RAM'];
-if(/\b(auriculares|cascos)\b/.test(n))return['bluetooth','ANC','inalámbricos'];
-if(/\b(movil|smartphone|telefono)\b/.test(n))return['256 GB','128 GB','5G','512 GB'];
-return[]}
-function variantesDeNombres(q,nombres){
-const nq=normaliza(q);const cuenta=new Map();
-const suma=(v,peso)=>{const k=normaliza(v);if(!k||nq.includes(k))return;
-const prev=cuenta.get(k);cuenta.set(k,{v:prev?prev.v:v,c:(prev?prev.c:0)+peso})};
-const lex=['Pro Max','Pro XL','Ultra','Plus','FE','Edge','Lite','Mini','Max','Pro','Air','Digital','Slim','OLED','QLED','ANC','Cellular','GPS','WiFi','5G'];
-const stop=new Set(['de','del','la','el','los','las','con','sin','para','por','en','y','a','al','un','una','the','with','for','and','pack','oferta','nuevo','nueva','negro','blanco','gris','azul','rojo','verde','rosa','plata','dorado','black','white','grey','gray','blue','red','silver','gold','smartphone','movil','telefono','consola','auriculares','robot','aspirador','aspiradora']);
-(nombres||[]).forEach(nombre=>{
-const nn=normaliza(nombre);
-lex.forEach(v=>{if(new RegExp('\\b'+normaliza(v).replace(/ /g,'\\s+')+'\\b').test(nn))suma(v,2)});
-(nn.match(/\b(64|128|256|512)\s?gb\b/g)||[]).forEach(x=>suma(x.replace(/\s?gb/,' GB').toUpperCase().replace(' GB',' GB'),3));
-(nn.match(/\b(1|2|4)\s?tb\b/g)||[]).forEach(x=>suma(x.replace(/\s?tb/,' TB').toUpperCase(),3));
-(nn.match(/\b(11|13|14|15|16|17|24|27|32|40|42|43|46|49|50|55|65|75|77|83)\s?(pulgadas|mm)\b/g)||[]).forEach(x=>suma(x,2));
-/* Modelo tras la marca cuando se busca solo la marca:
-   «roborock» → Qrevo, Saros, F25… */
-const terminos=nq.split(/\s+/).filter(Boolean);
-if(terminos.length===1){const i=nn.split(/[^a-z0-9+]+/).filter(Boolean).indexOf(terminos[0]);
-if(i>=0){const sig=nn.split(/[^a-z0-9+]+/).filter(Boolean)[i+1];
-if(sig&&sig.length>=2&&!stop.has(sig)&&!/^\d+$/.test(sig))
-suma(sig.charAt(0).toUpperCase()+sig.slice(1),4)}}});
-return[...cuenta.values()].sort((a,b)=>b.c-a.c).map(x=>x.v)}
-function pintaVariantes(q,nombresAuto){
+/* Sugerencias según se escribe: SOLO modelos que existen.
+   Cada sugerencia es el modelo normalizado (o.m) de al menos un
+   producto real del catálogo o de los resultados directos ya
+   recibidos para esta búsqueda. Nada de variantes conocidas ni
+   completados inventados: si se escribe «redmi note» salen
+   «Redmi Note 17», «Redmi Note 17 Pro Max»… porque esos productos
+   están; «redmi pro» no sale porque no existe en nuestros datos.
+   Al elegir una, se busca ese modelo exacto. */
+function etiquetaModelo(m){
+const esp={iphone:'iPhone',ipad:'iPad',airpods:'AirPods',macbook:'MacBook',ps5:'PS5',playstation:'PlayStation',xbox:'Xbox',lego:'LEGO',samsung:'Samsung',galaxy:'Galaxy',pixel:'Pixel',roborock:'Roborock',dyson:'Dyson',redmi:'Redmi',xiaomi:'Xiaomi',poco:'Poco',sony:'Sony',amazfit:'Amazfit',garmin:'Garmin',nintendo:'Nintendo',switch:'Switch',gb:'GB',tb:'TB'};
+return String(m||'').split(' ').filter(Boolean).map(t=>esp[t]||MODELO_MARCAS[t]||(/^\d/.test(t)?t:(t.length<=2?t:t.charAt(0).toUpperCase()+t.slice(1)))).join(' ')}
+function pintaVariantes(q){
 const caja=document.getElementById('buscar-dropdown');if(!caja)return;
 const crudo=(q||'').trim();
 if(crudo.length<2){ocultaDropdown();return}
-const base=baseBonita(crudo);const nq=normaliza(crudo);
-const propios=ofertas.filter(o=>relevanteToks(o._todo,nq.split(/\s+/).filter(Boolean))&&!esAccesorio(o.n,q,o.p)).slice(0,40).map(o=>o.n);
-const sufijos=[...variantesConocidas(crudo),
-...variantesDeNombres(crudo,nombresAuto||[]),
-...variantesDeNombres(crudo,propios)];
-const vistas=new Set([nq]);const lista=[];const qt=nq.split(/\s+/);
-for(const suf of sufijos){
-let limpio=suf;
-/* Si ya escribió una capacidad, no repetirla en la variante
-   («iphone 17 256 gb» + «Pro 256 GB» → «…256 GB Pro»); una
-   capacidad distinta sola sí vale como alternativa. */
-if(/\b(64|128|256|512)\s?gb\b|\b[124]\s?tb\b/.test(nq)){
-const sinCap=limpio.replace(/\s*\b(64|128|256|512)\s?GB\b/i,'').replace(/\s*\b[124]\s?TB\b/i,'').trim();
-if(sinCap)limpio=sinCap}
-const st=normaliza(limpio).split(/\s+/);
-if(st.every(t=>qt.includes(t)))continue;
-let cand;
-if(qt.includes(st[0])&&st.length>1){
-/* «iphone 17 pro» + «Pro Max» → «iPhone 17 Pro Max», sin duplicar */
-cand=base.replace(new RegExp('\\b'+st[0]+'\\b','i'),limpio);
-}else{
-const resto=limpio.split(/\s+/);
-while(resto.length>1&&qt.includes(normaliza(resto[0])))resto.shift();
-cand=base+' '+resto.join(' ')}
-const k=normaliza(cand);
-if(vistas.has(k)||k===nq)continue;
-vistas.add(k);lista.push(cand);if(lista.length>=6)break}
-/* Desplegable de sugerencias según se escribe: primero búsquedas
-   (variantes y completados), luego productos reales del catálogo y
-   de AliExpress en directo que coinciden. El cliente elige una y
-   se busca eso; flechas + Enter también valen. */
-const completados=['iPhone 17','iPhone 17 Pro','iPhone 16','Samsung Galaxy S25','Redmi Note 17','auriculares','auriculares Sony','smartwatch','silla gaming','airfryer','freidora de aire','LEGO','Roborock','PS5','Nintendo Switch 2','iPad','MacBook Air','AirPods Pro','Dyson','cafetera','aspirador','patinete eléctrico','tablet','portátil','monitor','teclado','ratón','altavoz bluetooth','cámara','dron','zapatillas','mochila','reloj inteligente']
-.filter(x=>normaliza(x).includes(nq)&&normaliza(x)!==nq);
-const busquedas=[...new Set([...(crudo.length>=3?lista:[]),...completados])].slice(0,7);
+const nq=normaliza(crudo);
 const terminos=nq.split(/\s+/).filter(Boolean);
 const remotosProd=(typeof buscarRemotos!=='undefined'&&buscarRemotoQ===nq?buscarRemotos:[]);
+/* Modelos reales que coinciden con lo escrito (el último término
+   puede estar a medias: «redmi not» ya ofrece los Note que hay). */
+const porModelo=new Map();
+for(const o of [...remotosProd,...ofertas]){
+if(!TIENDAS_OK.includes(o.t))continue;
+const modelo=(o.m||modeloNormalizado(o.n)||'').trim();
+if(!modelo||modelo===nq)continue;
+const mt=modelo.split(' ');
+if(!terminos.every(t=>mt.some(x=>x===t||x.startsWith(t))))continue;
+if(esAccesorio(o.n,crudo,precioEfectivo(o)))continue;
+const precio=precioEfectivo(o);const prev=porModelo.get(modelo);
+if(prev){prev.n++;prev.min=Math.min(prev.min,precio)}
+else porModelo.set(modelo,{modelo,mt,n:1,min:precio})}
+const numMax=mt=>Math.max(0,...mt.map(t=>/^\d+$/.test(t)?+t:0));
+const prefijo=x=>terminos.every((t,i)=>x.mt[i]&&(x.mt[i]===t||x.mt[i].startsWith(t)))?0:1;
+const busquedas=[...porModelo.values()]
+.sort((a,b)=>prefijo(a)-prefijo(b)||numMax(b.mt)-numMax(a.mt)||a.mt.length-b.mt.length||b.n-a.n||a.min-b.min)
+.slice(0,7).map(x=>etiquetaModelo(x.modelo));
+/* Debajo, productos reales que coinciden, con tienda y precio. */
 const vistosP=new Set();const productos=[];
 for(const o of [...remotosProd,...ofertas]){
 if(productos.length>=30)break;
@@ -1856,9 +1799,9 @@ let html='';
 if(busquedas.length)html+='<span class="dd-tit">'+esc(T[lang].buscarSugTit)+'</span>'+
 busquedas.map(x=>'<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(x)+'"><span class="dd-ico">🔍</span><span class="dd-txt">'+esc(x)+'</span></button>').join('');
 if(productosFinal.length)html+='<span class="dd-tit">'+esc(T[lang].buscarProdTit)+'</span>'+
-productosFinal.map(o=>{const ex=esExactaModelo(crudo,o);const et=ex||!esModeloConcreto(crudo)?'':' · '+(varianteInfo(crudo,o.n).etiqueta||T[lang].varianteDistinta(o.m||nombreCorto(o.n)));return '<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(nombreCorto(o.n))+'"><span class="dd-txt">'+esc(o.n)+'<span class="dd-sub">'+esc(o.t+et)+'</span></span><span class="dd-precio">'+esc(fmt(precioEfectivo(o)))+'</span></button>'}).join('');
+productosFinal.map(o=>{const ex=esExactaModelo(crudo,o);const et=ex||!esModeloConcreto(crudo)?'':' · '+(varianteInfo(crudo,o.n).etiqueta||T[lang].varianteDistinta(o.m||nombreCorto(o.n)));return '<button type="button" class="dd-op" role="option" aria-selected="false" data-q="'+esc(etiquetaModelo(o.m||modeloNormalizado(o.n))) +'"><span class="dd-txt">'+esc(o.n)+'<span class="dd-sub">'+esc(o.t+et)+'</span></span><span class="dd-precio">'+esc(fmt(precioEfectivo(o)))+'</span></button>'}).join('');
 if(!caja.hidden&&caja.dataset.html===html)return;
-if(ddTocando){ddPendiente=()=>pintaVariantes(q,nombresAuto);return}
+if(ddTocando){ddPendiente=()=>pintaVariantes(q);return}
 const st=caja.scrollTop;caja.innerHTML=html;caja.dataset.html=html;caja.hidden=false;ddActiva=-1;caja.scrollTop=st;
 document.getElementById('buscar-input').setAttribute('aria-expanded','true');
 caja.querySelectorAll('button[data-q]').forEach(b=>{
@@ -1884,7 +1827,7 @@ if(buscarCache.has(q)&&buscarRemotoQ!==q){buscarRemotoQ=q;buscarRemotos=buscarCa
 document.getElementById('buscar-limpiar').hidden=!q;
 const caja=document.getElementById('buscar-resultados');if(!caja)return;
 if(!terminos.length){pintaVariantes('');caja.innerHTML='';caja.dataset.html='';return}
-pintaVariantes(crudo,buscarRemotoQ===q?buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n):[]);
+pintaVariantes(crudo);
 const catalogo=ofertas.filter(o=>relevanteToks(o._todo,terminos));
 const remotos=(buscarRemotoQ===q?buscarRemotos:[]).filter(o=>relevanteToks(o._todo||tokensModelo(o.n+' '+(o.m||'')+' '+(o.q||'')),terminos));
 const claves=new Set(catalogo.map(o=>normaliza(o.n).slice(0,60)+'|'+o.p));
