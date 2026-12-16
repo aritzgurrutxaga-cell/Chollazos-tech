@@ -1103,13 +1103,13 @@ body.paso2 .rcontrol{min-height:40px}
 .var-lista button:active{transform:scale(.97);background:#20201e;color:#fff}
 .var-lista button:focus-visible{outline:3px solid rgba(165,42,36,.45);outline-offset:2px}
 .auto-estado{color:#73716b;font-size:.9rem;margin:14px 2px 0}
-.buscar-cab{display:flex;align-items:baseline;gap:8px;margin:16px 2px 0}.buscar-cab h2{font-size:1.02rem}.auto-fila.tienda-buscar{background:#fbfaf7;border-style:dashed}.auto-fila .flecha{font-size:1.05rem;color:#73716b;font-weight:800}
-.auto-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.buscar-cab{display:flex;align-items:baseline;gap:8px;margin:16px 2px 0}.buscar-cab h2{font-size:1.02rem}.auto-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .auto-fila{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:10px 12px;text-decoration:none;color:#20201e;box-shadow:0 2px 8px rgba(32,32,30,.04)}
 .auto-fila:active{transform:scale(.99)}
 .auto-fila.mejor{border-color:#1c7c43;box-shadow:0 0 0 1px #1c7c43 inset}
-.auto-foto{width:58px;height:58px;flex:none;border-radius:12px;background:#f4f2ec;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.3rem}
-.auto-foto img{width:100%;height:100%;object-fit:contain;background:#fff}
+.auto-foto{width:58px;height:58px;flex:none;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.3rem}
+.auto-foto img{width:100%;height:100%;object-fit:contain;background:transparent}
+.codigo-chip{background:#fef3c7;color:#92400e;border-color:#fde68a;cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace}
 .auto-info{flex:1;min-width:0}
 .auto-info h3{font-size:.92rem;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .auto-tienda{color:#73716b;font-size:.8rem;margin-top:3px}
@@ -1238,15 +1238,24 @@ const capQ=(nq.match(/\b(64|128|256|512|1024)\s?gb\b/)||[])[1];
 const capN=(nn.match(/\b(64|128|256|512|1024)\s?gb\b/)||[])[1];
 if(capQ&&capN&&capQ!==capN)extras.push(capN+' GB');
 return{exacta:!extras.length,etiqueta:extras.length?T[lang].varianteDistinta(extras.join(' ')):''}}
-function codigoAliHtml(tienda,precio){
-if(!cuponesVigentes||!/aliexpress/i.test(tienda||''))return'';
-const a=cupones.filter(c=>precio>=c[3]);if(!a.length)return'';
-const [c,alt,dto]=a[a.length-1];
-return '<span class="var-chip">★ '+esc(T[lang].codigoAli(c,dto))+'</span>'}
+function copiarCodigo(e,codigo){e.preventDefault();e.stopPropagation();
+const el=e.currentTarget;const antes=el.textContent;
+if(navigator.clipboard)navigator.clipboard.writeText(codigo).catch(()=>{});
+el.textContent='✓ '+T[lang].copiado;setTimeout(()=>el.textContent=antes,1600)}
+/* Código de descuento en Buscar, de cualquier plataforma si consta
+   (o.codigo/o.cupon en los datos) y, en AliExpress, el código vigente
+   según importe. Pulsarlo lo copia sin salir de la lista. */
+function codigoAliHtml(o){
+let codigo=o.codigo||o.cupon||'',dto=o.codigoDto||o.cuponDto||0;
+if(!codigo&&cuponesVigentes&&/aliexpress/i.test(o.t||'')){
+const a=cupones.filter(c=>o.p>=c[3]);if(a.length){codigo=a[a.length-1][0];dto=a[a.length-1][2]}}
+if(!codigo)return'';
+const texto=dto?T[lang].codigoAli(codigo,dto):'★ '+codigo;
+return '<span class="var-chip codigo-chip" role="button" title="'+esc(T[lang].copiar)+'" onclick="copiarCodigo(event,\''+esc(codigo)+'\')">★ '+esc(texto.replace(/^★ /,''))+'</span>'}
 function filaBuscarHtml(o,i,crudo){
 const v=varianteInfo(crudo,o.n);const rv=rebajaVisible(o);
 const precio=precioEfectivo(o);
-return `<a class="auto-fila${i===0&&v.exacta?' mejor':''}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">📦${o.i?`<img src="${esc(o.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="auto-info"><h3>${esc(o.n)}</h3><span class="auto-tienda">${esc(o.t)}</span>${v.etiqueta?'<span class="var-chip">'+esc(v.etiqueta)+'</span>':''}${rv&&rv.dto>=5?'<span class="var-chip">−'+rv.dto+'%</span>':''}${codigoAliHtml(o.t,o.p)}</span><span class="auto-precio">${i===0&&v.exacta?'<span class="auto-badge">★ '+esc(T[lang].buscarMejor)+'</span>':''}<b>${fmt(precio)}</b>${o.pa?'<span><s>'+fmt(o.pa)+'</s></span>':''}</span></a>`}
+return `<a class="auto-fila${i===0&&v.exacta?' mejor':''}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">📦${o.i?`<img src="${esc(o.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="auto-info"><h3>${esc(o.n)}</h3><span class="auto-tienda">${esc(o.t)}</span>${v.etiqueta?'<span class="var-chip">'+esc(v.etiqueta)+'</span>':''}${rv&&rv.dto>=5?'<span class="var-chip">−'+rv.dto+'%</span>':''}${codigoAliHtml(o)}</span><span class="auto-precio">${i===0&&v.exacta?'<span class="auto-badge">★ '+esc(T[lang].buscarMejor)+'</span>':''}<b>${fmt(precio)}</b>${o.pa?'<span><s>'+fmt(o.pa)+'</s></span>':''}</span></a>`}
 
 /* Sugerencias de variantes según se escribe («iphone 17» → 256 GB,
    Pro, Pro Max…), pulsables: rellenan el buscador y buscan.
