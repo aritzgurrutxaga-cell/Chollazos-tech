@@ -1,0 +1,351 @@
+name: Actualizar ofertas
+
+# Qué hace este workflow:
+# 1. Trae productos de AliExpress con la API oficial de afiliación
+#    (aliexpress.affiliate.product.query), firmando cada llamada con
+#    ALIEXPRESS_APP_SECRET. Las claves viven solo en los secretos de
+#    GitHub: nunca aparecen en el código ni en la web publicada.
+# 2. Mezcla esos productos (con su enlace de afiliación promotion_link,
+#    precio en euros, foto y descuento) con las ofertas que ya recoge
+#    generar.py, y regenera index.html e historico_precios.json.
+# 3. Guarda los cambios en el repo; GitHub Pages publica la web sola.
+#
+# Se lanza a mano desde Actions (workflow_dispatch) y solo tres veces
+# al día. Si AliExpress falla en una ejecución programada, la web se
+# regenera igualmente con las ofertas habituales y queda un aviso en
+# el resumen de la ejecución; en una ejecución manual, si AliExpress
+# devuelve cero productos, el workflow falla para que se vea el motivo.
+#
+# Opcional: si creas también el secreto ALIEXPRESS_TRACKING_ID con tu
+# tracking ID de Portals, se enviará en cada llamada para atribuir las
+# comisiones a tu cuenta. Sin él, el workflow funciona igual.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 7,13,19 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-ofertas
+  cancel-in-progress: true
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Traer AliExpress y regenerar la web
+        env:
+          ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
+          ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}
+          ALIEXPRESS_TRACKING_ID: ${{ secrets.ALIEXPRESS_TRACKING_ID }}
+        run: |
+          python3 - <<'PY'
+          """AliExpress afiliación + regeneración de MerkeMerke.
+
+          Llama a aliexpress.affiliate.product.query con varias búsquedas
+          orientadas a regalo, convierte cada producto al formato de
+          oferta de generar.py y lo mezcla con las ofertas habituales
+          envolviendo generar.recoge(). Así no hay que tocar generar.py:
+          este workflow se pega entero y funciona.
+          """
+          import hashlib
+          import hmac
+          import json
+          import os
+          import re
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          import generar
+
+          APP_KEY = os.environ.get("ALIEXPRESS_APP_KEY", "").strip()
+          APP_SECRET = os.environ.get("ALIEXPRESS_APP_SECRET", "").strip()
+          TRACKING_ID = os.environ.get("ALIEXPRESS_TRACKING_ID", "").strip()
+          EVENTO = os.environ.get("GITHUB_EVENT_NAME", "")
+
+          # Búsquedas de regalo: variedad de categorías y precios.
+          BUSQUEDAS = [
+              "auriculares bluetooth",
+              "smartwatch",
+              "robot aspirador",
+              "freidora de aire",
+              "lampara led",
+              "mochila",
+              "juguete educativo",
+              "masajeador",
+              "altavoz bluetooth",
+              "herramientas hogar",
+          ]
+          MAX_ALIEXPRESS = 60
+          CAMPOS = ",".join([
+              "product_id", "product_title", "product_main_image_url",
+              "product_detail_url", "promotion_link", "target_sale_price",
+              "target_sale_price_currency", "target_original_price",
+              "target_original_price_currency", "discount", "evaluate_rate",
+              "lastest_volume", "first_level_category_name",
+              "second_level_category_name", "shop_id", "shop_url",
+          ])
+
+
+          def firma_sha256(params):
+              base = "".join(f"{k}{params[k]}" for k in sorted(params))
+              return hmac.new(APP_SECRET.encode("utf-8"),
+                              base.encode("utf-8"),
+                              hashlib.sha256).hexdigest().upper()
+
+
+          def firma_md5(params):
+              base = "".join(f"{k}{params[k]}" for k in sorted(params))
+              return hashlib.md5(
+                  f"{APP_SECRET}{base}{APP_SECRET}".encode("utf-8")
+              ).hexdigest().upper()
+
+
+          def parametros(busqueda):
+              params = {
+                  "method": "aliexpress.affiliate.product.query",
+                  "app_key": APP_KEY,
+                  "format": "json",
+                  "v": "2.0",
+                  "keywords": busqueda,
+                  "page_no": "1",
+                  "page_size": "20",
+                  "sort": "LAST_VOLUME_DESC",
+                  "ship_to_country": "ES",
+                  "target_currency": "EUR",
+                  "target_language": "ES",
+                  "fields": CAMPOS,
+              }
+              if TRACKING_ID:
+                  params["tracking_id"] = TRACKING_ID
+              return params
+
+
+          def post(url, params):
+              datos = urllib.parse.urlencode(params).encode("utf-8")
+              req = urllib.request.Request(
+                  url, data=datos, method="POST",
+                  headers={
+                      "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
+                      "User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)",
+                  })
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.loads(r.read().decode("utf-8", "replace"))
+
+
+          def extrae_productos(respuesta):
+              """(productos, error) desde el sobre de respuesta de AliExpress."""
+              if not isinstance(respuesta, dict):
+                  return [], "respuesta no JSON"
+              if "error_response" in respuesta:
+                  e = respuesta["error_response"] or {}
+                  return [], f"{e.get('code', '')} {e.get('msg', '')} {e.get('sub_msg', '')}".strip()
+              cuerpo = respuesta.get(
+                  "aliexpress_affiliate_product_query_response") or respuesta
+              resultado = (cuerpo.get("resp_result") or {})
+              codigo = str(resultado.get("resp_code", ""))
+              if codigo and codigo != "200":
+                  return [], f"resp_code={codigo} {resultado.get('resp_msg', '')}".strip()
+              datos = resultado.get("result") or {}
+              productos = (datos.get("products") or {}).get("product") or []
+              if isinstance(productos, dict):
+                  productos = [productos]
+              return productos, ""
+
+
+          # Puertas de enlace conocidas de la plataforma, en orden: primero
+          # la internacional actual (api-sg, firma HMAC-SHA256) y, si la app
+          # solo responde por la clásica TOP, firma MD5 con hora de Shanghái.
+          PUERTAS = [
+              ("api-sg/sync sha256", "https://api-sg.aliexpress.com/sync",
+               "sha256", lambda: str(int(time.time() * 1000)), firma_sha256),
+              ("api-sg/rest sha256", "https://api-sg.aliexpress.com/rest",
+               "sha256", lambda: str(int(time.time() * 1000)), firma_sha256),
+              ("TOP md5", "https://eco.taobao.com/router/rest",
+               "md5",
+               lambda: datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d %H:%M:%S"),
+               firma_md5),
+          ]
+
+
+          def llama(busqueda, puerta):
+              nombre, url, metodo_firma, marca_tiempo, firma = puerta
+              params = parametros(busqueda)
+              params["sign_method"] = metodo_firma
+              params["timestamp"] = marca_tiempo()
+              params["sign"] = firma(params)
+              return extrae_productos(post(url, params))
+
+
+          def numero(valor):
+              try:
+                  return float(str(valor).replace(",", ".").replace("%", "").strip())
+              except (TypeError, ValueError):
+                  return None
+
+
+          def convierte(producto, hoy):
+              titulo = re.sub(r"\s+", " ",
+                              str(producto.get("product_title") or "")).strip()
+              precio = numero(producto.get("target_sale_price"))
+              enlace = str(producto.get("promotion_link")
+                           or producto.get("product_detail_url") or "").strip()
+              if not titulo or not precio or precio <= 0 or not enlace:
+                  return None
+              if precio < 3 or precio > 500:
+                  return None
+              original = numero(producto.get("target_original_price"))
+              descuento = numero(producto.get("discount"))
+              # Calidad mínima: rebaja real y algo de ventas/valoración,
+              # para que el catálogo no se llene de relleno sin descuento.
+              volumen = numero(producto.get("lastest_volume")) or 0
+              valoracion = numero(producto.get("evaluate_rate")) or 0
+              if descuento is not None and descuento < 20:
+                  return None
+              if volumen < 10 and valoracion < 90:
+                  return None
+              clave, ambigua = generar.clave_producto(enlace, "AliExpress", titulo)
+              # El enlace de afiliación (s.click…) no lleva el ID en la ruta:
+              # la clave estable sale del product_id de la API.
+              pid = str(producto.get("product_id") or "").strip()
+              if pid:
+                  clave = f"aliexpress:{pid}"
+              oferta = {
+                  "n": titulo[:140],
+                  "c": generar.categoria(titulo),
+                  "t": "AliExpress",
+                  "p": round(precio, 2),
+                  "u": enlace,
+                  "f": hoy,
+                  "i": str(producto.get("product_main_image_url") or ""),
+                  "tg": generar.etiquetas(titulo),
+                  "_k": clave,
+                  "_amb": ambigua,
+                  "_volumen": volumen,
+                  "_valoracion": valoracion,
+              }
+              if original and original > precio:
+                  oferta["pa"] = round(original, 2)
+                  oferta["rp"] = round((1 - precio / original) * 100)
+                  oferta["ra"] = round(original - precio, 2)
+              elif descuento and 0 < descuento < 100:
+                  original = precio / (1 - descuento / 100)
+                  oferta["pa"] = round(original, 2)
+                  oferta["rp"] = round(descuento)
+                  oferta["ra"] = round(original - precio, 2)
+              return oferta
+
+
+          def trae_aliexpress():
+              if not APP_KEY or not APP_SECRET:
+                  return [], ("faltan los secretos ALIEXPRESS_APP_KEY / "
+                              "ALIEXPRESS_APP_SECRET en GitHub")
+              hoy = datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
+              puerta_ok = None
+              errores = []
+              crudos = []
+              for busqueda in BUSQUEDAS:
+                  puertas = [puerta_ok] if puerta_ok else PUERTAS
+                  for puerta in puertas:
+                      try:
+                          productos, error = llama(busqueda, puerta)
+                      except Exception as e:  # noqa: BLE001
+                          productos, error = [], f"{type(e).__name__}: {e}"
+                      if productos:
+                          if puerta_ok is None:
+                              puerta_ok = puerta
+                              print(f"AliExpress: puerta válida {puerta[0]}")
+                          crudos.extend(productos)
+                          break
+                      errores.append(f"{busqueda} vía {puerta[0]}: {error or 'sin productos'}")
+                  else:
+                      print(f"::warning::AliExpress sin resultados para «{busqueda}»")
+              ofertas, vistos = [], set()
+              for producto in crudos:
+                  oferta = convierte(producto, hoy)
+                  if oferta and oferta["_k"] not in vistos:
+                      vistos.add(oferta["_k"])
+                      ofertas.append(oferta)
+              # Mejores primero: descuento, ventas y valoración.
+              ofertas.sort(key=lambda o: (o.get("rp", 0),
+                                          min(o["_volumen"], 10000) / 100,
+                                          o["_valoracion"]), reverse=True)
+              ofertas = ofertas[:MAX_ALIEXPRESS]
+              for o in ofertas:
+                  o.pop("_volumen", None)
+                  o.pop("_valoracion", None)
+              if not ofertas and errores:
+                  return [], "; ".join(errores[:3])
+              return ofertas, ""
+
+
+          def resumen(texto):
+              ruta = os.environ.get("GITHUB_STEP_SUMMARY")
+              if ruta:
+                  with open(ruta, "a", encoding="utf-8") as f:
+                      f.write(texto + "\n")
+
+
+          ali, error_ali = trae_aliexpress()
+          if ali:
+              Path("aliexpress.json").write_text(
+                  json.dumps(
+                      {"actualizado": datetime.now(ZoneInfo("Europe/Madrid")).isoformat(),
+                       "productos": len(ali),
+                       "ofertas": [{k: v for k, v in o.items()
+                                    if not k.startswith("_")} for o in ali]},
+                      ensure_ascii=False, indent=1),
+                  encoding="utf-8")
+              print(f"AliExpress: {len(ali)} productos con enlace de afiliación")
+              resumen(f"### AliExpress\n\n{len(ali)} productos mezclados en la web.")
+          else:
+              print(f"::warning::AliExpress: 0 productos. {error_ali}")
+              resumen(f"### AliExpress\n\n⚠️ 0 productos. Motivo: {error_ali}")
+              if EVENTO == "workflow_dispatch":
+                  # En manual interesa ver el fallo, no publicar a medias.
+                  sys.exit(f"AliExpress no devolvió productos: {error_ali}")
+
+          recoge_original = generar.recoge
+
+
+          def recoge_con_aliexpress():
+              base = recoge_original()
+              claves = {o["_k"] for o in base}
+              extra = [o for o in ali if o["_k"] not in claves]
+              print(f"Ofertas totales: {len(base)} habituales + "
+                    f"{len(extra)} de AliExpress")
+              return base + extra
+
+
+          generar.recoge = recoge_con_aliexpress
+          sys.exit(generar.main())
+          PY
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add index.html historico_precios.json regalo_del_dia.json
+          if [ -f aliexpress.json ]; then git add aliexpress.json; fi
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+            exit 0
+          fi
+          git commit -m "Actualizar ofertas con AliExpress"
+          git push
