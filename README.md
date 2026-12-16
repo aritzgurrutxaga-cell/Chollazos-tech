@@ -29,6 +29,8 @@ avanza automáticamente: se pasa deslizando en horizontal, con una
 sola tarjeta visible (la siguiente no asoma, para que no parezca un
 scroll infinito) y un aviso superpuesto «Desliza →» parpadeando unos
 segundos al abrir las sugerencias, que se va solo o al primer toque.
+Bajo el carrusel no hay mensaje de deslizar, solo la barra de
+progreso.
 «← Cambiar» (o Esc) vuelve al paso 1. En móvil
 el paso 2 cabe de una vez en la pantalla, sin scroll de página: la
 foto se ajusta al alto visible y los controles quedan siempre a la
