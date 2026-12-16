@@ -36,10 +36,12 @@ Al deslizar, la tarjeta centrada queda nítida y las que se alejan
 se difuminan, bajan de opacidad y encogen un pelín de forma
 continua (sin efecto con movimiento reducido).
 Arriba en el paso 2, el rango de precio y la categoría son
-editables (dos selectores en pastilla) y se reaplican al momento
+editables (dos selectores lado a lado en la misma fila, con
+color y sombra, nada minimalistas) y se reaplican al momento
 sin salir de las sugerencias ni crear entradas de historial.
+No hay botón «Cambiar».
 «Sugerir regalos» crea una entrada propia en el historial del
-navegador (`#sugerencias`): el botón atrás (y «← Cambiar» o Esc)
+navegador (`#sugerencias`): el botón atrás (o Esc)
 vuelve al paso 1 a elegir precio y categoría sin salir de la web,
 y adelante reabre las sugerencias. En móvil
 el paso 2 cabe de una vez en la pantalla, sin scroll de página: la
