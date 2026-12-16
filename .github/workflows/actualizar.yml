@@ -333,12 +333,19 @@ jobs:
                   else:
                       print(f"::warning::AliExpress sin resultados para «{busqueda}»")
               print(f"AliExpress: {len(crudos)} productos crudos de la API")
+              from collections import Counter
+              print("Crudos por búsqueda:",
+                    dict(Counter(b for b, _ in crudos)))
               ofertas, vistos = [], set()
               for busqueda, producto in crudos:
                   oferta = convierte(producto, hoy, busqueda)
                   if oferta and oferta["_k"] not in vistos:
                       vistos.add(oferta["_k"])
                       ofertas.append(oferta)
+              print("Aceptadas por búsqueda:",
+                    dict(Counter(o["_busqueda"] for o in ofertas)))
+              print("Rechazos:", dict(sorted(
+                  MOTIVOS.items(), key=lambda x: -x[1])[:8]))
               # Mejores primero por búsqueda y reparto equilibrado entre
               # búsquedas (round-robin), con tope de casi-duplicados por
               # título, para que 600 productos no sean 600 auriculares.
