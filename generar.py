@@ -378,7 +378,17 @@ def modelo_normalizado(nombre):
     segmento = re.split(r"[,|]", str(nombre or ""))[0]
     plano = unicodedata.normalize("NFD", segmento.lower())
     plano = "".join(c for c in plano if not unicodedata.combining(c))
-    nt = [t for t in re.split(r"[^a-z0-9+]+", plano) if t]
+    sinonimos = {"carcasa": "funda", "carcasas": "funda",
+                 "colonia": "perfume", "deportivas": "zapatillas",
+                 "deportiva": "zapatillas", "cascos": "auriculares"}
+    nt = []
+    for t in re.split(r"[^a-z0-9+]+", plano):
+        if not t:
+            continue
+        if t == "airfryer":
+            nt += ["freidora", "aire"]
+        else:
+            nt.append(sinonimos.get(t, t))
     if nt and nt[0] == "lego":
         cod = next((t for t in nt if re.fullmatch(r"\d{4,}", t)), None)
         if cod:
@@ -404,6 +414,7 @@ def modelo_normalizado(nombre):
         "perfume", "colonia", "zapatillas", "mochila", "camiseta",
         "vestido", "pantalon", "chaqueta", "gafas", "bolso",
         "cartera", "gorra", "sudadera", "jersey", "falda", "botas",
+        "fundas", "carcasas", "correas", "cargadores", "cables",
         "sandalias", "crema", "champu", "gel", "maquillaje",
         "pintalabios", "mascara", "silla", "mesa", "lampara", "sofa",
         "cama", "armario", "escritorio", "teclado", "raton",
@@ -437,6 +448,86 @@ def modelo_normalizado(nombre):
             modelo = a + modelo[len(de):]
             break
     return modelo
+
+
+def busquedas_de(nombre, modelo=None):
+    """Índice de búsqueda interno: cómo buscaría el usuario el
+    producto (categoría, marca madre y sinónimos), además del modelo
+    normalizado. Espejo de busquedasDe() en el JS."""
+    m = modelo or modelo_normalizado(nombre)
+    if not m:
+        return ""
+    n = re.sub(r"[^a-z0-9 ]", " ", modelo_normalizado(nombre + " " + m))
+    import unicodedata
+    plano = unicodedata.normalize("NFD", str(nombre or "").lower())
+    plano = "".join(c for c in plano if not unicodedata.combining(c))
+    titulo = " " + re.sub(r"[^a-z0-9]+", " ", plano) + " "
+    mt = m.split()
+    out = []
+
+    def add(x):
+        x = re.sub(r"\s+", " ", x or "").strip()
+        if x and len(x) <= 64 and x not in out:
+            out.append(x)
+
+    add(m)
+    if re.match(r"(redmi|poco)\b", m):
+        add("xiaomi " + m)
+    if m.startswith("galaxy "):
+        add("samsung " + m)
+    if re.match(r"(iphone|airpods|ipad|macbook|watch)\b", m):
+        add("apple " + m)
+    if m.startswith("pixel "):
+        add("google " + m)
+    categorias = {
+        "perfume", "colonia", "zapatillas", "mochila", "camiseta",
+        "vestido", "pantalon", "chaqueta", "gafas", "bolso",
+        "cartera", "gorra", "sudadera", "jersey", "falda", "botas",
+        "fundas", "carcasas", "correas", "cargadores", "cables",
+        "sandalias", "crema", "champu", "gel", "maquillaje",
+        "pintalabios", "mascara", "silla", "mesa", "lampara", "sofa",
+        "cama", "armario", "escritorio", "teclado", "raton", "funda",
+        "carcasa", "correa", "cargador", "cable", "base", "protector",
+        "soporte", "adaptador", "estuche", "bolsa",
+    }
+    sin_cat = " ".join(mt[1:]) if mt and mt[0] in categorias else m
+    if mt and mt[0] in categorias:
+        add(sin_cat)
+        if len(mt) > 1:
+            add(mt[0] + " " + mt[1])
+    if re.search(r"\b(iphone|galaxy|redmi|poco|pixel)\b", m) and not re.match(
+            r"(funda|fundas|carcasa|carcasas|correa|correas|cargador|cargadores|cable|cables)\b", m):
+        add("movil " + m)
+        add("smartphone " + m)
+    if re.search(r"\b(auriculares|buds|airpods|headphones|cascos)\b", titulo) \
+            or re.search(r"\b(buds|airpods)\b", m):
+        add("auriculares " + sin_cat)
+        add("cascos " + sin_cat)
+    if re.match(r"perfume\b", m):
+        add("colonia " + sin_cat)
+    if re.match(r"funda\b", m):
+        add("carcasa " + sin_cat)
+    if re.match(r"zapatillas\b", m):
+        add("deportivas " + sin_cat)
+    if re.search(r"\b(roborock|dreame|ecovacs)\b", m) or " aspirador" in titulo:
+        add("robot aspirador " + sin_cat)
+        add("aspiradora " + sin_cat)
+    if " freidora" in titulo or " airfryer" in titulo:
+        resto = re.sub(r"^freidora( de)? aire ?", "", sin_cat)
+        add("airfryer " + resto)
+        add("freidora de aire " + resto)
+    if re.search(r"\b(reloj|smartwatch|watch)\b", titulo) or re.match(r"watch\b", m):
+        add("reloj " + sin_cat)
+        add("smartwatch " + sin_cat)
+    if re.search(r"\bps5\b", m):
+        add(re.sub(r"\bps5\b", "playstation 5", m))
+    if "playstation 5" in m:
+        add(m.replace("playstation 5", "ps5"))
+    cap = re.search(r"\b(64|128|256|512|1024)\s?gb\b",
+                    str(nombre or "").lower())
+    if cap:
+        add(m + " " + cap.group(1) + " gb")
+    return "|".join(out[:8])
 
 
 def recoge():
@@ -560,6 +651,8 @@ def registra(historico, clave, nombre, nombre_tienda, fecha_iso, p, pc):
     prod = historico["productos"].setdefault(
         clave, {"n": nombre, "t": nombre_tienda, "obs": {}})
     prod["n"] = nombre
+    prod["m"] = modelo_normalizado(nombre)
+    prod["q"] = busquedas_de(nombre, prod["m"])
     obs = prod["obs"].get(fecha_iso)
     if obs is None or p < obs["p"]:
         prod["obs"][fecha_iso] = {"p": p, **({"pc": pc} if pc else {})}
@@ -1360,7 +1453,7 @@ body.paso2 .rcontrol{min-height:40px}
 const TIENDAS_OK=['AliExpress','Amazon','PcComponentes'];
 const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t));
 /* Cada producto del catálogo, asociado a su modelo normalizado. */
-ofertas.forEach(o=>{if(!o.m)o.m=modeloNormalizado(o.n)});
+ofertas.forEach(o=>{if(!o.m)o.m=modeloNormalizado(o.n);if(!o.q)o.q=busquedasDe(o.n,o.m)});
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
@@ -1499,9 +1592,10 @@ const MODELO_ALIAS={'xiaomi redmi':'redmi','xiaomi poco':'poco','samsung galaxy'
 const MODELO_MARCAS_SET=new Set(['iphone','galaxy','pixel','redmi','xiaomi','poco','honor','oneplus','oppo','vivo','realme','motorola','huawei','nothing','airpods','ipad','macbook','ps5','playstation','xbox','switch','roborock','dreame','ecovacs','dyson','lego','sony','samsung','apple','garmin','amazfit','buds','watch','lenovo','asus','acer','hp','dell','msi','nintendo','google','philips','bosch','makita','anker','jbl','bose','sennheiser','lg','tcl','hisense','lacoste','dior','chanel','nike','adidas','puma','eastpak','casio','nivea','cecotec','rowenta','braun','ikea','zara','mango','bershka','stradivarius','levis','tommy','hilfiger','calvin','klein','ralph','lauren','armani','versace','gucci','prada','burberry','hugo','boss','carolina','herrera','rabanne','givenchy','kenzo','azzaro','montblanc','bvlgari','dolce','gabbana','converse','vans','skechers','asics','reebok','fila']);
 const MODELO_CAT=new Set(['perfume','colonia','zapatillas','mochila','camiseta','vestido','pantalon','chaqueta','gafas','bolso','cartera','gorra','sudadera','jersey','falda','botas','sandalias','crema','champu','gel','maquillaje','pintalabios','mascara','silla','mesa','lampara','sofa','cama','armario','escritorio','teclado','raton']);
 const MODELO_ACC=new Set(['funda','fundas','carcasa','carcasas','correa','correas','cargador','cargadores','cable','cables','base','protector','protectora','soporte','adaptador','estuche','bolsa','mochila']);
+const MODELO_SINONIMOS={carcasa:'funda',carcasas:'funda',colonia:'perfume',deportivas:'zapatillas',deportiva:'zapatillas',cascos:'auriculares'};
 function modeloNormalizado(nombre){
 const segmento=String(nombre||'').split(/[,|]/)[0];
-let nt=tokensModelo(segmento);
+let nt=tokensModelo(segmento).flatMap(t=>t==='airfryer'?['freidora','aire']:[MODELO_SINONIMOS[t]||t]);
 /* LEGO con código de set en el título: el modelo es marca+código. */
 if(nt[0]==='lego'){const cod=nt.find(t=>/^\d{4,}$/.test(t));if(cod)return 'lego '+cod}
 /* Ancla en la primera marca conocida: fuera el ruido previo
@@ -1530,6 +1624,39 @@ function esExactaModelo(q,o){
 if(modeloNormalizado(q)!==(o.m||modeloNormalizado(o.n)))return false;
 const cq=capacidadDe(q),cn=capacidadDe(o.n);
 return !cq||!cn||cq===cn}
+/* Índice de búsqueda interno: cómo buscaría el usuario cada
+   producto. Alias por categoría, marca madre y sinónimos, además
+   del modelo normalizado. Se guarda en o.q y solo sirve para
+   encontrar; el filtro exacto sigue siendo el modelo o.m. */
+function busquedasDe(nombre,modelo){
+const m=modelo||modeloNormalizado(nombre);if(!m)return'';
+const n=normaliza(nombre);const mt=m.split(' ');const out=new Set([m]);
+const add=x=>{x=(x||'').replace(/\s+/g,' ').trim();if(x&&x.length<=64)out.add(x)};
+if(/^(redmi|poco)\b/.test(m))add('xiaomi '+m);
+if(/^galaxy\b/.test(m))add('samsung '+m);
+if(/^(iphone|airpods|ipad|macbook|watch)\b/.test(m))add('apple '+m);
+if(/^pixel\b/.test(m))add('google '+m);
+if(MODELO_CAT.has(mt[0])||MODELO_ACC.has(mt[0])){
+add(mt.slice(1).join(' '));
+if(mt[1])add(mt[0]+' '+mt[1])}
+const sinCat=(MODELO_CAT.has(mt[0])||MODELO_ACC.has(mt[0]))?mt.slice(1).join(' '):m;
+if(/\b(iphone|galaxy|redmi|poco|pixel)\b/.test(m)&&!/^(funda|fundas|carcasa|carcasas|correa|correas|cargador|cargadores|cable|cables)\b/.test(m)){
+add('movil '+m);add('smartphone '+m)}
+if(/\b(auriculares|buds|airpods|headphones|cascos)\b/.test(n)||/\b(buds|airpods)\b/.test(m)){
+add('auriculares '+sinCat);add('cascos '+sinCat)}
+if(/^perfume\b/.test(m))add('colonia '+sinCat);
+if(/^funda\b/.test(m))add('carcasa '+sinCat);
+if(/^zapatillas\b/.test(m))add('deportivas '+sinCat);
+if(/\b(roborock|dreame|ecovacs)\b/.test(m)||/\baspirador/.test(n)){
+add('robot aspirador '+sinCat);add('aspiradora '+sinCat)}
+if(/\bfreidora\b/.test(n)||/\bairfryer\b/.test(n)){
+add('airfryer '+sinCat.replace(/^freidora( de)? aire ?/,''));add('freidora de aire '+sinCat.replace(/^freidora( de)? aire ?/,''))}
+if(/\b(reloj|smartwatch|watch)\b/.test(n)||/^watch\b/.test(m)){
+add('reloj '+sinCat);add('smartwatch '+sinCat)}
+if(/\bps5\b/.test(m))add(m.replace(/\bps5\b/,'playstation 5'));
+if(/\bplaystation 5\b/.test(m))add(m.replace(/\bplaystation 5\b/,'ps5'));
+const cap=capacidadDe(nombre);if(cap)add(m+' '+cap+' gb');
+return[...out].slice(0,8).join('|')}
 function esModeloConcreto(q){
 const qt=tokensModelo(q).filter(t=>!MODELO_IGNORA.has(t));
 return qt.some(t=>/\d/.test(t))||(qt.length>=2&&MODELO_RE.test(normaliza(q)))}
@@ -1664,7 +1791,7 @@ const caja=document.getElementById('buscar-dropdown');if(!caja)return;
 const crudo=(q||'').trim();
 if(crudo.length<2){ocultaDropdown();return}
 const base=baseBonita(crudo);const nq=normaliza(crudo);
-const propios=ofertas.filter(o=>esRelevante(o.n,crudo)&&!esAccesorio(o.n,q,o.p)).map(o=>o.n);
+const propios=ofertas.filter(o=>esRelevante(o.n+' '+(o.m||'')+' '+(o.q||''),crudo)&&!esAccesorio(o.n,q,o.p)).map(o=>o.n);
 const sufijos=[...variantesConocidas(crudo),
 ...variantesDeNombres(crudo,nombresAuto||[]),
 ...variantesDeNombres(crudo,propios)];
@@ -1703,7 +1830,7 @@ const vistosP=new Set();const productos=[];
 for(const o of [...remotosProd,...ofertas]){
 if(productos.length>=5)break;
 if(!TIENDAS_OK.includes(o.t))continue;
-if(!esRelevante(o.n,crudo))continue;
+if(!esRelevante(o.n+' '+(o.m||'')+' '+(o.q||''),crudo))continue;
 if(esModeloConcreto(crudo)&&!esExactaModelo(crudo,o))continue;
 if(esAccesorio(o.n,crudo,precioEfectivo(o)))continue;
 const k=normaliza(o.n).slice(0,45);if(vistosP.has(k))continue;vistosP.add(k);
@@ -1741,9 +1868,9 @@ const caja=document.getElementById('buscar-resultados');if(!caja)return;
 if(!terminos.length){pintaVariantes('');caja.innerHTML='';return}
 pintaVariantes(crudo,buscarRemotoQ===q?buscarRemotos.filter(o=>!esAccesorio(o.n,crudo,o.p)).map(o=>o.n):[]);
 const catalogo=ofertas.filter(o=>TIENDAS_OK.includes(o.t)).filter(o=>{
-const todo=tokensModelo(o.n+' '+o.t+' '+o.c+' '+(o.tg||[]).join(' '));
+const todo=tokensModelo(o.n+' '+o.t+' '+o.c+' '+(o.m||'')+' '+(o.q||'')+' '+(o.tg||[]).join(' '));
 return terminos.every(t=>tokenCasa(t,todo))});
-const remotos=(buscarRemotoQ===q?buscarRemotos:[]).filter(o=>esRelevante(o.n,crudo));
+const remotos=(buscarRemotoQ===q?buscarRemotos:[]).filter(o=>esRelevante(o.n+' '+(o.m||'')+' '+(o.q||''),crudo));
 const claves=new Set(catalogo.map(o=>normaliza(o.n).slice(0,60)+'|'+o.p));
 const mezclados=catalogo.concat(remotos.filter(o=>!claves.has(normaliza(o.n).slice(0,60)+'|'+o.p)));
 const puntuados=mezclados.map(o=>{const precio=precioEfectivo(o);
@@ -1992,6 +2119,7 @@ def main():
                  precio_con_cupon(o["t"], o["p"], hoy))
         o["id"] = o["_k"]  # ID estable, para la elección manual en JSON
         o["m"] = modelo_normalizado(o["n"])  # modelo normalizado interno
+        o["q"] = busquedas_de(o["n"], o["m"])  # índice de búsqueda interno
         for interno in ("_k", "_amb", "_score", "_bajada"):
             o.pop(interno, None)
     guarda_historico(historico)
