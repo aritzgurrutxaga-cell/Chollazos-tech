@@ -554,6 +554,10 @@ def recoge():
                 "n": limpia(titulo), "c": categoria(titulo),
                 "t": nombre_tienda, "p": p, "u": enlace,
                 "f": fecha[:10], "i": imagen, "tg": etiquetas(titulo),
+                # Prioridad interna en Chollos: las ofertas habituales
+                # van siempre primero y el resto del catálogo después.
+                # Marca opaca, sin nombrar la fuente en la web.
+                "pr": 1,
                 "_k": clave, "_amb": ambigua,
             }
             if anterior and anterior > p:
@@ -1933,6 +1937,10 @@ function pinta(reset){
 if(reset)visiblesChollos=60;
 let lista=ofertas;
 if(interesesSel.size)lista=lista.filter(o=>[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)));
+/* En Chollos mandan primero las ofertas habituales (marca interna
+   pr) y después el resto del catálogo, conservando el orden de
+   cada grupo. Sin nombrar la fuente en la web. */
+lista=[...lista.filter(o=>o.pr),...lista.filter(o=>!o.pr)];
 document.getElementById('cuenta').textContent=lista.length;document.querySelectorAll('.fcuenta').forEach(fc=>fc.textContent=interesesSel.size?T[lang].res(lista.length):'');
 const resto=lista.length-visiblesChollos;
 document.getElementById('grid').innerHTML=(lista.slice(0,visiblesChollos).map(o=>tarjetaHtml(o)).join('')||'<p>'+T[lang].sin+'</p>')+(resto>0?'<button type="button" class="ver-mas" onclick="visiblesChollos+=60;pinta()">'+esc(T[lang].verMas(resto))+'</button>':'')}
@@ -2173,6 +2181,15 @@ def fusiona_catalogo(actuales, previas):
                 limpia_o.pop(campo, None)
         limpia_o["m"] = modelo_normalizado(limpia_o["n"])
         limpia_o["q"] = busquedas_de(limpia_o["n"], limpia_o["m"])
+        if "pr" not in limpia_o:
+            # Catálogo anterior a la marca de prioridad: las tiendas
+            # que no son AliExpress solo entran por la fuente habitual,
+            # y en AliExpress la foto enlazada distingue el origen
+            # (la API sirve sus fotos desde su propio CDN).
+            anfitrion = urllib.parse.urlparse(limpia_o.get("i") or "").netloc
+            if (limpia_o.get("t") != "AliExpress"
+                    or anfitrion == urllib.parse.urlparse(BASE).netloc):
+                limpia_o["pr"] = 1
         acumuladas.append(limpia_o)
     acumuladas.sort(key=lambda o: o.get("f") or "", reverse=True)
     total = (actuales + acumuladas)[:CATALOGO_MAX]

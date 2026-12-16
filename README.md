@@ -106,6 +106,15 @@ en la última hora, Muse no fuerza y avisa una vez de que GitHub
 volvió a programar. El dispatch manual desde Actions sigue siendo
 barrido completo (`modo=completo`, por defecto).
 
+## Chollos: primero las ofertas habituales
+
+En la pestaña «Chollos» se muestran siempre primero las ofertas de
+la fuente habitual y después el resto del catálogo (los productos
+de AliExpress aprovisionados por la API), conservando el orden
+dentro de cada grupo y también con filtros de interés. La marca es
+interna (`pr` en los datos, asignada al recoger y deducida para el
+catálogo acumulado anterior) y la fuente no se nombra en la web.
+
 ## Buscar: solo AliExpress, Amazon, PcComponentes y MediaMarkt
 
 La web presenta cuatro tiendas: AliExpress, Amazon, PcComponentes
