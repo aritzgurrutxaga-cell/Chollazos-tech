@@ -10,8 +10,10 @@ name: Actualizar ofertas
 #    generar.py, y regenera index.html e historico_precios.json.
 # 3. Guarda los cambios en el repo; GitHub Pages publica la web sola.
 #
-# Se lanza a mano desde Actions (workflow_dispatch, barrido completo)
-# y cada hora en horario programado. Para no saturar la API de
+# Se lanza a mano desde Actions (workflow_dispatch, barrido completo;
+# con input modo=horario, la tanda rotada de esa hora, que es lo que
+# usa Muse para forzarlo cada hora mientras GitHub no programe el
+# schedule) y cada hora en horario programado. Para no saturar la API de
 # AliExpress (98 búsquedas por barrido completo serían 2.352
 # llamadas al día y agotarían la cuota de la app), cada ejecución
 # programada consulta solo una octava parte de las búsquedas, en
@@ -32,6 +34,13 @@ name: Actualizar ofertas
 
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "completo = barrido entero; horario = tanda rotada de esta hora"
+        required: false
+        default: "completo"
+        type: choice
+        options: ["completo", "horario"]
   schedule:
     # Cada hora al minuto 23 (UTC; en Madrid también al :23).
     # Lejos del minuto 0, cuando GitHub concentra y retrasa horarios.
@@ -58,6 +67,7 @@ jobs:
 
       - name: Traer AliExpress y regenerar la web
         env:
+          MODO: ${{ inputs.modo }}
           ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
           ALIEXPRESS_APP_SECRET: ${{ secrets.ALIEXPRESS_APP_SECRET }}
           ALIEXPRESS_TRACKING_ID: ${{ secrets.ALIEXPRESS_TRACKING_ID }}
@@ -91,6 +101,9 @@ jobs:
           APP_SECRET = os.environ.get("ALIEXPRESS_APP_SECRET", "").strip()
           TRACKING_ID = os.environ.get("ALIEXPRESS_TRACKING_ID", "").strip()
           EVENTO = os.environ.get("GITHUB_EVENT_NAME", "")
+          # Horario = schedule de GitHub o dispatch forzado por Muse
+          # con modo=horario: misma tanda rotada y mismas 2 páginas.
+          ES_HORARIO = EVENTO == "schedule" or os.environ.get("MODO", "") == "horario"
 
           # Búsquedas de regalo: variedad de categorías y precios.
           BUSQUEDAS = [
@@ -148,8 +161,8 @@ jobs:
 
 
           def busquedas_de_esta_ejecucion():
-              if EVENTO != "schedule":
-                  return BUSQUEDAS  # manual: barrido completo
+              if not ES_HORARIO:
+                  return BUSQUEDAS  # manual completo: barrido entero
               hora = datetime.now(ZoneInfo("Europe/Madrid")).hour
               tanda = hora % TANDAS
               elegidas = BUSQUEDAS[tanda::TANDAS]
@@ -518,11 +531,11 @@ jobs:
           else:
               print(f"::warning::AliExpress: 0 productos. {error_ali}")
               resumen(f"### AliExpress\n\n⚠️ 0 productos. Motivo: {error_ali}")
-              if EVENTO == "workflow_dispatch":
-                  # En manual interesa ver el fallo, no publicar a medias.
+              if not ES_HORARIO:
+                  # En manual completo interesa ver el fallo, no publicar a medias.
                   sys.exit(f"AliExpress no devolvió productos: {error_ali}")
 
-          if EVENTO == "schedule":
+          if ES_HORARIO:
               # Cada hora basta con las ofertas recientes de la fuente
               # habitual (2 páginas); el fondo de 8 páginas se recoge
               # en el barrido manual y el catálogo acumulativo ya
