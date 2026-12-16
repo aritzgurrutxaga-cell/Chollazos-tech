@@ -35,7 +35,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -81,18 +81,35 @@ jobs:
 
           # Búsquedas de regalo: variedad de categorías y precios.
           BUSQUEDAS = [
-              "auriculares bluetooth",
-              "smartwatch",
-              "robot aspirador",
-              "freidora de aire",
-              "lampara led",
-              "mochila",
-              "juguete educativo",
-              "masajeador",
-              "altavoz bluetooth",
-              "herramientas hogar",
+              # Tech y gaming
+              "auriculares bluetooth", "auriculares gaming", "smartwatch",
+              "altavoz bluetooth", "teclado mecanico", "raton gaming",
+              "mando ps5", "consola retro", "proyector mini",
+              "cargador rapido usb", "power bank", "camara seguridad wifi",
+              "tira led rgb", "soporte movil coche", "tablet android",
+              # Hogar y cocina
+              "robot aspirador", "freidora de aire", "lampara led",
+              "aspiradora sin cable", "cafetera espresso", "batidora",
+              "humidificador", "organizador hogar", "silla ergonomica",
+              "manta electrica", "utensilios cocina", "cuchillos cocina",
+              "set herramientas", "taladro electrico", "masajeador",
+              # Belleza y cuidado
+              "secador pelo", "plancha pelo", "afeitadora electrica",
+              "cepillo dientes electrico", "perfume", "kit manicura",
+              "masajeador cuello", "espejo led",
+              # Deporte y aire libre
+              "mochila", "zapatillas running", "esterilla yoga",
+              "mancuernas ajustables", "linterna led", "tienda campana",
+              "botella termica", "guantes invierno", "reloj deportivo",
+              # Juguetes, friki y regalo
+              "juguete educativo", "lego compatible", "puzzle 1000 piezas",
+              "peluche grande", "juego mesa", "figura anime",
+              "coche teledirigido", "drone camara", "telescopio",
+              # Ropa y accesorios
+              "gafas sol", "cartera piel", "bolso mujer", "gorra",
+              "bufanda", "reloj hombre", "collar plata", "anillo",
           ]
-          MAX_ALIEXPRESS = 60
+          MAX_ALIEXPRESS = 600
           CAMPOS = ",".join([
               "product_id", "product_title", "product_main_image_url",
               "product_detail_url", "promotion_link", "target_sale_price",
@@ -208,7 +225,7 @@ jobs:
               return None
 
 
-          def convierte(producto, hoy):
+          def convierte(producto, hoy, busqueda=''):
               titulo = re.sub(r"\s+", " ",
                               str(producto.get("product_title") or "")).strip()
               precio = numero(producto.get("target_sale_price"))
@@ -239,7 +256,7 @@ jobs:
               if pid:
                   clave = f"aliexpress:{pid}"
               oferta = {
-                  "n": titulo[:140],
+                  "n": titulo[:110],
                   "c": generar.categoria(titulo),
                   "t": "AliExpress",
                   "p": round(precio, 2),
@@ -250,7 +267,7 @@ jobs:
                   "_k": clave,
                   "_amb": ambigua,
                   "_volumen": volumen,
-                  "_valoracion": valoracion,
+                  "_valoracion": valoracion, "_busqueda": busqueda,
               }
               if original and original > precio:
                   oferta["pa"] = round(original, 2)
@@ -283,26 +300,51 @@ jobs:
                           if puerta_ok is None:
                               puerta_ok = puerta
                               print(f"AliExpress: puerta válida {puerta[0]}")
-                          crudos.extend(productos)
+                          crudos.extend((busqueda, pr) for pr in productos)
+                            time.sleep(0.25)
                           break
                       errores.append(f"{busqueda} vía {puerta[0]}: {error or 'sin productos'}")
                   else:
                       print(f"::warning::AliExpress sin resultados para «{busqueda}»")
               print(f"AliExpress: {len(crudos)} productos crudos de la API")
               ofertas, vistos = [], set()
-              for producto in crudos:
-                  oferta = convierte(producto, hoy)
+              for busqueda, producto in crudos:
+                  oferta = convierte(producto, hoy, busqueda)
                   if oferta and oferta["_k"] not in vistos:
                       vistos.add(oferta["_k"])
                       ofertas.append(oferta)
-              # Mejores primero: descuento, ventas y valoración.
-              ofertas.sort(key=lambda o: (o.get("rp", 0),
-                                          min(o["_volumen"], 10000) / 100,
-                                          o["_valoracion"]), reverse=True)
-              ofertas = ofertas[:MAX_ALIEXPRESS]
+              # Mejores primero por búsqueda y reparto equilibrado entre
+              # búsquedas (round-robin), con tope de casi-duplicados por
+              # título, para que 600 productos no sean 600 auriculares.
+              def calidad(o):
+                  return (o.get("rp", 0), min(o["_volumen"], 10000) / 100,
+                          o["_valoracion"])
+              por_busqueda = {}
+              for o in ofertas:
+                  por_busqueda.setdefault(o["_busqueda"], []).append(o)
+              for lista in por_busqueda.values():
+                  lista.sort(key=calidad, reverse=True)
+              elegidas, titulos = [], {}
+              while len(elegidas) < MAX_ALIEXPRESS and por_busqueda:
+                  for b in list(por_busqueda):
+                      lista = por_busqueda[b]
+                      while lista:
+                          o = lista.pop(0)
+                          firma_t = " ".join(re.findall(r"[a-z0-9]+", o["n"].lower())[:6])
+                          if titulos.get(firma_t, 0) >= 2:
+                              continue
+                          titulos[firma_t] = titulos.get(firma_t, 0) + 1
+                          elegidas.append(o)
+                          break
+                      if not lista:
+                          del por_busqueda[b]
+                      if len(elegidas) >= MAX_ALIEXPRESS:
+                          break
+              ofertas = elegidas
               for o in ofertas:
                   o.pop("_volumen", None)
                   o.pop("_valoracion", None)
+                  o.pop("_busqueda", None)
               if not ofertas:
                   detalle = "; ".join(f"{k}: {v}" for k, v in sorted(MOTIVOS.items(), key=lambda x: -x[1])[:5])
                   return [], detalle or "; ".join(errores[:3])
