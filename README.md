@@ -130,7 +130,11 @@ La marca es interna (`pr` en los datos, asignada al recoger y
 deducida para el catálogo acumulado anterior; `fh`/`po` guardan la
 fecha/hora y la posición en la fuente para ordenar por recencia,
 porque el catálogo viene ordenado por puntuación) y la fuente no
-se nombra en la web.
+se nombra en la web. La fecha se muestra en cada tarjeta de
+Chollos y en las sugerencias de «No sé qué regalar»: «Publicado
+<día> · <hora>» en las de la fuente (`fh`) y «Visto <día>» en las
+de AliExpress API (`f`, última recogida, porque la API no da fecha
+de publicación).
 
 ## Buscar: solo AliExpress, Amazon, PcComponentes, MediaMarkt y Zalando
 
