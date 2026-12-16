@@ -1385,8 +1385,6 @@ footer{color:#8b8882;line-height:1.55}
 .fs[hidden]{display:none!important}
 .fs-cab{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
 .fs-tit-bloque{flex:1;min-width:0}
-.fs-ruta{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#96928c;margin:0 0 3px}
-.fs-ruta b{color:#a52a24}
 .fs-tit{display:block;font-weight:800;letter-spacing:-.02em;font-size:1.02rem;line-height:1.25}
 /* Rango y categoría editables arriba en sugerencias: dos selectores
    nativos en pastilla, compactos, que reaplican al momento. */
@@ -1433,7 +1431,6 @@ body.paso2 .pestana{min-height:40px;padding:6px}
 body.paso2 footer{display:none}
 body.paso2 .fs{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px;margin:0}
 body.paso2 .fs-cab{flex:none;align-items:center;margin:0 0 8px}
-body.paso2 .fs-ruta{margin:0 0 1px;font-size:.62rem}
 body.paso2 .fs-edit select{min-height:46px;font-size:.92rem;padding:9px 28px 9px 12px}
 body.paso2 .fs-meta{display:none}
 body.paso2 .fs-cab .rcuenta{padding:0}
@@ -1461,7 +1458,6 @@ body.paso2 .rcontrol{min-height:42px}
 /* Pantallas bajas: se recorta lo accesorio antes que la foto y los
    controles, para que siga cabiendo todo sin scroll. */
 @media(max-width:899px) and (max-height:640px){
-body.paso2 .fs-ruta{display:none}
 body.paso2 .fs .rinfo h3{-webkit-line-clamp:1;font-size:.92rem}
 body.paso2 .rinfo .tienda{display:none}
 body.paso2 .r-chollo{padding:4px 9px;font-size:.76rem}
@@ -1618,8 +1614,8 @@ body.paso2 .rres-wrap .rres{flex:1;min-height:0}
 <p class="paso-nota" id="paso-nota"></p>
 </div>
 </section>
-<section class="fs" id="fs" hidden aria-labelledby="fs-ruta">
-<div class="fs-cab"><div class="fs-tit-bloque"><p class="fs-ruta">merkemerke · <b id="fs-ruta"></b></p><div class="fs-edit"><select id="fs-precio" onchange="editaPrecioSugerencias(this)"></select><select id="fs-cat" onchange="editaCategoriaSugerencias(this)"></select></div><p class="fs-meta" id="fs-meta"></p></div><span class="rcuenta" id="rcuenta"></span></div>
+<section class="fs" id="fs" hidden>
+<div class="fs-cab"><div class="fs-tit-bloque"><div class="fs-edit"><select id="fs-precio" onchange="editaPrecioSugerencias(this)"></select><select id="fs-cat" onchange="editaCategoriaSugerencias(this)"></select></div><p class="fs-meta" id="fs-meta"></p></div><span class="rcuenta" id="rcuenta"></span></div>
 <div class="rres-wrap"><div class="rres" id="rres" aria-live="polite"></div><div class="rdesliza-aviso" id="r-desliza-aviso" aria-hidden="true" hidden><span id="r-desliza-aviso-txt"></span></div></div>
 <div class="rdesliza"><div class="rprogreso" aria-hidden="true"><i id="r-progreso"></i></div></div>
 </section>
@@ -2249,7 +2245,6 @@ actualizaCuentaRandom();pintaAuto()}
    paso 1 y las sugerencias ocupan su sitio bajo las pestañas, con
    la cabecera visible. Atrás vuelve al paso 1. */
 function pintaFsTit(){const t=T[lang];
-document.getElementById('fs-ruta').textContent=t.randomTit;
 const sp=document.getElementById('fs-precio'),sc=document.getElementById('fs-cat');
 sp.setAttribute('aria-label',t.pasoPrecio);sc.setAttribute('aria-label',t.pasoCats);
 sp.innerHTML=hitos.map(([x,fr])=>'<option value="'+x+'"'+(fr===franjaActual?' selected':'')+'>'+esc(t.franjas[fr])+'</option>').join('');
