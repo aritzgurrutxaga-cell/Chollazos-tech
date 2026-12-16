@@ -22,13 +22,16 @@ BASE = "https://nolodejesescapar.com"
 UA = {"User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)"}
 OUT = Path(__file__).with_name("index.html")
 # Fondo de armario: varias páginas de la fuente habitual (solo las
-# cuatro tiendas permitidas, enlaces directos a tienda y sin nombrarla
+# tiendas permitidas, enlaces directos a tienda y sin nombrarla
 # en la web), para que random/buscar tengan catálogo de sobra.
 MAX_OFERTAS = 420
 PAGINAS_FONDO = 8
-# La web presenta estas cuatro tiendas, integradas en una misma
-# lista, sin apartados por tienda ni comparadores.
-TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes", "MediaMarkt"}
+# La web presenta estas tiendas, integradas en una misma lista,
+# sin apartados por tienda ni comparadores. Zalando entra solo si
+# la fuente publica ofertas suyas (a 16-12-2026, ninguna en las
+# 800 recientes) y es la única tienda de ropa: ver filtra_ropa().
+TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes",
+                      "MediaMarkt", "Zalando"}
 
 
 def get(url):
@@ -59,7 +62,7 @@ def robots_permite(ruta):
 def limpia(titulo):
     t = html.unescape(re.sub(r"<[^>]+>", "", titulo or "")).strip()
     t = re.sub(r"^(¡)?(Ofertón|Chollo|Rebaja|Descuento|Preciazo|Gangazo|Chollazo)"
-               r"(\s+(Amazon|AliExpress|MediaMarkt|PcComponentes|Xiaomi))?\s*!\s*", "", t, flags=re.I)
+               r"(\s+(Amazon|AliExpress|MediaMarkt|PcComponentes|Zalando|Xiaomi))?\s*!\s*", "", t, flags=re.I)
     return t
 
 
@@ -77,6 +80,7 @@ TIENDAS_DOMINIO = [
     ("amazon.", "Amazon"), ("amzn.", "Amazon"),
     ("aliexpress.", "AliExpress"), ("s.click.aliexpress", "AliExpress"),
     ("pccomponentes.", "PcComponentes"), ("mediamarkt.", "MediaMarkt"),
+    ("zalando.", "Zalando"),
     ("mi.com", "Xiaomi"), ("xiaomi.", "Xiaomi"), ("miravia.", "Miravia"),
     ("elcorteingles.", "El Corte Inglés"), ("carrefour.", "Carrefour"),
     ("lidl.", "Lidl"), ("fnac.", "Fnac"), ("worten.", "Worten"),
@@ -120,7 +124,8 @@ def tienda(enlace, titulo="", categorias=""):
             return etiqueta.capitalize()
     texto = (titulo + " " + categorias).lower()
     for nombre in ("AliExpress", "Amazon", "MediaMarkt", "PcComponentes",
-                   "Xiaomi", "Miravia", "El Corte Inglés", "Carrefour", "Lidl"):
+                   "Zalando", "Xiaomi", "Miravia", "El Corte Inglés",
+                   "Carrefour", "Lidl"):
         if nombre.lower() in texto:
             return nombre
     return "Tienda"
@@ -164,6 +169,41 @@ def etiquetas(titulo):
         if re.search(patron, t):
             tg.add("int:" + nombre)
     return sorted(tg)
+
+
+# Ropa solo de Zalando, nunca de AliExpress (ni de otra tienda):
+# un producto de ropa de otra tienda no entra en el catálogo, ni
+# en Chollos, ni en regalos, ni en Buscar. Si la fuente publica
+# ofertas de Zalando, esas sí entran como categoría Ropa.
+ROPA_RE = re.compile(
+    r"\b(camisetas?|camisas?|pantalones|pantalón|vaqueros|chaquetas?|"
+    r"abrigos?|sudaderas?|jerseys?|vestidos?|faldas?|bikinis?|"
+    r"bañadores?|calcetines|pijamas?|leggings|bermudas|zapatillas|"
+    r"zapatos|botas|sandalias|gorras?|gorros?|sombreros?|boinas?|"
+    r"pasamontañas|bufandas?|guantes|bolsos?|carteras?|billeteras?|"
+    r"monederos?|mochilas?|riñoneras?|corbatas?)\b|gafas de sol|"
+    r"ropa interior|ropa (de hombre|de mujer|deportiva)|"
+    r"traje de baño|cinturón|cinturon", re.I)
+
+
+def es_ropa(oferta):
+    # Por el título, no por la etiqueta: «reembolso» no es un bolso
+    # y una secadora de ropa no es ropa.
+    return bool(ROPA_RE.search(oferta.get("n") or ""))
+
+
+def filtra_ropa(ofertas):
+    quedan = []
+    for o in ofertas:
+        if o.get("t") == "Zalando":
+            o["c"] = "Ropa"
+            o["tg"] = sorted(set(o.get("tg") or []) | {"int:ropa"})
+        elif es_ropa(o):
+            continue
+        elif "int:ropa" in (o.get("tg") or []):
+            o["tg"] = [t for t in o["tg"] if t != "int:ropa"]
+        quedan.append(o)
+    return quedan
 
 
 def limpia_afiliacion(url):
@@ -608,6 +648,8 @@ def recoge():
             nombre_tienda = tienda(enlace, titulo, cats)
             if nombre_tienda not in TIENDAS_PERMITIDAS:
                 continue
+            if nombre_tienda != "Zalando" and ROPA_RE.search(titulo):
+                continue  # ropa solo de Zalando
             clave, ambigua = clave_producto(enlace, nombre_tienda, titulo)
             marca = (clave, nombre_tienda, limpia(titulo).lower())
             if clave in vistos or marca in vistos:
@@ -1296,6 +1338,10 @@ a.ver-pccomponentes::after{color:#ff6000}
 a.ver-mediamarkt{background:#df0000;border-color:#b80000;color:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(223,0,0,.28)}
 a.ver-mediamarkt:hover{background:#c40000}
 a.ver-mediamarkt:active{background:#a80000}
+a.ver-zalando{background:#1a1a1a;border-color:#000;color:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+a.ver-zalando:hover{background:#333}
+a.ver-zalando:active{background:#000}
+a.ver-zalando::after{color:#ccc}
 a.ver-mediamarkt::after{color:#ffd9d9}
 .rres.pulso::after{border-color:rgba(165,42,36,.38)}
 .velo-suspense{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.98),rgba(250,249,246,.97) 58%,rgba(243,240,236,.95))}
@@ -1593,8 +1639,13 @@ body.paso2 .rres-wrap .rres{flex:1;min-height:0}
 </main>
 <footer id="pie"></footer>
 <script>
-const TIENDAS_OK=['AliExpress','Amazon','PcComponentes','MediaMarkt'];
-const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t));
+const TIENDAS_OK=['AliExpress','Amazon','PcComponentes','MediaMarkt','Zalando'];
+/* Ropa solo de Zalando, nunca de AliExpress (ni de otra tienda):
+   el generador ya la descarta; esto es el cinturón en cliente,
+   también para resultados directos de Buscar. */
+const ROPA_RE=/camiseta|camisa|pantalón|pantalon|vaqueros|chaqueta|abrigo|sudadera|jersey|vestido|falda|bikini|bañador|traje de baño|calcetines|ropa interior|pijama|leggings|bermudas|zapatillas|zapatos|botas|sandalias|gorra|sombrero|boina|bufanda|guantes|bolso|cartera|monedero|mochila|gafas de sol|cinturón|cinturon|corbata|\bropa\b/i;
+const esRopa=o=>o.c==='Ropa'||(o.tg||[]).includes('int:ropa')||ROPA_RE.test(o.n||'');
+const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t)&&(!esRopa(o)||o.t==='Zalando'));
 /* Cada producto del catálogo, asociado a su modelo normalizado. */
 ofertas.forEach(o=>{if(!o.m)o.m=modeloNormalizado(o.n);if(!o.q)o.q=busquedasDe(o.n,o.m)});
 /* Cupón solo si la API lo da para ese producto (cd/cdt/cmin/
@@ -1636,7 +1687,7 @@ c.appendChild(b)});
 const n=document.createElement('span');n.className='fcuenta';c.appendChild(n)})}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function claseTienda(t){return t==='Amazon'?'ver-amazon':t==='AliExpress'?'ver-aliexpress':t==='PcComponentes'?'ver-pccomponentes':t==='MediaMarkt'?'ver-mediamarkt':''}
+function claseTienda(t){return t==='Amazon'?'ver-amazon':t==='AliExpress'?'ver-aliexpress':t==='PcComponentes'?'ver-pccomponentes':t==='MediaMarkt'?'ver-mediamarkt':t==='Zalando'?'ver-zalando':''}
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
 function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
 /* Rebaja visible: frente al anterior, contando el cupón si aplica,
@@ -2016,7 +2067,7 @@ const ctrl=new AbortController();buscarAbort=ctrl;
 Promise.race([fetch(BUSCAR_API+'?q='+encodeURIComponent(crudo),{signal:ctrl.signal}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))])
 .then(r=>r.ok?r.json():{resultados:[]}).then(d=>{
 if(seq!==buscarSeq)return;
-buscarRemotoQ=q;buscarRemotos=(d.resultados||[]).filter(o=>TIENDAS_OK.includes(o.t));
+buscarRemotoQ=q;buscarRemotos=(d.resultados||[]).filter(o=>TIENDAS_OK.includes(o.t)&&(!esRopa(o)||o.t==='Zalando'));
 buscarRemotos.forEach(o=>{o._todo=tokensModelo(o.n+' '+(o.m||'')+' '+(o.q||''))});
 buscarCache.set(q,buscarRemotos);pintaBuscar()})
 .catch(e=>{if(seq!==buscarSeq||buscarAbort!==ctrl)return;buscarRemotoQ=q;buscarRemotos=[];pintaBuscar()})},160)}}
@@ -2294,6 +2345,8 @@ def fusiona_catalogo(actuales, previas):
             continue
         if o.get("t") not in TIENDAS_PERMITIDAS or not o.get("u"):
             continue
+        if es_ropa(o) and o.get("t") != "Zalando":
+            continue  # ropa acumulada de otra tienda: fuera
         if not o.get("n") or not (o.get("p") or 0) > 0:
             continue
         clave = _clave_catalogo(o)
@@ -2323,7 +2376,8 @@ def fusiona_catalogo(actuales, previas):
 
 
 def main():
-    ofertas = [o for o in recoge() if o.get("t") in TIENDAS_PERMITIDAS]
+    ofertas = filtra_ropa(
+        [o for o in recoge() if o.get("t") in TIENDAS_PERMITIDAS])
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))
     hoy = ahora.date()
     historico = carga_historico()

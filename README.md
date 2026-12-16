@@ -125,16 +125,26 @@ fecha/hora y la posición en la fuente para ordenar por recencia,
 porque el catálogo viene ordenado por puntuación) y la fuente no
 se nombra en la web.
 
-## Buscar: solo AliExpress, Amazon, PcComponentes y MediaMarkt
+## Buscar: solo AliExpress, Amazon, PcComponentes, MediaMarkt y Zalando
 
-La web presenta cuatro tiendas: AliExpress, Amazon, PcComponentes
-y MediaMarkt, integradas en una misma lista, sin apartados por
-tienda ni comparadores. `generar.py` descarta cualquier oferta de
-otra tienda al recogerla y al generar, y el cliente vuelve a
-filtrar por si otra fuente mezclara alguna.
+La web presenta cinco tiendas: AliExpress, Amazon, PcComponentes,
+MediaMarkt y Zalando, integradas en una misma lista, sin apartados
+por tienda ni comparadores. `generar.py` descarta cualquier oferta
+de otra tienda al recogerla y al generar, y el cliente vuelve a
+filtrar por si otra fuente mezclara alguna. Zalando solo entra si
+la fuente publica ofertas suyas (el 16-12-2026 no había ninguna
+en las 800 recientes; queda como tienda permitida con botón propio
+para cuando aparezca).
+
+Ropa solo de Zalando, nunca de AliExpress: un producto de ropa
+(camiseta, gorra, zapatillas, bolso…) de cualquier otra tienda se
+descarta al recoger, al mezclar AliExpress, al fusionar el
+catálogo acumulado y en el cliente (también en resultados
+directos de Buscar). Lo de Zalando entra siempre como categoría
+Ropa. Sin ofertas de Zalando, la categoría Ropa no se muestra.
 
 La pestaña «Buscar» muestra una sola lista: primero los productos
-reales del catálogo de esas cuatro tiendas que coinciden (AliExpress
+reales del catálogo de esas tiendas que coinciden (AliExpress
 con su enlace de afiliación y su código de descuento si aplica),
 ordenados por coincidencia exacta de variante y precio —si buscas
 «redmi note 17», el Pro+ va después y etiquetado como variante
