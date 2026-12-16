@@ -273,8 +273,15 @@ jobs:
               if not isinstance(info, dict):
                   return {}
               codigo = str(info.get("promo_code") or "").strip()
-              dto = numero_en(info.get("code_value"))
-              if not codigo or not dto or dto <= 0 or dto >= precio:
+              # code_value: "On order over EUR 19.0 , get EUR 0.95 off"
+              # -> el descuento es el número tras "get", no el primero.
+              m_dto = re.search(r"get[^0-9]*([0-9]+(?:[.,][0-9]+)?)",
+                                str(info.get("code_value") or ""), re.I)
+              dto = (float(m_dto.group(1).replace(",", "."))
+                     if m_dto else numero_en(info.get("code_value")))
+              minimo = numero_en(info.get("code_mini_spend")) or 0
+              if (not codigo or not dto or dto <= 0 or dto >= precio
+                      or (minimo and dto >= minimo)):
                   return {}
               cantidad = numero_en(info.get("code_quantity"))
               if cantidad is not None and cantidad <= 0:
@@ -287,7 +294,7 @@ jobs:
               if hasta and ahora > hasta:
                   return {}
               cupon = {"cd": codigo, "cdt": round(dto, 2),
-                       "cmin": round(numero_en(info.get("code_mini_spend")) or 0, 2)}
+                       "cmin": round(minimo, 2)}
               if desde:
                   cupon["cdesde"] = desde
               # Sin fecha fin de la API, vigencia corta: el cliente lo
