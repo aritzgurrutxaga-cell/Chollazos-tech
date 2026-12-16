@@ -639,9 +639,10 @@ const qt=tokensModelo(q),nt=tokensModelo(nombre);
 const extras=[];const add=v=>{if(v&&!extras.includes(v))extras.push(v)};
 const modeloLike=MODELO_RE.test(normaliza(q))||qt.some(t=>/\d/.test(t));
 /* Tokens de línea/variante conocidos en cualquier posición. */
+const ventana=nt.slice(0,10);
 for(const k of Object.keys(MODELO_MARCAS)){
 if(k==='anc'&&!qt.includes('airpods'))continue;
-const enNombre=nt.includes(k),enBusqueda=qt.includes(k);
+const enNombre=ventana.includes(k),enBusqueda=qt.includes(k);
 if(enNombre&&!enBusqueda&&!(k==='pro'&&extras.includes('Pro+')))add(MODELO_MARCAS[k]);
 if(enBusqueda&&!enNombre)add('sin '+MODELO_MARCAS[k])}
 /* Token pedido que falta, o pegado a otro («15» → «15T»). */
@@ -664,11 +665,8 @@ emparejados++;pos=i}
 /* Token de modelo justo después del último buscado («16 Pro»,
    «Qrevo Curv»), saltando descriptores y especificaciones. */
 if(modeloLike&&emparejados===qt.length&&qt.length){
-for(let j=pos+1;j<Math.min(nt.length,pos+6);j++){
-const x=nt[j];
-if(MODELO_IGNORA.has(x)||/^\d+$/.test(x)||/^\d+(gb|tb|mb|mm|hz|w|mah|mp)$/.test(x))continue;
-if(!qt.includes(x))add(bonitaModelo(x));
-break}}
+const x=nt[pos+1];
+if(x&&!MODELO_IGNORA.has(x)&&!/^\d+$/.test(x)&&!/^\d+(gb|tb|mb|mm|hz|w|mah|mp)$/.test(x)&&!qt.includes(x))add(bonitaModelo(x))}
 const capQ=(qt.join(' ').match(/\b(64|128|256|512|1024)\s?gb\b/)||[])[1];
 const capN=(nt.join(' ').match(/\b(64|128|256|512|1024)\s?gb\b/)||[])[1];
 if(capQ&&capN&&capQ!==capN)add(capN+' GB');
