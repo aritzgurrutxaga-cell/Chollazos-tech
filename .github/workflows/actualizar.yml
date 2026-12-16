@@ -10,11 +10,21 @@ name: Actualizar ofertas
 #    generar.py, y regenera index.html e historico_precios.json.
 # 3. Guarda los cambios en el repo; GitHub Pages publica la web sola.
 #
-# Se lanza a mano desde Actions (workflow_dispatch) y solo tres veces
-# al día. Si AliExpress falla en una ejecución programada, la web se
-# regenera igualmente con las ofertas habituales y queda un aviso en
-# el resumen de la ejecución; en una ejecución manual, si AliExpress
-# devuelve cero productos, el workflow falla para que se vea el motivo.
+# Se lanza a mano desde Actions (workflow_dispatch, barrido completo)
+# y cada hora en horario programado. Para no saturar la API de
+# AliExpress (98 búsquedas por barrido completo serían 2.352
+# llamadas al día y agotarían la cuota de la app), cada ejecución
+# programada consulta solo una octava parte de las búsquedas, en
+# rotación por hora: 12-13 llamadas por hora, las mismas ~294 al
+# día que antes con tres barridos, y cada búsqueda se refresca
+# cada 8 horas. El catálogo es acumulativo, así que el resto de
+# productos se queda con su último precio conocido entre tandas.
+# La fuente habitual sí se recoge cada hora (2 páginas en horario
+# programado, 8 en manual). Si AliExpress falla en una ejecución
+# programada, la web se regenera igualmente con las ofertas
+# habituales y queda un aviso en el resumen de la ejecución; en una
+# ejecución manual, si AliExpress devuelve cero productos, el
+# workflow falla para que se vea el motivo.
 #
 # Opcional: si creas también el secreto ALIEXPRESS_TRACKING_ID con tu
 # tracking ID de Portals, se enviará en cada llamada para atribuir las
@@ -23,14 +33,17 @@ name: Actualizar ofertas
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 7,13,19 * * *"
+    # Cada hora al minuto 23 (UTC; en Madrid también al :23).
+    # Lejos del minuto 0, cuando GitHub concentra y retrasa horarios.
+    - cron: "23 * * * *"
 
 permissions:
   contents: write
 
 concurrency:
   group: actualizar-ofertas
-  cancel-in-progress: true
+  # Sin cancelar la que esté publicando: la siguiente espera en cola.
+  cancel-in-progress: false
 
 jobs:
   actualizar:
@@ -128,6 +141,22 @@ jobs:
               "bufanda", "reloj hombre", "collar plata", "anillo",
           ]
           MAX_ALIEXPRESS = 900
+          # Tandas de rotación en horario programado (ver cabecera):
+          # cada hora se consulta una de cada TANDAS búsquedas, en
+          # orden alterno para que cada tanda mezcle categorías.
+          TANDAS = 8
+
+
+          def busquedas_de_esta_ejecucion():
+              if EVENTO != "schedule":
+                  return BUSQUEDAS  # manual: barrido completo
+              hora = datetime.now(ZoneInfo("Europe/Madrid")).hour
+              tanda = hora % TANDAS
+              elegidas = BUSQUEDAS[tanda::TANDAS]
+              print(f"AliExpress: tanda {tanda + 1}/{TANDAS} de la hora "
+                    f"{hora:02d}: {len(elegidas)} de {len(BUSQUEDAS)} "
+                    f"búsquedas")
+              return elegidas
           CAMPOS = ",".join([
               "product_id", "product_title", "product_main_image_url",
               "product_detail_url", "promotion_link", "target_sale_price",
@@ -398,7 +427,7 @@ jobs:
               puerta_ok = None
               errores = []
               crudos = []
-              for busqueda in BUSQUEDAS:
+              for busqueda in busquedas_de_esta_ejecucion():
                   puertas = [puerta_ok] if puerta_ok else PUERTAS
                   for puerta in puertas:
                       try:
@@ -492,6 +521,14 @@ jobs:
               if EVENTO == "workflow_dispatch":
                   # En manual interesa ver el fallo, no publicar a medias.
                   sys.exit(f"AliExpress no devolvió productos: {error_ali}")
+
+          if EVENTO == "schedule":
+              # Cada hora basta con las ofertas recientes de la fuente
+              # habitual (2 páginas); el fondo de 8 páginas se recoge
+              # en el barrido manual y el catálogo acumulativo ya
+              # conserva lo anterior. Así no se martillea la fuente
+              # con 8 páginas x 24 horas.
+              generar.PAGINAS_FONDO = 2
 
           recoge_original = generar.recoge
 
