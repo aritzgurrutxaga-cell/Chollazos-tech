@@ -1186,7 +1186,7 @@ b.onclick=()=>{if(interesesSel.has(i))interesesSel.delete(i);else interesesSel.a
 c.appendChild(b)});
 const n=document.createElement('span');n.className='fcuenta';c.appendChild(n)})}
 const fmt=n=>n.toLocaleString(lang==='eu'?'eu-ES':'es-ES',{style:'currency',currency:'EUR'});
-const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function badgeHtml(o){if(!o.b)return'';const txt=o.b==='bajada'?T[lang].badge.bajada(o.bd||0):T[lang].badge[o.b];return `<span class="badge ${o.b}">${esc(txt)}</span>`}
 function fechaCorta(iso){if(!iso)return'';const[a,m,d]=iso.split('-');return (+d)+' '+T[lang].meses[+m-1]}
 /* Rebaja visible: frente al anterior, contando el cupón si aplica,
@@ -1438,7 +1438,7 @@ let lista=ofertas;
 if(interesesSel.size)lista=lista.filter(o=>[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)));
 document.getElementById('cuenta').textContent=lista.length;document.querySelectorAll('.fcuenta').forEach(fc=>fc.textContent=interesesSel.size?T[lang].res(lista.length):'');
 const resto=lista.length-visiblesChollos;
-document.getElementById('grid').innerHTML=(lista.slice(0,visiblesChollos).map(tarjetaHtml).join('')||'<p>'+T[lang].sin+'</p>')+(resto>0?'<button type="button" class="ver-mas" onclick="visiblesChollos+=60;pinta()">'+esc(T[lang].verMas(resto))+'</button>':'')}
+document.getElementById('grid').innerHTML=(lista.slice(0,visiblesChollos).map(o=>tarjetaHtml(o)).join('')||'<p>'+T[lang].sin+'</p>')+(resto>0?'<button type="button" class="ver-mas" onclick="visiblesChollos+=60;pinta()">'+esc(T[lang].verMas(resto))+'</button>':'')}
 
 /* No sé qué regalar por franjas de precio, con barra: el regalo del día de
    cada franja viene precargado al abrir y al cambiar de franja; «Otro»
