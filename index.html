@@ -341,6 +341,11 @@ footer{color:#8b8882;line-height:1.55}
 .fs-ruta{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#96928c;margin:0 0 3px}
 .fs-ruta b{color:#a52a24}
 .fs-tit{display:block;font-weight:800;letter-spacing:-.02em;font-size:1.02rem;line-height:1.25}
+/* Rango y categoría editables arriba en sugerencias: dos selectores
+   nativos en pastilla, compactos, que reaplican al momento. */
+.fs-edit{display:flex;gap:6px;flex-wrap:wrap}
+.fs-edit select{appearance:none;-webkit-appearance:none;max-width:100%;min-height:36px;padding:6px 26px 6px 11px;border:1px solid #d8d4cc;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f6c66' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;color:#20201e;font-family:inherit;font-size:.86rem;font-weight:750;cursor:pointer}
+.fs-edit select:active{background-color:#f3f1ec}
 .fs-meta{color:#8b8882;font-size:.76rem;line-height:1.45;margin:3px 0 10px}
 .fs-cab .rcuenta{padding-top:22px}
 .fs-salir{flex:none;min-height:40px;padding:0 13px;border:1px solid #d8d4cc;border-radius:999px;background:#fff;color:#20201e;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer;margin-top:14px}
@@ -383,7 +388,7 @@ body.paso2 footer{display:none}
 body.paso2 .fs{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px;margin:0}
 body.paso2 .fs-cab{flex:none;align-items:center;margin:0 0 8px}
 body.paso2 .fs-ruta{margin:0 0 1px;font-size:.62rem}
-body.paso2 .fs-tit{font-size:.96rem}
+body.paso2 .fs-edit select{min-height:34px;font-size:.82rem;padding:5px 24px 5px 10px}
 body.paso2 .fs-meta{display:none}
 body.paso2 .fs-cab .rcuenta{padding:0}
 body.paso2 .fs-salir{min-height:36px;margin:0;padding:0 11px}
@@ -568,8 +573,8 @@ body.paso2 .rres-wrap .rres{flex:1;min-height:0}
 <p class="paso-nota" id="paso-nota"></p>
 </div>
 </section>
-<section class="fs" id="fs" hidden aria-labelledby="fs-tit">
-<div class="fs-cab"><div class="fs-tit-bloque"><p class="fs-ruta">merkemerke · <b id="fs-ruta"></b></p><span class="fs-tit" id="fs-tit"></span><p class="fs-meta" id="fs-meta"></p></div><span class="rcuenta" id="rcuenta"></span><button type="button" class="fs-salir" id="fs-salir" onclick="salirSugerencias()"></button></div>
+<section class="fs" id="fs" hidden aria-labelledby="fs-ruta">
+<div class="fs-cab"><div class="fs-tit-bloque"><p class="fs-ruta">merkemerke · <b id="fs-ruta"></b></p><div class="fs-edit"><select id="fs-precio" onchange="editaPrecioSugerencias(this)"></select><select id="fs-cat" onchange="editaCategoriaSugerencias(this)"></select></div><p class="fs-meta" id="fs-meta"></p></div><span class="rcuenta" id="rcuenta"></span><button type="button" class="fs-salir" id="fs-salir" onclick="salirSugerencias()"></button></div>
 <div class="rres-wrap"><div class="rres" id="rres" aria-live="polite"></div><div class="rdesliza-aviso" id="r-desliza-aviso" aria-hidden="true" hidden><span id="r-desliza-aviso-txt"></span></div></div>
 <div class="rdesliza"><div class="rprogreso" aria-hidden="true"><i id="r-progreso"></i></div></div>
 </section>
@@ -1195,11 +1200,24 @@ actualizaCuentaRandom();pintaAuto()}
    la cabecera visible. «← Cambiar» vuelve al paso 1. */
 function pintaFsTit(){const t=T[lang];
 document.getElementById('fs-ruta').textContent=t.randomTit;
-const cats=interesesSel.size?[...interesesSel].map(i=>t.intereses[i]||i).join(', '):t.todos;
-document.getElementById('fs-tit').textContent=t.franjas[franjaActual]+' · '+cats;
+const sp=document.getElementById('fs-precio'),sc=document.getElementById('fs-cat');
+sp.setAttribute('aria-label',t.pasoPrecio);sc.setAttribute('aria-label',t.pasoCats);
+sp.innerHTML=hitos.map(([x,fr])=>'<option value="'+x+'"'+(fr===franjaActual?' selected':'')+'>'+esc(t.franjas[fr])+'</option>').join('');
+const catSel=interesesSel.size?[...interesesSel][0]:'';
+sc.innerHTML='<option value=""'+(!catSel?' selected':'')+'>'+esc(t.todos)+'</option>'+interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).map(i=>'<option value="'+i+'"'+(i===catSel?' selected':'')+'>'+esc(t.intereses[i]||i)+'</option>').join('');
 document.getElementById('fs-meta').textContent=t.fsMeta;
 document.getElementById('fs-salir').textContent=t.salir}
+/* Editar rango/categoría sin salir de sugerencias: se reaplica la
+   banda y la lista al momento, sin crear entradas de historial. */
+function refrescaSugerencias(){precargaDia();pintaFsTit();
+if(listaRandom.length){pintaRandomLista(0);muestraAvisoDesliza()}else ocultaAvisoDesliza();
+sincronizaAuto()}
+function editaPrecioSugerencias(sel){presupuesto=+sel.value;franjaActual=franjaDe(presupuesto);pintaPresupuesto();refrescaSugerencias()}
+function editaCategoriaSugerencias(sel){interesesSel.clear();if(sel.value)interesesSel.add(sel.value);pintaIntereses();pinta(true);pintaPresupuesto();refrescaSugerencias()}
 function sugerirRegalos(){precargaDia();if(!listaRandom.length)return;
+/* Entrada propia en el historial: atrás vuelve a elegir precio y
+   categoría dentro de la web, no a la página anterior. */
+try{if(!history.state||history.state.merke!=='sugerencias')history.pushState({merke:'sugerencias'},'','#sugerencias')}catch(e){}
 paso2=true;document.body.classList.add('paso2');document.getElementById('panel-random').hidden=true;
 const fs=document.getElementById('fs');fs.hidden=false;pintaFsTit();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&navigator.vibrate)navigator.vibrate(12);
@@ -1208,7 +1226,12 @@ function cerrarSugerencias(){if(!paso2)return;ocultaAvisoDesliza();paso2=false;d
 document.getElementById('fs').hidden=true;
 if(pestana==='random')document.getElementById('panel-random').hidden=false;
 sincronizaAuto()}
-function salirSugerencias(){cerrarSugerencias();window.scrollTo(0,0)}
+function salirSugerencias(){if(paso2&&history.state&&history.state.merke==='sugerencias'){history.back();return}cerrarSugerencias();window.scrollTo(0,0)}
+window.addEventListener('popstate',e=>{
+if(e.state&&e.state.merke==='sugerencias'){if(!paso2&&pestana==='random')sugerirRegalos();return}
+if(paso2){cerrarSugerencias();window.scrollTo(0,0);return}
+const p=location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'buscar':'random';
+if(p!==pestana)ponPestana(p)});
 document.addEventListener('keydown',e=>{if(!paso2)return;const r=document.getElementById('rres');const paso=r.children.length?r.children[0].offsetHeight+12:r.clientHeight;if(e.key==='Escape')salirSugerencias();else if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();r.scrollBy({top:paso,behavior:'smooth'})}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();r.scrollBy({top:-paso,behavior:'smooth'})}});
 function ponLang(l){lang=l;localStorage.setItem('lang_merkemerke',l);document.documentElement.lang=l;const t=T[l];
 document.getElementById('btn-eu').classList.toggle('on',l==='eu');document.getElementById('btn-es').classList.toggle('on',l==='es');
@@ -1221,7 +1244,7 @@ pintaFsTit();
 document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('buscar-nota').textContent=t.buscarNota;document.getElementById('buscar-input').placeholder=t.buscarPh;pintaBuscar();pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
 pintaIntereses();pinta()}
 async function copiar(btn,codigo){bloqueaAuto('cupon',6000);try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const caja=btn.closest('.cupon-card');btn.textContent=T[lang].copiado;btn.classList.add('copiado');if(caja)caja.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado');if(caja)caja.classList.remove('copiado')},1800)}
-function ponPestana(p){if(p==='random'&&pestana==='random')return;ddPermitido=false;ocultaDropdown();if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';document.getElementById('panel-buscar').hidden=p!=='buscar';['random','chollos','buscar'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':p==='buscar'?'#buscar':'#random')}catch(e){}window.scrollTo(0,0)}
+function ponPestana(p){if(p==='random'&&pestana==='random')return;ddPermitido=false;ocultaDropdown();if(p!=='random'&&paso2)cerrarSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';document.getElementById('panel-buscar').hidden=p!=='buscar';['random','chollos','buscar'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':p==='buscar'?'#buscar':'#random')}catch(e){}window.scrollTo(0,0)}
 ponLang(lang);
 ponPestana(location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'buscar':'random');
 </script></body></html>

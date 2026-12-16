@@ -35,7 +35,13 @@ progreso.
 Al deslizar, la tarjeta centrada queda nítida y las que se alejan
 se difuminan, bajan de opacidad y encogen un pelín de forma
 continua (sin efecto con movimiento reducido).
-«← Cambiar» (o Esc) vuelve al paso 1. En móvil
+Arriba en el paso 2, el rango de precio y la categoría son
+editables (dos selectores en pastilla) y se reaplican al momento
+sin salir de las sugerencias ni crear entradas de historial.
+«Sugerir regalos» crea una entrada propia en el historial del
+navegador (`#sugerencias`): el botón atrás (y «← Cambiar» o Esc)
+vuelve al paso 1 a elegir precio y categoría sin salir de la web,
+y adelante reabre las sugerencias. En móvil
 el paso 2 cabe de una vez en la pantalla, sin scroll de página: la
 foto se ajusta al alto visible y los controles quedan siempre a la
 vista.
