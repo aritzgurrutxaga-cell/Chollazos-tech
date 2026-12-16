@@ -22,6 +22,9 @@ BASE = "https://nolodejesescapar.com"
 UA = {"User-Agent": "MerkeMerke/1.0 (+https://merkemerke.com/)"}
 OUT = Path(__file__).with_name("index.html")
 MAX_OFERTAS = 80
+# De momento la web solo presenta estas tres tiendas, integradas en
+# una misma lista, sin apartados por tienda ni comparadores.
+TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes"}
 
 
 def get(url):
@@ -330,6 +333,8 @@ def recoge():
             if p is None or not enlace:
                 continue
             nombre_tienda = tienda(enlace, titulo, cats)
+            if nombre_tienda not in TIENDAS_PERMITIDAS:
+                continue
             clave, ambigua = clave_producto(enlace, nombre_tienda, titulo)
             oferta = {
                 "n": limpia(titulo), "c": categoria(titulo),
@@ -1086,16 +1091,6 @@ body.paso2 .rcontrol{min-height:40px}
 .buscar-nota{color:#73716b;font-size:.85rem;margin:10px 2px 0}
 .buscar-vacio{text-align:center;color:#73716b;padding:28px 12px}
 .buscar-vacio b{display:block;color:#20201e;font-size:1rem;margin-bottom:5px}
-.buscar-ext{margin-top:16px}
-.buscar-ext h3{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#73716b;margin:0 2px 8px}
-.buscar-ext .ext-nota{color:#73716b;font-size:.82rem;margin:8px 2px 0;line-height:1.45}
-.ext-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ext-grid.comp{grid-template-columns:1fr 1fr}
-a.ext{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #d8d5cd;border-radius:14px;padding:13px 14px;color:#20201e;text-decoration:none;font-weight:650;font-size:.95rem;box-shadow:0 2px 8px rgba(32,32,30,.04)}
-a.ext:active{transform:scale(.98)}
-a.ext .flecha{color:#b3261e;font-weight:800}
-.ext-grid.comp a.ext{background:#20201e;color:#fff;border-color:#20201e;justify-content:center;text-align:center;padding:14px 6px}
-.ext-grid.comp a.ext .flecha{color:#ffb3ab}
 .buscar-sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .buscar-sug button{border:1px solid #d8d5cd;background:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:.9rem;color:#20201e;cursor:pointer}
 /* Sugerencias de variantes según se escribe: pastillas pulsables
@@ -1107,13 +1102,8 @@ a.ext .flecha{color:#b3261e;font-weight:800}
 .var-lista button{border:1px solid #cfc9c0;background:#fff;border-radius:999px;padding:9px 13px;font-family:inherit;font-size:.9rem;font-weight:600;color:#20201e;cursor:pointer;box-shadow:0 1px 3px rgba(32,32,30,.06);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .var-lista button:active{transform:scale(.97);background:#20201e;color:#fff}
 .var-lista button:focus-visible{outline:3px solid rgba(165,42,36,.45);outline-offset:2px}
-@media(max-width:420px){.ext-grid.comp a.ext{font-size:.88rem}}
-.ali-bloque{margin-top:16px;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(32,32,30,.04)}
-.ali-bloque h3{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:#73716b;margin:0 0 9px}
-a.ali-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#e62e04;color:#fff;text-decoration:none;font-weight:750;border-radius:999px;padding:13px 16px;box-shadow:0 4px 14px rgba(230,46,4,.22)}
-a.ali-btn:active{transform:scale(.98)}
-.ali-bloque .ext-nota{color:#73716b;font-size:.82rem;margin:9px 2px 0;line-height:1.45}
 .auto-estado{color:#73716b;font-size:.9rem;margin:14px 2px 0}
+.buscar-cab{display:flex;align-items:baseline;gap:8px;margin:16px 2px 0}.buscar-cab h2{font-size:1.02rem}.auto-fila.tienda-buscar{background:#fbfaf7;border-style:dashed}.auto-fila .flecha{font-size:1.05rem;color:#73716b;font-weight:800}
 .auto-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .auto-fila{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e3e0d8;border-radius:16px;padding:10px 12px;text-decoration:none;color:#20201e;box-shadow:0 2px 8px rgba(32,32,30,.04)}
 .auto-fila:active{transform:scale(.99)}
@@ -1162,20 +1152,18 @@ a.ali-btn:active{transform:scale(.98)}
 <form class="buscar-caja" onsubmit="return buscaAuto(event)"><span class="buscar-ico" aria-hidden="true">🔍</span><input id="buscar-input" type="search" autocomplete="off" enterkeyhint="search" oninput="pintaBuscar()"><button type="button" id="buscar-limpiar" aria-label="Limpiar" hidden onclick="limpiaBuscar()">✕</button></form>
 <div class="buscar-variantes" id="buscar-variantes" hidden></div>
 <p class="buscar-nota" id="buscar-nota"></p>
-<div id="buscar-auto" aria-live="polite"></div>
-<div id="buscar-externo"></div>
-<div class="cab"><h2 id="tit-buscar"></h2><span class="cuenta" id="cuenta-buscar"></span></div>
-<div class="grid" id="grid-buscar"></div>
+<div id="buscar-resultados" aria-live="polite"></div>
 </section>
 </main>
 <footer id="pie"></footer>
 <script>
-const ofertas=__OFERTAS__;
+const TIENDAS_OK=['AliExpress','Amazon','PcComponentes'];
+const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t));
 const cupones=[["SNNES02","SNES02",2,19],["SNNES07","SNES07",7,59],["SNNES13","SNES13",13,109],["SNNES29","SNES29",29,239],["SNNES39","SNES39",39,329]];
 let lang=localStorage.getItem('lang_merkemerke')||'es';
 const T={
-es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',buscarTit:'Buscar',buscarPh:'Producto concreto: iPhone 16, LEGO 75331…',buscarNota:'Escribe un producto concreto y te buscamos automáticamente el mejor precio en tiendas españolas, ordenado por precio total. Precios vía SeeStocks; el final, con envío, es el de cada tienda.',buscarAutoTit:'Mejores precios en internet',buscarBuscando:'Buscando en tiendas españolas…',buscarAutoVacio:'Sin resultados automáticos para ese producto.',buscarAutoError:'La búsqueda automática no responde ahora; prueba los comparadores de abajo.',buscarMejor:'Mejor precio',buscarEnvioGratis:'envío gratis',buscarEnvio:x=>'envío '+x,buscarEnvioNo:'envío sin indicar',buscarTotal:'total',buscarEnTiendas:n=>'en '+n+(n===1?' tienda':' tiendas'),buscarAmpliar:'Ampliar la búsqueda fuera ↗',buscarRes:n=>n+(n===1?' resultado':' resultados'),buscarVacio:'Hoy no lo tenemos en MerkeMerke',buscarVacioSub:'Compara su precio fuera con los enlaces de arriba.',buscarSugerencias:'Para empezar, prueba con:',buscarVariantes:'Variantes',varianteDistinta:v=>'Variante distinta: '+v,sinExacta:'Sin coincidencia exacta; se muestran variantes cercanas.',codigoAli:(c,dto)=>'Código −'+dto+' €: '+c,buscarAliTit:'También en AliExpress',buscarAliBtn:q=>'Buscar «'+q+'» en AliExpress',buscarAliNota:'Abre su buscador con tu producto; el precio final y el envío son los de AliExpress.',buscarComp:'Comparar el mejor precio ↗',buscarTiendas:'Buscar en tiendas ↗',buscarPropios:'En MerkeMerke hoy',buscarExtNota:'Búsqueda externa: abrimos el buscador de cada sitio con tu producto. Compra Smart es de tecnología. Comprueba modelo, envío y devoluciones antes de pagar.',diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',verMas:n=>'Ver más ('+n+' restantes)',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
-eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',buscarTit:'Bilatu',buscarPh:'Produktu zehatza: iPhone 16, LEGO 75331…',buscarNota:'Idatzi produktu zehatz bat eta Espainiako dendetan preziorik onena bilatuko dizugu automatikoki, guztizko prezioaren arabera ordenatuta. Prezioak SeeStocks bidez; azkena, bidalketarekin, denda bakoitzekoa da.',buscarAutoTit:'Interneteko preziorik onenak',buscarBuscando:'Espainiako dendetan bilatzen…',buscarAutoVacio:'Ez dago emaitza automatikorik produktu horretarako.',buscarAutoError:'Bilaketa automatikoak ez du erantzuten orain; probatu beheko konparatzaileak.',buscarMejor:'Preziorik onena',buscarEnvioGratis:'bidalketa doan',buscarEnvio:x=>'bidalketa '+x,buscarEnvioNo:'bidalketa adierazi gabe',buscarTotal:'guztira',buscarEnTiendas:n=>n+' dendatan',buscarAmpliar:'Bilaketa kanpoan zabaldu ↗',buscarRes:n=>n+' emaitza',buscarVacio:'Gaur ez dugu MerkeMerken',buscarVacioSub:'Konparatu prezioa kanpoan goiko estekekin.',buscarSugerencias:'Hasteko, probatu:',buscarVariantes:'Aldaerak',varianteDistinta:v=>'Beste aldaera: '+v,sinExacta:'Ez dago bat-etortze zehatzik; hurbileko aldaerak erakusten dira.',codigoAli:(c,dto)=>'Kodea −'+dto+' €: '+c,buscarAliTit:'AliExpressen ere',buscarAliBtn:q=>'Bilatu «'+q+'» AliExpressen',buscarAliNota:'Bere bilatzailea irekitzen du zure produktuarekin; azken prezioa eta bidalketa AliExpressekoak dira.',buscarComp:'Preziorik onena konparatu ↗',buscarTiendas:'Dendetan bilatu ↗',buscarPropios:'MerkeMerken gaur',buscarExtNota:'Kanpoko bilaketa: gune bakoitzaren bilatzailea irekitzen dugu zure produktuarekin. Compra Smart teknologiakoa da. Egiaztatu modeloa, bidalketa eta itzulketak ordaindu aurretik.',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',verMas:n=>'Ikusi gehiago ('+n+' geratzen dira)',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
+es:{sub:'ideas de regalo al mejor precio',cupon:(dto,min)=>'Cupón AliExpress: <span class="dto">−'+dto+' €</span> desde '+min+' €',final:'Con cupón:',antes:'Antes',ahorras:x=>'ahorras '+x,conCupon:'Con cupón',estimado:'estimado, solo productos Promo hasta el 18 dic',falta:(falta,dto)=>'Añade '+falta+' y usa el cupón de −'+dto+' €',titOfertas:'Chollos de hoy',chollosTit:'Chollos',buscarTit:'Buscar',buscarPh:'Producto concreto: iPhone 16, LEGO 75331…',buscarNota:'Buscamos en AliExpress, Amazon y PcComponentes, todo junto y ordenado por precio. El precio final, con envío, es el de cada tienda.',buscarAutoTit:'Resultados',buscarMejor:'Mejor precio',buscarEnvioGratis:'envío gratis',buscarEnvio:x=>'envío '+x,buscarEnvioNo:'envío sin indicar',buscarTotal:'total',buscarRes:n=>n+(n===1?' resultado':' resultados'),buscarVacio:'Sin resultados para ese producto',buscarVacioSub:'Prueba a buscarlo directamente en la tienda:',buscarSugerencias:'Para empezar, prueba con:',buscarVariantes:'Variantes',varianteDistinta:v=>'Variante distinta: '+v,sinExacta:'Sin coincidencia exacta; se muestran variantes cercanas.',codigoAli:(c,dto)=>'Código −'+dto+' €: '+c,buscarEnTienda:(q,t)=>'Buscar «'+q+'» en '+t,diaBadge:'REGALO DEL DÍA',franjas:{'0-20':'hasta 20 €','20-50':'hasta 50 €','50-100':'hasta 100 €','100-200':'hasta 200 €','200+':'200 € +'},randomTit:'No sé qué regalar',pasoPrecio:'Precio máximo',pasoCats:'Categorías',sugerir:'Sugerir regalos',pasoNota:'Pulsa Siguiente para ver otro regalo',salir:'← Cambiar',fsMeta:'Sugerencias según tu precio y categorías. El descuento se calcula frente al precio anterior publicado; el precio final es el de la tienda.',ahorroOrigen:'Descuento frente al precio anterior publicado para este producto.',chollo:'Chollo comprobado',buenPrecio:'Buen precio',todos:'Todos',sorprendeme:'¡Sorpréndeme!',otro:'Otro regalo',otroSub:'Pulsa para ver el siguiente',siguiente:'Siguiente',anterior:'Anterior',enPausa:'En pausa',pausa:'Pausar',seguir:'Seguir',manual:'Manual',suspense:'¿Qué será…?',rdisp:n=>n+' regalos hasta este precio',respaldo:'Sin nada en esa categoría hasta este precio · mostrando los más cercanos por precio',sinRandom:'Ningún regalo hasta este precio. Sube el presupuesto.',randomVacio:'Tu regalo aparecerá aquí',sin:'Sin resultados.',verMas:n=>'Ver más ('+n+' restantes)',res:n=>n+' regalos',pie:'MerkeMerke · Precios orientativos; pueden variar o agotarse en la tienda.',ver:t=>'Ver en '+t,desde:min=>'en compras desde '+min+' €',siNo:alt=>'Si no entra, prueba '+alt,copiar:'Copiar',copiado:'✓ Copiado',cuponBadge:'★ Cupón',badge:{minimo:'MÍNIMO VISTO',iguala:'IGUALA SU MÍNIMO',chollazo:'CHOLLAZO',casi:'CASI MÍNIMO',bajada:x=>'BAJADA −'+x+'%'},habitual:'Habitual',minimoVisto:'Mínimo visto',meses:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],intereses:{deportista:'Deportista',friki:'Friki',motor:'Motor',musica:'Música',cocina:'Cocina',lectura:'Lectura',gaming:'Gaming',belleza:'Belleza',hogar:'Hogar',tech:'Tech',ropa:'Ropa'},cats:{Juguetes:'Juguetes',Belleza:'Belleza',Hogar:'Hogar',Tech:'Tech',Ropa:'Ropa',Deporte:'Deporte'}},
+eu:{sub:'opari ideiak preziorik onenean',cupon:(dto,min)=>'AliExpress kupoia: <span class="dto">−'+dto+' €</span> '+min+' €-tik gora',final:'Kupoiarekin:',antes:'Aurretik',ahorras:x=>x+' aurrezten duzu',conCupon:'Kupoiarekin',estimado:'gutxi gorabehera, Promo produktuak bakarrik abenduaren 18ra arte',falta:(falta,dto)=>'Gehitu '+falta+' eta erabili −'+dto+' €-ko kupoia',titOfertas:'Gaurko eskaintzak',chollosTit:'Eskaintzak',buscarTit:'Bilatu',buscarPh:'Produktu zehatza: iPhone 16, LEGO 75331…',buscarNota:'AliExpress, Amazon eta PcComponentesen bilatzen dugu, dena elkarrekin eta prezioaren arabera ordenatuta. Azken prezioa, bidalketarekin, denda bakoitzekoa da.',buscarAutoTit:'Emaitzak',buscarMejor:'Preziorik onena',buscarEnvioGratis:'bidalketa doan',buscarEnvio:x=>'bidalketa '+x,buscarEnvioNo:'bidalketa adierazi gabe',buscarTotal:'guztira',buscarRes:n=>n+' emaitza',buscarVacio:'Ez dago emaitzarik produktu horretarako',buscarVacioSub:'Probatu zuzenean dendan bilatzen:',buscarSugerencias:'Hasteko, probatu:',buscarVariantes:'Aldaerak',varianteDistinta:v=>'Beste aldaera: '+v,sinExacta:'Ez dago bat-etortze zehatzik; hurbileko aldaerak erakusten dira.',codigoAli:(c,dto)=>'Kodea −'+dto+' €: '+c,buscarEnTienda:(q,t)=>'Bilatu «'+q+'» '+t+'(e)n',diaBadge:'EGUNEKO OPARIA',franjas:{'0-20':'20 € arte','20-50':'50 € arte','50-100':'100 € arte','100-200':'200 € arte','200+':'200 € +'},randomTit:'Ez dakit zer oparitu',pasoPrecio:'Gehienezko prezioa',pasoCats:'Kategoriak',sugerir:'Opariak iradoki',pasoNota:'Sakatu Hurrengoa beste opari bat ikusteko',salir:'← Aldatu',fsMeta:'Zure prezioaren eta kategorien araberako iradokizunak. Deskontua argitaratutako aurreko prezioarekin kalkulatzen da; azken prezioa dendakoa da.',ahorroOrigen:'Produktu honetarako argitaratutako aurreko prezioarekiko deskontua.',chollo:'Egiaztatutako eskaintza',buenPrecio:'Prezio ona',todos:'Guztiak',sorprendeme:'Harritu nazazu!',otro:'Beste opari bat',otroSub:'Sakatu hurrengoa ikusteko',siguiente:'Hurrengoa',anterior:'Aurrekoa',enPausa:'Pausatuta',pausa:'Pausatu',seguir:'Jarraitu',manual:'Eskuz',suspense:'Zer izango da…?',rdisp:n=>n+' opari prezio honetara arte',respaldo:'Kategoria horretan ezer ez prezio honetara arte · preziotik hurbilenak erakusten',sinRandom:'Oparirik ez prezio honetara arte. Igo aurrekontua.',randomVacio:'Zure oparia hemen agertuko da',sin:'Emaitzarik ez.',verMas:n=>'Ikusi gehiago ('+n+' geratzen dira)',res:n=>n+' opari',pie:'MerkeMerke · Prezioak orientagarriak dira; dendan aldatu edo agortu daitezke.',ver:t=>'Ikusi '+t+'(e)n',desde:min=>min+' €-tik gorako erosketetan',siNo:alt=>'Sartzen ez bada, probatu '+alt,copiar:'Kopiatu',copiado:'✓ Kopiatuta',cuponBadge:'★ Kupoia',badge:{minimo:'IKUSITAKO MINIMOA',iguala:'MINIMOA BERDINTZEN DU',chollazo:'ESKAINTZA HANDIA',casi:'IA MINIMOA',bajada:x=>'JAITSIERA −'+x+'%'},habitual:'Ohikoa',minimoVisto:'Ikusitako minimoa',meses:['urt','ots','mar','api','mai','eka','uzt','abu','ira','urr','aza','abe'],intereses:{deportista:'Kirolaria',friki:'Friki',motor:'Motorra',musika:'Musika',cocina:'Sukaldea',lectura:'Irakurketa',gaming:'Gaming',belleza:'Edertasuna',hogar:'Etxea',tech:'Tech',ropa:'Arropa'},cats:{Juguetes:'Jostailuak',Belleza:'Edertasuna',Hogar:'Etxea',Tech:'Tech',Ropa:'Arropa',Deporte:'Kirola'}}
 };
 const interesesLista=["deportista","friki","motor","musica","cocina","lectura","gaming","belleza","hogar","tech","ropa"];
 const interesesSel=new Set();
@@ -1223,32 +1211,16 @@ return `<span class="precio">${fmt(o.p)}</span>`}
 function cuponBadgeHtml(o){if(!cuponesVigentes||o.t!=='AliExpress'||!cupones.some(c=>o.p>=c[3]))return'';return `<span class="badge-cupon">${esc(T[lang].cuponBadge)}</span>`}
 function tarjetaHtml(o,etiqueta){return `<article class="card ${o.b||''}"><div class="foto">${badgeHtml(o)}${cuponBadgeHtml(o)}📦${o.i?`<img src="${esc(o.i)}" alt="${esc(o.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><h3>${esc(o.n)}</h3><div class="tienda">${esc(o.t)} · ${esc(T[lang].cats[o.c]||o.c)}</div>${etiqueta?`<span class="var-chip">${esc(etiqueta)}</span>`:""}<div class="fila">${precioHtml(o)}</div>${histHtml(o)}${cuponHtml(o)}<a class="ver" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">${esc(T[lang].ver(o.t))}</a></article>`}
 const normaliza=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-/* Buscar = mejor PVP automático dentro de la web.
-   Fuente sin clave: SeeStocks (es.seestocks.com), comparador de
-   tiendas españolas con MCP público de solo lectura y CORS abierto
-   (Access-Control-Allow-Origin: *). Su API JSON /api/buscar no manda
-   CORS, por eso se llama al MCP: tools/call buscar_productos.
-   Precios reales en EUR de su índice; nunca inventados. El enlace
-   lleva a su ficha, que lista cada tienda y salta a la tienda.
-   AliExpress como fuente con datos reales exige clave: su API de
-   afiliación (Portals/Open Platform, aliexpress.affiliate.product.query)
-   pide cuenta de afiliado aprobada, App Key + App Secret, tracking_id
-   y firma HMAC en servidor; el secreto nunca puede ir en el cliente
-   y esta web es estática, así que sin backend no hay datos en vivo.
-   Mientras la aprobación de Portals esté pendiente, AliExpress entra
-   como bloque propio con enlace a su buscador ya rellenado.
-   Otras fuentes con clave, preparadas pero no bloqueantes (no se usan
-   hasta tener clave y backend donde guardarla, nunca en el cliente):
-   Awin, eBay Browse, Amazon Creators.
-   Descartadas sin clave: UPCitemdb (CORS solo a su dominio y ofertas
-   mayormente de EE. UU. antiguas), Open Prices (solo alimentación,
-   cobertura escasa en España), idealo/Kelkoo (sin API pública). */
-const COMPARADORES=[['Compra Smart','https://comprasmart.io/buscador?search='],['idealo','https://www.idealo.es/precios/resultados.html?q='],['Google Shopping','https://www.google.es/search?tbm=shop&q='],['Kelkoo','https://www.kelkoo.es/search?query=']];
-const TIENDAS_BUSCAR=[['AliExpress','https://es.aliexpress.com/wholesale?SearchText='],['Amazon','https://www.amazon.es/s?k='],['PcComponentes','https://www.pccomponentes.com/search/?query='],['MediaMarkt','https://www.mediamarkt.es/es/search.html?query='],['Fnac','https://www.fnac.es/SearchResult/ResultList.aspx?Search='],['El Corte Inglés','https://www.elcorteingles.es/search-nwx/1/?s='],['Miravia','https://www.miravia.es/catalog/?q='],['eBay','https://www.ebay.es/sch/i.html?_nkw=']];
-function enlaceExt(nombre,base,q){return `<a class="ext" href="${base}${encodeURIComponent(q)}" target="_blank" rel="noopener nofollow">${esc(nombre)}<span class="flecha" aria-hidden="true">↗</span></a>`}
-let buscarTimer=null,buscarAbort=null,buscarSeq=0;
-function buscaAuto(e){e.preventDefault();clearTimeout(buscarTimer);lanzaBusquedaAuto();return false}
-function ponBusqueda(q){const inp=document.getElementById('buscar-input');inp.value=q;pintaBuscar();clearTimeout(buscarTimer);lanzaBusquedaAuto();inp.blur()}
+/* Buscar: una sola lista integrada, solo AliExpress, Amazon y
+   PcComponentes. Primero los productos reales que tenemos de esas
+   tres tiendas (AliExpress con su enlace de afiliación y su código
+   de descuento si aplica), ordenados por coincidencia exacta de
+   variante y precio; al final de la misma lista, una fila por tienda
+   para buscar el producto directamente en ella. Sin comparadores,
+   sin apartados por tienda y sin otras tiendas. */
+const TIENDAS_BUSCAR=[['AliExpress','https://es.aliexpress.com/wholesale?SearchText='],['Amazon','https://www.amazon.es/s?k='],['PcComponentes','https://www.pccomponentes.com/search/?query=']];
+function buscaAuto(e){e.preventDefault();pintaBuscar();document.getElementById('buscar-input').blur();return false}
+function ponBusqueda(q){const inp=document.getElementById('buscar-input');inp.value=q;pintaBuscar();inp.blur()}
 /* Coincidencia exacta de variante: si buscas «redmi note 17», un
    «Pro+» no es el mismo producto: va después y etiquetado. */
 function varianteInfo(q,nombre){
@@ -1270,20 +1242,12 @@ if(!cuponesVigentes||!/aliexpress/i.test(tienda||''))return'';
 const a=cupones.filter(c=>precio>=c[3]);if(!a.length)return'';
 const [c,alt,dto]=a[a.length-1];
 return '<span class="var-chip">★ '+esc(T[lang].codigoAli(c,dto))+'</span>'}
-async function lanzaBusquedaAuto(){const inp=document.getElementById('buscar-input');const q=inp.value.trim();const caja=document.getElementById('buscar-auto');if(!caja)return;
-if(q.length<3){caja.innerHTML='';return}
-const seq=++buscarSeq;if(buscarAbort)buscarAbort.abort();buscarAbort=('AbortController' in window)?new AbortController():null;
-caja.innerHTML='<p class="auto-estado">'+esc(T[lang].buscarBuscando)+'</p>';
-try{const r=await fetch('https://es.seestocks.com/mcp',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:seq,method:'tools/call',params:{name:'buscar_productos',arguments:{consulta:q,limite:20}}}),signal:buscarAbort?buscarAbort.signal:undefined});
-if(!r.ok)throw new Error(r.status);
-const d=await r.json();if(seq!==buscarSeq)return;
-const sc=(d.result&&d.result.structuredContent)||{};const res=(sc.resultados||[]).filter(x=>x&&typeof x.precio_eur==='number'&&x.url);
-res.forEach(x=>x._v=varianteInfo(q,x.nombre||''));res.sort((a,b)=>((b._v.exacta-a._v.exacta)||((a.precio_eur+(a.envio_eur||0))-(b.precio_eur+(b.envio_eur||0)))||((a.envio_eur==null)-(b.envio_eur==null))));if(inp.value.trim()===q)pintaVariantes(q,res.map(x=>x.nombre||''));
-if(!res.length){caja.innerHTML='<p class="auto-estado">'+esc(T[lang].buscarAutoVacio)+'</p>';return}
-caja.innerHTML='<div class="buscar-ext"><h3>'+esc(T[lang].buscarAutoTit)+' · '+res.length+'</h3>'+(res.some(x=>x._v.exacta)?'':'<p class="ext-nota">'+esc(T[lang].sinExacta)+'</p>')+<div class="auto-lista">'+res.map((x,i)=>{const envio=x.envio_eur;const total=x.precio_eur+(envio||0);
-const envioTxt=envio==null?T[lang].buscarEnvioNo:(envio===0?T[lang].buscarEnvioGratis:T[lang].buscarEnvio(fmt(envio)));
-return `<a class="auto-fila${i===0&&x._v.exacta?' mejor':''}" href="${esc(x.url)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">📦${x.imagen?`<img src="${esc(x.imagen)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="auto-info"><h3>${esc(x.nombre||'')}</h3><span class="auto-tienda">${esc(x.tienda||'')}${x.num_tiendas>1?' · '+esc(T[lang].buscarEnTiendas(x.num_tiendas)):''}</span>${x._v.etiqueta?'<span class="var-chip">'+esc(x._v.etiqueta)+'</span>':''}${codigoAliHtml(x.tienda,x.precio_eur)}</span><span class="auto-precio">${i===0&&x._v.exacta?'<span class="auto-badge">★ '+esc(T[lang].buscarMejor)+'</span>':''}<b>${fmt(total)}</b><span>${esc(T[lang].buscarTotal)} · ${esc(envioTxt)}</span></span></a>`}).join('')+'</div></div>';
-}catch(err){if(seq!==buscarSeq||(err&&err.name==='AbortError'))return;caja.innerHTML='<p class="auto-estado">'+esc(T[lang].buscarAutoError)+'</p>'}}
+function filaBuscarHtml(o,i,crudo){
+const v=varianteInfo(crudo,o.n);const rv=rebajaVisible(o);
+const precio=precioEfectivo(o);
+return `<a class="auto-fila${i===0&&v.exacta?' mejor':''}" href="${esc(o.u)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">📦${o.i?`<img src="${esc(o.i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="auto-info"><h3>${esc(o.n)}</h3><span class="auto-tienda">${esc(o.t)}</span>${v.etiqueta?'<span class="var-chip">'+esc(v.etiqueta)+'</span>':''}${rv&&rv.dto>=5?'<span class="var-chip">−'+rv.dto+'%</span>':''}${codigoAliHtml(o.t,o.p)}</span><span class="auto-precio">${i===0&&v.exacta?'<span class="auto-badge">★ '+esc(T[lang].buscarMejor)+'</span>':''}<b>${fmt(precio)}</b>${o.pa?'<span><s>'+fmt(o.pa)+'</s></span>':''}</span></a>`}
+function filasTiendaHtml(crudo){
+return TIENDAS_BUSCAR.map(([t,base])=>`<a class="auto-fila tienda-buscar" href="${base}${encodeURIComponent(crudo)}" target="_blank" rel="noopener nofollow"><span class="auto-foto">🔍</span><span class="auto-info"><h3>${esc(T[lang].buscarEnTienda(crudo,t))}</h3><span class="auto-tienda">${esc(t)}</span></span><span class="flecha" aria-hidden="true">↗</span></a>`).join('')}
 
 /* Sugerencias de variantes según se escribe («iphone 17» → 256 GB,
    Pro, Pro Max…), pulsables: rellenan el buscador y buscan.
@@ -1379,18 +1343,17 @@ caja.querySelectorAll('button[data-var]').forEach(b=>b.onclick=()=>ponBusqueda(b
 function pintaBuscar(){const inp=document.getElementById('buscar-input');if(!inp)return;
 const crudo=inp.value.trim();const q=normaliza(crudo);const terminos=q.split(/\s+/).filter(Boolean);
 document.getElementById('buscar-limpiar').hidden=!q;
-const grid=document.getElementById('grid-buscar');const cuenta=document.getElementById('cuenta-buscar');const ext=document.getElementById('buscar-externo');const auto=document.getElementById('buscar-auto');
-clearTimeout(buscarTimer);
-if(!terminos.length){buscarSeq++;if(buscarAbort)buscarAbort.abort();cuenta.textContent='';auto.innerHTML='';pintaVariantes('');ext.innerHTML='<div class="buscar-sug">'+['iPhone 16','LEGO','airfryer','auriculares Sony','Roborock'].map(x=>`<button type="button" onclick="ponBusqueda('${x}')">${x}</button>`).join('')+'</div>';grid.innerHTML='';return}
-pintaVariantes(crudo);buscarTimer=setTimeout(lanzaBusquedaAuto,650);
-ext.innerHTML=`<div class="buscar-ext"><h3>${esc(T[lang].buscarAmpliar)}</h3><div class="ext-grid comp">${COMPARADORES.map(([n,b])=>enlaceExt(n,b,crudo)).join('')}</div><h3 style="margin-top:16px">${esc(T[lang].buscarTiendas)}</h3><div class="ext-grid">${TIENDAS_BUSCAR.map(([n,b])=>enlaceExt(n,b,crudo)).join('')}</div><p class="ext-nota">${esc(T[lang].buscarExtNota)}</p></div>`;
-const res=ofertas.map(o=>{const titulo=normaliza(o.n);const todo=titulo+' '+normaliza(o.t)+' '+normaliza(o.c)+' '+normaliza((o.tg||[]).join(' '));
+const caja=document.getElementById('buscar-resultados');if(!caja)return;
+if(!terminos.length){pintaVariantes('');caja.innerHTML='<div class="buscar-sug">'+['iPhone 16','LEGO','airfryer','auriculares Sony','Roborock'].map(x=>`<button type="button" onclick="ponBusqueda('${x}')">${x}</button>`).join('')+'</div>';return}
+pintaVariantes(crudo);
+const res=ofertas.filter(o=>TIENDAS_OK.includes(o.t)).map(o=>{const titulo=normaliza(o.n);const todo=titulo+' '+normaliza(o.t)+' '+normaliza(o.c)+' '+normaliza((o.tg||[]).join(' '));
 if(!terminos.every(t=>todo.includes(t)))return null;
-let puntos=terminos.reduce((a,t)=>a+(titulo.includes(t)?3:1),0);
-const rv=rebajaVisible(o);if(rv)puntos+=rv.dto/100;
-const v=varianteInfo(crudo,o.n);return{o,puntos,exacta:v.exacta,etiqueta:v.etiqueta}}).filter(Boolean).sort((a,b)=>(b.exacta-a.exacta)||(b.puntos-a.puntos));
-cuenta.textContent=T[lang].buscarRes(res.length);
-grid.innerHTML=res.length?res.slice(0,60).map(x=>tarjetaHtml(x.o,x.etiqueta)).join(''):'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>'}
+const v=varianteInfo(crudo,o.n);return{o,exacta:v.exacta,precio:precioEfectivo(o)}}).filter(Boolean)
+.sort((a,b)=>(b.exacta-a.exacta)||(a.precio-b.precio)).slice(0,60);
+const cab='<div class="buscar-cab"><h2>'+esc(T[lang].buscarAutoTit)+'</h2><span class="cuenta">'+esc(T[lang].buscarRes(res.length))+'</span></div>';
+const aviso=res.length&&!res.some(x=>x.exacta)?'<p class="auto-estado">'+esc(T[lang].sinExacta)+'</p>':'';
+const vacio=res.length?'':'<div class="buscar-vacio"><b>'+esc(T[lang].buscarVacio)+'</b>'+esc(T[lang].buscarVacioSub)+'</div>';
+caja.innerHTML=cab+aviso+'<div class="auto-lista">'+res.map((x,i)=>filaBuscarHtml(x.o,i,crudo)).join('')+filasTiendaHtml(crudo)+'</div>'+vacio}
 function limpiaBuscar(){const inp=document.getElementById('buscar-input');inp.value='';pintaBuscar();inp.focus()}
 let visiblesChollos=60;
 function pinta(reset){
@@ -1582,7 +1545,7 @@ document.getElementById('paso-cats').textContent=t.pasoCats;
 document.getElementById('btn-sugerir').innerHTML='<span class="sug-ico" aria-hidden="true">🎁</span>'+esc(t.sugerir);
 document.getElementById('paso-nota').textContent=t.pasoNota;
 pintaFsTit();
-document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('tit-buscar').textContent=t.buscarPropios;document.getElementById('buscar-nota').textContent=t.buscarNota;document.getElementById('buscar-input').placeholder=t.buscarPh;pintaBuscar();pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
+document.getElementById('tit-ofertas').textContent=t.titOfertas;document.getElementById('buscar-nota').textContent=t.buscarNota;document.getElementById('buscar-input').placeholder=t.buscarPh;pintaBuscar();pintaPestanas();pintaPresupuesto();if(listaRandom.length)pintaRandomLista(indiceRandom());else precargaDia();document.getElementById('pie').textContent=t.pie;
 pintaIntereses();pinta()}
 async function copiar(btn,codigo){bloqueaAuto('cupon',6000);try{await navigator.clipboard.writeText(codigo)}catch(e){const t=document.createElement('textarea');t.value=codigo;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const caja=btn.closest('.cupon-card');btn.textContent=T[lang].copiado;btn.classList.add('copiado');if(caja)caja.classList.add('copiado');setTimeout(()=>{btn.textContent=T[lang].copiar;btn.classList.remove('copiado');if(caja)caja.classList.remove('copiado')},1800)}
 function ponPestana(p){if(p==='random'&&pestana==='random')return;if(p!=='random'&&paso2)salirSugerencias();pestana=p;document.getElementById('panel-random').hidden=p!=='random'||paso2;document.getElementById('panel-chollos').hidden=p!=='chollos';document.getElementById('panel-buscar').hidden=p!=='buscar';['random','chollos','buscar'].forEach(x=>{const t=document.getElementById('tab-'+x);t.classList.toggle('on',x===p);t.setAttribute('aria-selected',x===p)});pintaPestanas();if(p==='random')desbloqueaAuto('pestana');else bloqueaAuto('pestana');try{history.replaceState(null,'',p==='chollos'?'#chollos':p==='buscar'?'#buscar':'#random')}catch(e){}window.scrollTo(0,0)}
@@ -1593,7 +1556,7 @@ ponPestana(location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'busca
 
 
 def main():
-    ofertas = recoge()
+    ofertas = [o for o in recoge() if o.get("t") in TIENDAS_PERMITIDAS]
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))
     hoy = ahora.date()
     historico = carga_historico()
