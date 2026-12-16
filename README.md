@@ -26,9 +26,9 @@ anuncio), con ruta «merkemerke · No sé qué regalar», el precio y las
 categoría elegida, distintivo de chollo comprobado/regalo del día
 y una fila de ahorro clara: precio anterior tachado, % de descuento
 y euros que se ahorran, con el origen del descuento explicado. No
-avanza automáticamente: se pasa deslizando en horizontal, con una
+avanza automáticamente: se pasa deslizando en vertical, con una
 sola tarjeta visible (la siguiente no asoma, para que no parezca un
-scroll infinito) y un aviso superpuesto «Desliza →» parpadeando al
+scroll infinito) y un aviso superpuesto «Desliza ↓» parpadeando al
 abrir las sugerencias, que no se quita hasta deslizar por primera vez.
 Bajo el carrusel no hay mensaje de deslizar, solo la barra de
 progreso.
