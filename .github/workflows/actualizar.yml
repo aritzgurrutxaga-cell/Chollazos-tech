@@ -127,7 +127,7 @@ jobs:
               "gafas sol", "cartera piel", "bolso mujer", "gorra",
               "bufanda", "reloj hombre", "collar plata", "anillo",
           ]
-          MAX_ALIEXPRESS = 600
+          MAX_ALIEXPRESS = 900
           CAMPOS = ",".join([
               "product_id", "product_title", "product_main_image_url",
               "product_detail_url", "promotion_link", "target_sale_price",
@@ -442,7 +442,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add index.html historico_precios.json regalo_del_dia.json
+          git add index.html historico_precios.json regalo_del_dia.json catalogo.json
           if [ -f aliexpress.json ]; then git add aliexpress.json; fi
           if git diff --cached --quiet; then
             echo "Sin cambios"
