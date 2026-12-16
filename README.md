@@ -17,12 +17,13 @@ con las ofertas recientes que llevan precio en el título.
 
 ## «No sé qué regalar» en dos pasos
 
-Paso 1: elegir precio máximo y categorías (se pueden marcar varias;
-«Todos» las limpia) y pulsar «Sugerir regalos». Paso 2: las
+Paso 1: elegir precio máximo y una sola categoría (elegir otra
+sustituye a la anterior; tocar la misma o «Todos» la limpia;
+igual en Chollos) y pulsar «Sugerir regalos». Paso 2: las
 sugerencias se muestran dentro de la propia web, bajo las pestañas y
 con la cabecera visible (nada de pantalla completa: parecía un
 anuncio), con ruta «merkemerke · No sé qué regalar», el precio y las
-categorías elegidos, distintivo de chollo comprobado/regalo del día
+categoría elegida, distintivo de chollo comprobado/regalo del día
 y una fila de ahorro clara: precio anterior tachado, % de descuento
 y euros que se ahorran, con el origen del descuento explicado. No
 avanza automáticamente: se pasa deslizando en horizontal, con una
@@ -146,6 +147,17 @@ nunca variantes inventadas tipo «redmi pro»), cada una con
 modelo y sin sección de productos concretos. Se elige con el
 dedo/ratón o con flechas + Enter; Esc o salir del buscador lo
 cierra. Al elegir, se rellena el buscador y se busca ese modelo.
+
+El sustantivo inicial manda: «Cabina de fotos… iPad» o «Juego
+PS5» no son el producto principal buscado («iPad», «PS5»), sino
+otro producto compatible, y quedan fuera de Buscar salvo que se
+pidan («cabina iPad», «funda iPad»). El modelo normalizado guarda
+esa cabeza («cabina ipad») y el filtro de accesorios descarta
+cualquier título cuyo sustantivo inicial sea otro producto
+distinto de la categoría de la línea («Tablet Apple iPad» sí es
+un iPad). Si de una línea solo salen compatibles, el Worker hace
+otra pasada pidiendo el aparato por su categoría («apple ipad
+tablet»).
 
 AliExpress entra en el catálogo vía el workflow de arriba: la API de
 afiliación trae productos con enlace `promotion_link` al regenerar la
