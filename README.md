@@ -25,8 +25,11 @@ anuncio), con ruta «merkemerke · No sé qué regalar», el precio y las
 categorías elegidos, distintivo de chollo comprobado/regalo del día
 y una fila de ahorro clara: precio anterior tachado, % de descuento
 y euros que se ahorran, con el origen del descuento explicado. No
-avanza automáticamente ni cambia deslizando: solo con los botones
-Anterior/Siguiente, y «← Cambiar» (o Esc) vuelve al paso 1. En móvil
+avanza automáticamente: se pasa deslizando en horizontal, con una
+sola tarjeta visible (la siguiente no asoma, para que no parezca un
+scroll infinito) y un aviso superpuesto «Desliza →» parpadeando unos
+segundos al abrir las sugerencias, que se va solo o al primer toque.
+«← Cambiar» (o Esc) vuelve al paso 1. En móvil
 el paso 2 cabe de una vez en la pantalla, sin scroll de página: la
 foto se ajusta al alto visible y los controles quedan siempre a la
 vista.
