@@ -133,7 +133,7 @@ jobs:
               "product_detail_url", "promotion_link", "target_sale_price",
               "target_sale_price_currency", "target_original_price",
               "target_original_price_currency", "discount", "evaluate_rate",
-              "lastest_volume", "first_level_category_name",
+              "lastest_volume", "promo_code_info", "first_level_category_name",
               "second_level_category_name", "shop_id", "shop_url",
           ])
 
@@ -235,6 +235,69 @@ jobs:
                   return None
 
 
+          def numero_en(texto):
+              m = re.search(r"\d+(?:[.,]\d+)?", str(texto or ""))
+              return float(m.group(0).replace(",", ".")) if m else None
+
+
+          def fecha_ms(valor):
+              """Epoch ms desde timestamp (s/ms) o fecha ISO de la API."""
+              if valor in (None, ""):
+                  return None
+              texto = str(valor).strip()
+              if re.fullmatch(r"\d{10,13}", texto):
+                  n = int(texto)
+                  return n if n > 10**11 else n * 1000
+              for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
+                          "%Y/%m/%d %H:%M:%S", "%Y-%m-%d"):
+                  try:
+                      dt = datetime.strptime(texto[:19], fmt)
+                      return int(dt.replace(
+                          tzinfo=ZoneInfo("Europe/Madrid")).timestamp() * 1000)
+                  except ValueError:
+                      continue
+              return None
+
+
+          def cupon_de(producto, precio):
+              """Cupón real de este producto según promo_code_info.
+
+              Solo si la API lo da para este producto, sigue vigente
+              ahora, queda cantidad y el descuento es creíble. Si la
+              API no lo da o ya caducó, no se inventa ninguno: es la
+              detección automática de códigos caducados/agotados.
+              """
+              info = producto.get("promo_code_info") or {}
+              if isinstance(info, list):
+                  info = info[0] if info else {}
+              if not isinstance(info, dict):
+                  return {}
+              codigo = str(info.get("promo_code") or "").strip()
+              dto = numero_en(info.get("code_value"))
+              if not codigo or not dto or dto <= 0 or dto >= precio:
+                  return {}
+              cantidad = numero_en(info.get("code_quantity"))
+              if cantidad is not None and cantidad <= 0:
+                  return {}
+              desde = fecha_ms(info.get("code_availabletime_start"))
+              hasta = fecha_ms(info.get("code_availabletime_end"))
+              ahora = int(time.time() * 1000)
+              if desde and ahora < desde:
+                  return {}
+              if hasta and ahora > hasta:
+                  return {}
+              cupon = {"cd": codigo, "cdt": round(dto, 2),
+                       "cmin": round(numero_en(info.get("code_mini_spend")) or 0, 2)}
+              if desde:
+                  cupon["cdesde"] = desde
+              # Sin fecha fin de la API, vigencia corta: el cliente lo
+              # apaga solo en 48 h en vez de enseñar un precio falso.
+              cupon["chasta"] = hasta or (ahora + 48 * 3600 * 1000)
+              if cantidad is not None:
+                  cupon["cq"] = int(cantidad)
+              return cupon
+
+
           MOTIVOS = {}
 
 
@@ -307,6 +370,7 @@ jobs:
                   "_volumen": volumen,
                   "_valoracion": valoracion, "_busqueda": busqueda,
               }
+              oferta.update(cupon_de(producto, precio))
               if original and original > precio:
                   oferta["pa"] = round(original, 2)
                   oferta["rp"] = round((1 - precio / original) * 100)
