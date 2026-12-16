@@ -32,6 +32,34 @@ PAGINAS_FONDO = 8
 # 800 recientes) y es la única tienda de ropa: ver filtra_ropa().
 TIENDAS_PERMITIDAS = {"AliExpress", "Amazon", "PcComponentes",
                       "MediaMarkt", "Zalando"}
+# Ninguna oferta vive más de una semana en el catálogo: al pasar,
+# se borra de catalogo.json en el siguiente refresco, no solo se
+# oculta en la web. La fecha que manda es fh (publicación en la
+# fuente habitual) o, si no hay, f (día en que se recogió de la
+# API de AliExpress por última vez). Sin fecha comprobable, fuera.
+DIAS_MAX_OFERTA = 7
+
+
+def oferta_reciente(o, ahora=None):
+    ahora = ahora or datetime.now(ZoneInfo("Europe/Madrid"))
+    cruda = str(o.get("fh") or o.get("f") or "").strip()
+    if not cruda:
+        return False
+    try:
+        if len(cruda) <= 10:
+            return (date.fromisoformat(cruda[:10])
+                    >= ahora.date() - timedelta(days=DIAS_MAX_OFERTA))
+        dt = datetime.fromisoformat(cruda.replace("Z", "+00:00"))
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(ZoneInfo("Europe/Madrid")).replace(tzinfo=None)
+        return dt >= ahora.replace(tzinfo=None) - timedelta(
+            days=DIAS_MAX_OFERTA)
+    except ValueError:
+        return False
+
+
+def filtra_antiguas(ofertas, ahora=None):
+    return [o for o in ofertas if oferta_reciente(o, ahora)]
 
 
 def get(url):
@@ -656,6 +684,8 @@ def recoge():
                 continue  # repetida en páginas del fondo: manda la nueva
             vistos.add(clave); vistos.add(marca)
             fh = fecha_hora(fecha)
+            if not oferta_reciente({"fh": fh, "f": fecha[:10]}):
+                continue  # publicada hace más de una semana: fuera
             oferta = {
                 "n": limpia(titulo), "c": categoria(titulo),
                 "t": nombre_tienda, "p": p, "u": enlace,
@@ -1639,7 +1669,11 @@ const TIENDAS_OK=['AliExpress','Amazon','PcComponentes','MediaMarkt','Zalando'];
    también para resultados directos de Buscar. */
 const ROPA_RE=/camiseta|camisa|pantalón|pantalon|vaqueros|chaqueta|abrigo|sudadera|jersey|vestido|falda|bikini|bañador|traje de baño|calcetines|ropa interior|pijama|leggings|bermudas|zapatillas|zapatos|botas|sandalias|gorra|sombrero|boina|bufanda|guantes|bolso|cartera|monedero|mochila|gafas de sol|cinturón|cinturon|corbata|\bropa\b/i;
 const esRopa=o=>o.c==='Ropa'||(o.tg||[]).includes('int:ropa')||ROPA_RE.test(o.n||'');
-const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t)&&(!esRopa(o)||o.t==='Zalando'));
+/* Cinturón en cliente: ninguna oferta de más de una semana se
+   muestra aunque un refresco se retrase. El borrado de verdad lo
+   hace el generador sobre catalogo.json en cada refresco. */
+const esReciente=o=>{const cruda=o.fh||o.f||'';const t=Date.parse(cruda.length<=10?cruda+'T23:59:59':cruda);return Number.isFinite(t)&&t>=Date.now()-7*864e5};
+const ofertas=__OFERTAS__.filter(o=>TIENDAS_OK.includes(o.t)&&(!esRopa(o)||o.t==='Zalando')&&esReciente(o));
 /* Cada producto del catálogo, asociado a su modelo normalizado. */
 ofertas.forEach(o=>{if(!o.m)o.m=modeloNormalizado(o.n);if(!o.q)o.q=busquedasDe(o.n,o.m)});
 /* Cupón solo si la API lo da para ese producto (cd/cdt/cmin/
@@ -2298,11 +2332,13 @@ ponPestana(location.hash==='#chollos'?'chollos':location.hash==='#buscar'?'busca
 
 # --- Catálogo acumulativo -------------------------------------------------
 # Cada refresco suma productos nuevos a los ya almacenados en vez de
-# sustituirlos: el catálogo crece en cada actualización. Los frescos
-# van primero (precio y fecha de hoy); los acumulados que no vuelven
-# a salir se quedan detrás con su último precio conocido. Tope alto
-# para que la página siga cargando bien en móvil; al llegar, caen
-# los acumulados más antiguos.
+# sustituirlos, pero solo dentro de la última semana: lo que pasa de
+# DIAS_MAX_OFERTA se borra de catalogo.json, no se queda acumulado
+# ni oculto. Los frescos van primero (precio y fecha de hoy); los
+# acumulados recientes que no vuelven a salir se quedan detrás con
+# su último precio conocido hasta cumplir la semana. Tope alto para
+# que la página siga cargando bien en móvil; al llegar, caen los
+# acumulados más antiguos.
 CATALOGO = Path(__file__).with_name("catalogo.json")
 CATALOGO_MAX = 4000
 
@@ -2331,11 +2367,15 @@ def carga_catalogo_previo():
 
 
 def fusiona_catalogo(actuales, previas):
+    ahora = datetime.now(ZoneInfo("Europe/Madrid"))
+    actuales = filtra_antiguas(actuales, ahora)
     vistos = {_clave_catalogo(o) for o in actuales}
     acumuladas = []
     for o in previas:
         if not isinstance(o, dict):
             continue
+        if not oferta_reciente(o, ahora):
+            continue  # más de una semana: borrada del catálogo
         if o.get("t") not in TIENDAS_PERMITIDAS or not o.get("u"):
             continue
         if es_ropa(o) and o.get("t") != "Zalando":
@@ -2369,9 +2409,9 @@ def fusiona_catalogo(actuales, previas):
 
 
 def main():
-    ofertas = filtra_ropa(
-        [o for o in recoge() if o.get("t") in TIENDAS_PERMITIDAS])
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))
+    ofertas = filtra_antiguas(filtra_ropa(
+        [o for o in recoge() if o.get("t") in TIENDAS_PERMITIDAS]), ahora)
     hoy = ahora.date()
     historico = carga_historico()
     if not historico["productos"] or "--sembrar" in sys.argv:

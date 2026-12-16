@@ -96,7 +96,12 @@ cuota de la app—, cada ejecución programada consulta solo una
 octava parte de las búsquedas en rotación por hora (12-13 llamadas
 por hora, las mismas ~294 al día que antes con tres barridos; cada
 búsqueda se refresca cada 8 horas y el catálogo acumulativo
-conserva el resto con su último precio). La fuente habitual se
+conserva el resto con su último precio, pero solo durante una
+semana: ninguna oferta de más de 7 días se queda en
+`catalogo.json`, se borra en el refresco, no solo se oculta; la
+fecha que manda es `fh` en la fuente habitual y `f` —última
+recogida— en AliExpress, y el cliente repite el filtro por si un
+refresco se retrasa). La fuente habitual se
 recoge cada hora con 2 páginas (8 en el barrido manual).
 Si AliExpress falla en horario, la web se
 regenera igual con las ofertas habituales y queda aviso en el resumen;
