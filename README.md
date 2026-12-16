@@ -109,11 +109,14 @@ barrido completo (`modo=completo`, por defecto).
 ## Chollos: primero las ofertas habituales
 
 En la pestaña «Chollos» se muestran siempre primero las ofertas de
-la fuente habitual y después el resto del catálogo (los productos
-de AliExpress aprovisionados por la API), conservando el orden
-dentro de cada grupo y también con filtros de interés. La marca es
-interna (`pr` en los datos, asignada al recoger y deducida para el
-catálogo acumulado anterior) y la fuente no se nombra en la web.
+la fuente habitual, en su orden reciente (la última publicada
+primero, también con filtros de interés), y después el resto del
+catálogo (los productos de AliExpress aprovisionados por la API).
+La marca es interna (`pr` en los datos, asignada al recoger y
+deducida para el catálogo acumulado anterior; `fh`/`po` guardan la
+fecha/hora y la posición en la fuente para ordenar por recencia,
+porque el catálogo viene ordenado por puntuación) y la fuente no
+se nombra en la web.
 
 ## Buscar: solo AliExpress, Amazon, PcComponentes y MediaMarkt
 

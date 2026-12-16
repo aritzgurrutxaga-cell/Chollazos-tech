@@ -529,6 +529,29 @@ def busquedas_de(nombre, modelo=None):
     return "|".join(out[:8])
 
 
+def fecha_hora(fecha):
+    """Fecha/hora de publicación comparable (ISO local, sin zona).
+
+    La API de WordPress da «2026-12-16T21:21:51» y el RSS una fecha
+    RFC 822; sin la hora, las ofertas del mismo día no se pueden
+    ordenar como en la fuente (la más reciente primero) y el orden
+    por puntuación enterraba la última publicada.
+    """
+    fecha = str(fecha or "").strip()
+    if "T" in fecha:
+        return fecha[:19]
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(fecha)
+        if dt is not None:
+            if dt.tzinfo is not None:
+                dt = dt.astimezone(ZoneInfo("Europe/Madrid")).replace(tzinfo=None)
+            return dt.isoformat(timespec="seconds")
+    except Exception:  # noqa: BLE001
+        pass
+    return fecha[:10] if fecha[:4].isdigit() else ""
+
+
 def recoge():
     errores = []
     for nombre, fn in (("WP API", desde_wp_api), ("RSS", desde_rss), ("portada", desde_portada)):
@@ -538,7 +561,7 @@ def recoge():
             errores.append(f"{nombre}: {e}")
             continue
         ofertas, vistos = [], set()
-        for titulo, enlace, fecha, cats, imagen, anterior in crudas:
+        for posicion, (titulo, enlace, fecha, cats, imagen, anterior) in enumerate(crudas):
             p = precio(titulo)
             if p is None or not enlace or "nolodejesescapar.com" in enlace:
                 continue
@@ -550,14 +573,18 @@ def recoge():
             if clave in vistos or marca in vistos:
                 continue  # repetida en páginas del fondo: manda la nueva
             vistos.add(clave); vistos.add(marca)
+            fh = fecha_hora(fecha)
             oferta = {
                 "n": limpia(titulo), "c": categoria(titulo),
                 "t": nombre_tienda, "p": p, "u": enlace,
-                "f": fecha[:10], "i": imagen, "tg": etiquetas(titulo),
+                "f": fh[:10] or fecha[:10], "i": imagen,
+                "tg": etiquetas(titulo),
                 # Prioridad interna en Chollos: las ofertas habituales
-                # van siempre primero y el resto del catálogo después.
-                # Marca opaca, sin nombrar la fuente en la web.
-                "pr": 1,
+                # van siempre primero, en el orden reciente de la
+                # fuente (fh = fecha/hora de publicación, po = posición
+                # en la recogida, la más nueva primero), y el resto del
+                # catálogo después. Marca opaca, sin nombrar la fuente.
+                "pr": 1, "fh": fh, "po": posicion,
                 "_k": clave, "_amb": ambigua,
             }
             if anterior and anterior > p:
@@ -1938,9 +1965,13 @@ if(reset)visiblesChollos=60;
 let lista=ofertas;
 if(interesesSel.size)lista=lista.filter(o=>[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)));
 /* En Chollos mandan primero las ofertas habituales (marca interna
-   pr) y después el resto del catálogo, conservando el orden de
-   cada grupo. Sin nombrar la fuente en la web. */
-lista=[...lista.filter(o=>o.pr),...lista.filter(o=>!o.pr)];
+   pr), en el orden reciente de la fuente: fecha/hora de publicación
+   (fh) descendente y posición en la recogida (po) como desempate,
+   para que la última publicada sea la primera aunque el catálogo
+   venga ordenado por puntuación. Después, el resto del catálogo en
+   su orden. Sin nombrar la fuente en la web. */
+const habituales=lista.filter(o=>o.pr).sort((a,b)=>(b.fh||b.f||'').localeCompare(a.fh||a.f||'')||((a.po??1e9)-(b.po??1e9)));
+lista=[...habituales,...lista.filter(o=>!o.pr)];
 document.getElementById('cuenta').textContent=lista.length;document.querySelectorAll('.fcuenta').forEach(fc=>fc.textContent=interesesSel.size?T[lang].res(lista.length):'');
 const resto=lista.length-visiblesChollos;
 document.getElementById('grid').innerHTML=(lista.slice(0,visiblesChollos).map(o=>tarjetaHtml(o)).join('')||'<p>'+T[lang].sin+'</p>')+(resto>0?'<button type="button" class="ver-mas" onclick="visiblesChollos+=60;pinta()">'+esc(T[lang].verMas(resto))+'</button>':'')}
