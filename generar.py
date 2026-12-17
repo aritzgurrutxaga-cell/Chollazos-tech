@@ -1061,6 +1061,7 @@ def elige_regalos_del_dia(ofertas, hoy):
     """
     manuales = elecciones_manuales(hoy)
     for o in ofertas:
+        o.pop("dia", None)  # marca de ayer en acumuladas: fuera
         o["qd"] = round(calidad_dia(o, hoy)[0], 2)
     elegidos = []
     ya_elegidos = set()  # general: un regalo distinto por tope
