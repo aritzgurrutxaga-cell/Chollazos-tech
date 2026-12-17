@@ -1787,6 +1787,19 @@ body.favs-abierto{overflow:hidden}
 @media(max-width:390px){.fs-edit select{font-size:.86rem;padding-left:10px;padding-right:24px;background-position:right 8px center}}
 .fs .rfoto{height:260px}
 @media(max-width:899px){body.paso2 .fs{padding:8px 10px}body.paso2 .fs .rres{padding:6px}body.paso2 .rcard{gap:5px}body.paso2 .rtop{gap:4px}body.paso2 .fs .rfoto{flex:1 1 auto;min-height:170px}body.paso2 .racciones{gap:6px}body.paso2 .r-acciones2 button{min-height:40px}body.paso2 .fs a.ver{min-height:42px}}
+/* Ronda 7: tarjeta sugerencia en flujo, sin solapes; Guardados Ver horizontal */
+.fs .rslide{flex:0 0 auto;min-height:100%;height:auto}
+body.paso2 .rslide{height:auto;min-height:100%}
+body.paso2 .rcard{height:auto;flex:none;gap:9px}
+body.paso2 .rtop{flex:none;min-height:0;gap:7px;display:flex;flex-direction:column}
+body.paso2 .fs .rfoto{flex:none;height:min(240px,36dvh);min-height:150px}
+body.paso2 .rinfo,body.paso2 .cupon-card,body.paso2 .racciones,body.paso2 .r-badges{flex-shrink:0}
+body.paso2 .fs .hist{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.4}
+body.paso2 .racciones{gap:8px}
+body.paso2 .fs a.ver{flex-shrink:0}
+.fav-acciones{width:auto;flex-shrink:0;align-items:center;justify-content:center;gap:6px}
+.favs a.fav-ver{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;white-space:nowrap;min-width:76px;height:36px;min-height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:650;border-bottom:0}
+.fav-quitar{align-self:center;text-align:center;min-height:40px;padding:4px 10px}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')" aria-label="Euskera">EUS</button><span>|</span><button id="btn-es" onclick="ponLang('es')" aria-label="Español">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
 </header>
