@@ -2605,6 +2605,7 @@ def fusiona_catalogo(actuales, previas):
         elif "int:ropa" in limpia_o["tg"]:
             limpia_o["tg"] = [t for t in limpia_o["tg"] if t != "int:ropa"]
         limpia_o.pop("mn", None)  # mínimo viejo: se recalcula en frescas
+        limpia_o.pop("dia", None)  # regalo del día viejo: solo frescas de hoy
         limpia_o["m"] = modelo_normalizado(limpia_o["n"])
         limpia_o["q"] = busquedas_de(limpia_o["n"], limpia_o["m"])
         if "pr" not in limpia_o:
