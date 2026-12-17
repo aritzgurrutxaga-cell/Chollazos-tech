@@ -2437,9 +2437,13 @@ function reiniciaAuto(){pintaAuto()}
    (scroll del carrusel, ver abajo).
    No bloquea el gesto: pointer-events:none en CSS. */
 function ocultaAvisoDesliza(){
-const a=document.getElementById('r-desliza-aviso');if(a)a.hidden=true;try{localStorage.setItem('merke_desliza_visto','1')}catch(e){}}
+const a=document.getElementById('r-desliza-aviso');if(a)a.hidden=true}
+/* Sin memoria entre visitas: el aviso sale en cada entrada a
+   sugerencias y solo se quita al deslizar esa vez. Guardarlo en
+   localStorage hacía que, tras la primera vez, no saliera nunca
+   más, aunque el usuario volviera otro día. */
 function muestraAvisoDesliza(){const a=document.getElementById('r-desliza-aviso');
-if(!a||listaRandom.length<2||localStorage.getItem('merke_desliza_visto')){if(a)a.hidden=true;return}
+if(!a||listaRandom.length<2){if(a)a.hidden=true;return}
 document.getElementById('r-desliza-aviso-txt').textContent=T[lang].deslizaCorto;
 a.hidden=false}
 /* Difuminado smooth al deslizar: la tarjeta centrada queda nítida
