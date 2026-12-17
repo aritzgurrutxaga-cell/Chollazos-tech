@@ -171,6 +171,7 @@ def categoria(titulo):
     reglas = [
         ("Juguetes", r"lego|juguete|peluche|muñeca|juego de mesa|puzzle|calendario de adviento"),
         ("Motor", r"casco[^.]{0,30}(moto|integral)|integral[^.]{0,30}casco|axxis|\bmotos?\b|motocicleta|motorista|soporte (de )?móvil coche|baliza v16|arrancador de coche|inflador de neumáticos"),
+        ("Deporte", r"pistola de fascia|pistola de masaje|masajeador de percusi[oó]n"),
         ("Belleza", r"maquillaje|crema|sérum|serum|plancha de pelo|secador|perfume|colonia|afeitadora|maquinilla|cepillo de dientes|masajeador"),
         ("Cocina", r"molinillo|cepillo de limpieza|cepillo para polvo|café|cafe|espresso|cafetera|freidora|batidora|microondas|portafiltro|cocina|chocolate|vino|cerveza|jamón|queso"),
         ("Hogar", r"robot|aspirador|freidora|calefactor|hidrolimpiadora|enchuf|limpiacristales|cadenas de nieve|cama|colchón|sofá|silla|mesa|lámpara|taladro|herramienta|pistola de aire|cocina|cafetera|batidora|microondas|chocolate|vino|cerveza"),
@@ -189,7 +190,7 @@ def etiquetas(titulo):
     t = titulo.lower()
     tg = set()
     intereses = {
-        "deportista": r"patinete|scooter|bicicleta|ebike|cuerda para saltar|mancuernas|pesas|yoga|esterilla|balón|raqueta|senderismo|camping|zapatillas|smartwatch|pulsera",
+        "deportista": r"pistola de fascia|pistola de masaje|masajeador de percusi[oó]n|patinete|scooter|bicicleta|ebike|cuerda para saltar|mancuernas|pesas|yoga|esterilla|balón|raqueta|senderismo|camping|zapatillas|smartwatch|pulsera",
         "friki": r"lego|nintendo|playstation|ps5|xbox|videojuego|juegos|consola|cockpit|monitor gaming|torre gamdias|procesador|mini pc|disco duro|batmóvil|dc comics|super mario|zelda|cyberpunk|alan wake|resident evil|ea sports|puzzle|juego de mesa",
         "motor": r"casco[^.]{0,30}(moto|integral)|axxis|\bmotos?\b|motocicleta|motorista|coche|baliza|cadenas de nieve",
         "musica": r"auricular|altavoz|barra de sonido|guitarra|piano",
@@ -206,6 +207,8 @@ def etiquetas(titulo):
             tg.add("int:" + nombre)
     if re.search(r"lego|bloques|juguete|figura|peluche|muñeca", t):
         tg.discard("int:motor")
+    if re.search(r"pistola de fascia|pistola de masaje", t):
+        tg.discard("int:belleza")
     return sorted(tg)
 
 
@@ -1751,6 +1754,30 @@ a.ver{white-space:nowrap}
 .fav-ver{min-height:40px;display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;background:#20201e;color:#fff;text-decoration:none;font-size:.82rem;font-weight:750;white-space:nowrap}
 .fav-quitar{min-height:36px;border:0;background:none;color:#b91c1c;font:inherit;font-size:.8rem;cursor:pointer;padding:4px 6px}
 body.favs-abierto{overflow:hidden}
+
+/* Ronda 4.1: Guardados con foto y #rand sin scroll */
+.favs{padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))}
+.fav-fila{grid-template-columns:64px minmax(0,1fr) auto;align-items:center}
+.fav-foto{width:64px;height:64px;border-radius:12px;background:#f6f4ef;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fav-foto img{width:100%;height:100%;object-fit:contain;display:block}
+.fav-foto.sin-foto{background:#f1efe9;color:#a8a49b}
+.fav-ph{font-size:1.4rem;opacity:.55}
+.favs a.fav-ver{color:#fff;min-height:44px}
+.fav-quitar{min-height:44px}
+.paso-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 3px}
+.paso-cab .paso-tit{margin:0}
+#todos-random button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #ddd9d0;background:#fff;font:inherit;font-size:.78rem;font-weight:750;color:#45423d;cursor:pointer}
+#todos-random button.on{background:#20201e;color:#fff;border-color:#20201e}
+#todos-random .cat-ico svg{width:15px;height:15px;display:block}
+.random{padding:12px 14px 14px}
+.paso1{gap:5px}
+.paso-tit{margin:9px 2px 2px}
+.rango{padding:2px 12px 0}
+#panel-random .intereses{gap:5px}
+#panel-random .intereses button{min-height:42px}
+.sugerir-sticky{position:sticky;bottom:0;background:#fff;border-top:1px solid #eeece6;margin:8px -14px -14px;padding:6px 14px calc(.75rem + env(safe-area-inset-bottom))}
+.sugerir-sticky .rdisp{margin:2px 0 6px}
+.sugerir-sticky .btn-sugerir{margin-top:0;width:100%;min-height:52px}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')" aria-label="Euskera">EUS</button><span>|</span><button id="btn-es" onclick="ponLang('es')" aria-label="Español">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
 </header>
@@ -1764,10 +1791,9 @@ body.favs-abierto{overflow:hidden}
 <div class="paso1" id="paso1">
 <p class="paso-tit"><b>1</b> · <span id="paso-precio"></span></p>
 <div class="rango"><div class="barra"><input type="range" id="rango" min="0" max="4" step="1" value="1" aria-label="Presupuesto"><div id="hitos"></div></div></div>
-<p class="paso-tit"><b>2</b> · <span id="paso-cats"></span></p>
+<div class="paso-cab"><p class="paso-tit"><b>2</b> · <span id="paso-cats"></span></p><span id="todos-random"></span></div>
 <div class="intereses" id="intereses" role="group" aria-label="Categorías"></div>
-<p class="rdisp" id="rdisp"></p>
-<button type="button" class="btn-sugerir" id="btn-sugerir" onclick="sugerirRegalos()"></button>
+<div class="sugerir-sticky"><p class="rdisp" id="rdisp"></p><button type="button" class="btn-sugerir" id="btn-sugerir" onclick="sugerirRegalos()"></button></div>
 </div>
 </section>
 <section class="fs" id="fs" hidden>
@@ -1831,7 +1857,7 @@ bt.innerHTML='<span class="cat-ico">'+ICONOS.todos+'</span><span>'+T[lang].todos
 bt.setAttribute('aria-pressed',!interesesSel.size);
 bt.className='int-todos'+(!interesesSel.size?' on':'');
 bt.onclick=()=>{interesesSel.clear();pintaIntereses();pinta(true);pintaPresupuesto();precargaDia()};
-c.appendChild(bt);
+if(id==='intereses'){const dest=document.getElementById('todos-random');dest.innerHTML='';dest.appendChild(bt)}else c.appendChild(bt);
 interesesLista.filter(i=>ofertas.some(o=>(o.tg||[]).includes('int:'+i))).forEach(i=>{
 const b=document.createElement('button');
 b.innerHTML='<span class="cat-ico">'+(ICONOS[i]||ICONOS.regalo)+'</span><span>'+(T[lang].intereses[i]||i)+'</span>';
@@ -2447,11 +2473,11 @@ const guardaFavs=f=>{try{localStorage.setItem(FAVS_KEY,JSON.stringify(f))}catch(
 const esFav=o=>leeFavs().some(f=>f.u===o.u);
 function alternaFav(u){const o=listaRandom.find(x=>x.u===u)||ofertas.find(x=>x.u===u);if(!o)return;
 let f=leeFavs();if(f.some(x=>x.u===u))f=f.filter(x=>x.u!==u);
-else f.unshift({u:o.u,n:o.n,p:precioEfectivo(o),t:o.t});
+else f.unshift({u:o.u,n:o.n,p:precioEfectivo(o),t:o.t,i:o.i||''});
 guardaFavs(f);pintaRandomLista(indiceRandom());pintaFavs();const bf=document.getElementById('btn-favs');if(bf)bf.textContent='♥ '+T[lang].guardados+' ('+f.length+')'}
 function quitaFav(u){guardaFavs(leeFavs().filter(f=>f.u!==u));pintaFavs();if(listaRandom.length)pintaRandomLista(indiceRandom())}
 function pintaFavs(){const c=document.getElementById('favs');if(!c)return;const f=leeFavs();const t=T[lang];
-c.innerHTML='<div class="favs-cab"><b id="favs-tit">'+esc(t.guardados)+' ('+f.length+')</b><button type="button" class="favs-cerrar" aria-label="'+esc(t.cerrar)+'" onclick="cierraFavs()">✕</button></div>'+(f.length?f.map(x=>{const disp=ofertas.some(o=>o.u===x.u);return '<div class="fav-fila"><div><div class="fav-nombre">'+esc(x.n)+'</div><div class="fav-meta">'+esc(x.t||'')+(x.t?' · ':'')+fmt(x.p)+'</div>'+(disp?'':'<div class="fav-no-disp">'+esc(t.noDisponible)+'</div>')+'</div><div class="fav-acciones"><a class="fav-ver" href="'+esc(urlSegura(x.u))+'" target="_blank" rel="noopener nofollow">'+esc(t.verCorto)+'</a><button type="button" class="fav-quitar" onclick="quitaFav(\''+esc(x.u).replace(/'/g,"\\'")+'\')">'+esc(t.quitar)+'</button></div></div>'}).join(''):'<p>'+esc(t.sinGuardados)+'</p>')}
+c.innerHTML='<div class="favs-cab"><b id="favs-tit">'+esc(t.guardados)+' ('+f.length+')</b><button type="button" class="favs-cerrar" aria-label="'+esc(t.cerrar)+'" onclick="cierraFavs()">✕</button></div>'+(f.length?f.map(x=>{const enCat=ofertas.find(o=>o.u===x.u);const img=x.i||x.img||x.image||x.imageUrl||(enCat&&enCat.i)||'';const foto=img?'<img src="'+esc(urlSegura(img))+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sin-foto\');this.remove()">':'<span class="fav-ph" aria-hidden="true">🎁</span>';return '<div class="fav-fila"><div class="fav-foto'+(img?'':' sin-foto')+'">'+foto+'</div><div class="fav-info"><div class="fav-nombre">'+esc(x.n)+'</div><div class="fav-meta">'+esc(x.t||'')+(x.t?' · ':'')+fmt(x.p)+'</div>'+(enCat?'':'<div class="fav-no-disp">'+esc(t.noDisponible)+'</div>')+'</div><div class="fav-acciones"><a class="fav-ver" href="'+esc(urlSegura(x.u))+'" target="_blank" rel="noopener nofollow">'+esc(t.verCorto)+'</a><button type="button" class="fav-quitar" onclick="quitaFav(\''+esc(x.u).replace(/'/g,"\\'")+'\')">'+esc(t.quitar)+'</button></div></div>'}).join(''):'<p>'+esc(t.sinGuardados)+'</p>')}
 function cierraFavs(){const f=document.getElementById('favs-fondo');if(!f||f.hidden)return;f.hidden=true;document.body.classList.remove('favs-abierto');const b=document.getElementById('btn-favs');if(b){b.setAttribute('aria-expanded','false');b.focus()}}
 function alternaFavs(){const f=document.getElementById('favs-fondo');if(!f)return;if(!f.hidden){cierraFavs();return}pintaFavs();f.hidden=false;document.body.classList.add('favs-abierto');const b=document.getElementById('btn-favs');if(b)b.setAttribute('aria-expanded','true');const x=document.querySelector('.favs-cerrar');if(x)x.focus()}
 async function comparteRegalo(u){const o=listaRandom.find(x=>x.u===u);if(!o)return;
