@@ -1039,7 +1039,7 @@ INTERESES_DIA = ("deportista", "friki", "motor", "musica", "cocina",
 NO_REGALABLE_RE = re.compile(
     r"aspiradora con cable|aspirador con cable|\bcables?\b|recambios?|"
     r"repuestos?|consumibles?|detergente|limpiador|quitamanchas|"
-    r"bolsas? (de|para) aspirador|filtros? (de|para)|talla\s*[a-z0-9]|"
+    r"bolsas? (de|para) aspirador|filtros? (de|para)|enchufes?|bombillas?|talla\s*[a-z0-9]|"
     r"\btalla\b|casco integral", re.I)
 
 
@@ -2487,6 +2487,7 @@ def main():
     print(f"Regalos del día por interés+precio: "
           f"{sum(1 for c, _, _ in regalos_dia if '|' in c)} combinaciones")
     for o in ofertas:
+        o["n"] = limpia(o["n"])  # también AliExpress: sin precio/código pegado
         registra(historico, o["_k"], o["n"], o["t"], hoy.isoformat(), o["p"],
                  precio_con_cupon(o, hoy))
         o["id"] = o["_k"]  # ID estable, para la elección manual en JSON
