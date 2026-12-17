@@ -95,6 +95,7 @@ def limpia(titulo):
     # va en su sitio; en el título solo duplica y confunde.
     t = re.sub(r"\s+(?:a|por|solo|desde)?\s*\d{1,3}(?:\.\d{3})*(?:[.,]\d{1,2})?\s*€\s*$",
                "", t, flags=re.I)
+    t = re.sub(r"\(?\s*c[oó]digo[^)]*\)", "", t, flags=re.I)
     t = re.sub(r"\s+", " ", t).strip(" ·—-")
     return t
 
@@ -202,6 +203,8 @@ def etiquetas(titulo):
     for nombre, patron in intereses.items():
         if re.search(patron, t):
             tg.add("int:" + nombre)
+    if re.search(r"lego|bloques|juguete|figura|peluche|muñeca", t):
+        tg.discard("int:motor")
     return sorted(tg)
 
 
@@ -216,7 +219,7 @@ ROPA_RE = re.compile(
     r"zapatos|botas|sandalias|gorras?|gorros?|sombreros?|boinas?|"
     r"pasamontañas|bufandas?|guantes|bolsos?|carteras?|billeteras?|"
     r"monederos?|mochilas?|riñoneras?|corbatas?)\b|gafas de sol|"
-    r"ropa interior|ropa (de hombre|de mujer|deportiva)|"
+    r"chándal|chandal|sujetador|ropa interior|ropa (de hombre|de mujer|deportiva)|"
     r"traje de baño|cinturón|cinturon", re.I)
 
 
@@ -2180,7 +2183,8 @@ return franjaActual==='200+'
  ?(o=>p(o)>=200&&p(o)<=420*factor)
  :(o=>p(o)<=presupuesto&&p(o)>=presupuesto*factor)};
 let poolRespaldo=false;
-const poolRandom=()=>{const porInteres=o=>!interesesSel.size||[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i));
+const NO_REGALABLE=/aspiradora con cable|aspirador con cable|\bcables?\b|recambios?|repuestos?|consumibles?|detergente|limpiador|quitamanchas|\btalla\b|casco integral|adaptador|organizador|correa de repuesto|funda de|soporte de pared/i;
+const poolRandom=()=>{const porInteres=o=>(interesesSel.size?[...interesesSel].some(i=>(o.tg||[]).includes('int:'+i)):!NO_REGALABLE.test(o.n||''));
 for(const factor of[0.55,0.4,0.25]){
  const banda=ofertas.filter(o=>bandaRandom(factor)(o)&&porInteres(o));
  if(banda.length>=8||factor===0.25&&banda.length){poolRespaldo=factor!==0.55;return banda}}
