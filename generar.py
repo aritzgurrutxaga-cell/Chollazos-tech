@@ -1800,6 +1800,52 @@ body.paso2 .fs a.ver{flex-shrink:0}
 .fav-acciones{width:auto;flex-shrink:0;align-items:center;justify-content:center;gap:6px}
 .favs a.fav-ver{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;white-space:nowrap;min-width:76px;height:36px;min-height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:650;border-bottom:0}
 .fav-quitar{align-self:center;text-align:center;min-height:40px;padding:4px 10px}
+/* Ajuste fino sugerencias: todo de un vistazo en móvil, sin scroll
+   de página ni tarjeta cortada. La foto es la única pieza flexible
+   y absorbe el alto que sobre o falte; cabecera, Guardados,
+   selectores, precio, CTA y acciones quedan siempre visibles.
+   Sin alto mínimo de foto: eso era lo que empujaba la tarjeta
+   fuera de la pantalla tras la ronda 7. */
+@media(max-width:899px){
+body.paso2 header{padding:3px 16px 2px}
+body.paso2 .bar{min-height:32px}
+body.paso2 main{padding:5px 10px calc(6px + env(safe-area-inset-bottom))}
+body.paso2 .pestanas{margin:0 0 6px}
+body.paso2 .pestana{min-height:38px;padding:5px}
+body.paso2 .fs{padding:8px 10px}
+body.paso2 .fs-cab{gap:5px;margin:0 0 6px}
+body.paso2 .fs-fila1{min-height:38px}
+body.paso2 #btn-favs{min-height:38px;padding:0 11px;font-size:.86rem}
+body.paso2 .fs-edit select{min-height:42px;padding:7px 26px 7px 11px;font-size:.9rem}
+body.paso2 .fs .rres{padding:6px;gap:12px}
+body.paso2 .rdesliza{margin:6px 2px 0}
+.fs .rslide{flex:0 0 100%;height:100%;min-height:0}
+body.paso2 .rslide{height:100%;min-height:0;gap:6px}
+body.paso2 .r-badges{flex:none;gap:5px}
+body.paso2 .r-chollo{padding:4px 10px;font-size:.78rem}
+body.paso2 .rcard{flex:1;min-height:0;height:auto;gap:6px}
+body.paso2 .rtop{flex:1;min-height:0;gap:5px;display:flex;flex-direction:column}
+body.paso2 .fs .rfoto{flex:1 1 auto;min-height:0;height:auto}
+body.paso2 .rinfo{flex:none;gap:1px}
+body.paso2 .fs .rinfo h3{font-size:.96rem;line-height:1.25;-webkit-line-clamp:2;margin:0}
+body.paso2 .rinfo .tienda{font-size:.8rem;line-height:1.3}
+body.paso2 .rinfo .fecha-oferta{font-size:.74rem;line-height:1.3}
+body.paso2 .fs .rinfo .precio{font-size:1.38rem;line-height:1.15}
+body.paso2 .fs .precio-antes{font-size:.94rem}
+body.paso2 .fs .hist{font-size:.74rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.paso2 .r-ahorro{padding:5px 8px;gap:5px;font-size:.78rem}
+body.paso2 .cupon-card{flex:none;gap:2px;padding:3px 3px 3px 8px}
+body.paso2 .cupon-nota{font-size:.7rem;margin-top:2px;line-height:1.3}
+body.paso2 .racciones{flex:none;gap:6px}
+body.paso2 .fs a.ver{min-height:42px;padding:6px 14px}
+body.paso2 .r-acciones2{gap:6px}
+body.paso2 .r-acciones2 button{min-height:38px;font-size:.78rem;padding:4px 2px}
+}
+@media(max-width:899px) and (max-height:700px){
+body.paso2 .fs .rinfo h3{font-size:.92rem}
+body.paso2 .fs .rinfo .precio{font-size:1.28rem}
+body.paso2 .rinfo .fecha-oferta{display:none}
+}
 </style></head><body>
 <header><div class="bar"><div class="lang"><button id="btn-eu" onclick="ponLang('eu')" aria-label="Euskera">EUS</button><span>|</span><button id="btn-es" onclick="ponLang('es')" aria-label="Español">ES</button></div><div class="logo"><div class="mark">m</div><div class="logo-texto"><h1>merke<span>merke</span></h1><p class="sub" id="sub"></p></div></div><div class="espacio"></div></div>
 </header>
