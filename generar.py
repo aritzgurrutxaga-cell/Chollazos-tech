@@ -2495,15 +2495,15 @@ regaloRandom=listaRandom[indiceActualRandom];
 pintaRandomLista(indiceActualRandom,true,false)}
 
 const FAVS_KEY='merke_favs';
-const leeFavs=()=>{try{return JSON.parse(localStorage.getItem(FAVS_KEY)||'[]')}catch(e){return[]}};
+const leeFavs=()=>{try{const f=JSON.parse(localStorage.getItem(FAVS_KEY)||'[]');if(!Array.isArray(f))return[];const vistos=new Set();return f.filter(x=>x&&typeof x.u==='string'&&x.u&&!vistos.has(x.u)&&vistos.add(x.u))}catch(e){return[]}};
 const guardaFavs=f=>{try{localStorage.setItem(FAVS_KEY,JSON.stringify(f))}catch(e){}};
 const esFav=o=>leeFavs().some(f=>f.u===o.u);
 function alternaFav(u){const o=listaRandom.find(x=>x.u===u)||ofertas.find(x=>x.u===u);if(!o)return;
 let f=leeFavs();if(f.some(x=>x.u===u))f=f.filter(x=>x.u!==u);
 else f.unshift({u:o.u,n:o.n,p:precioEfectivo(o),t:o.t,i:o.i||''});
-guardaFavs(f);pintaRandomLista(indiceRandom());pintaFavs();const bf=document.getElementById('btn-favs');if(bf)bf.textContent='♥ '+T[lang].guardados+' ('+f.length+')'}
+guardaFavs(f);pintaRandomLista(indiceRandom());pintaFavs()}
 function quitaFav(u){guardaFavs(leeFavs().filter(f=>f.u!==u));pintaFavs();if(listaRandom.length)pintaRandomLista(indiceRandom())}
-function pintaFavs(){const c=document.getElementById('favs');if(!c)return;const f=leeFavs();const t=T[lang];
+function pintaFavs(){const f=leeFavs();const t=T[lang];const bf=document.getElementById('btn-favs');if(bf){bf.textContent='♥ '+t.guardados+' ('+f.length+')';bf.setAttribute('aria-label',t.guardados+' ('+f.length+')')}const c=document.getElementById('favs');if(!c)return;
 c.innerHTML='<div class="favs-cab"><b id="favs-tit">'+esc(t.guardados)+' ('+f.length+')</b><button type="button" class="favs-cerrar" aria-label="'+esc(t.cerrar)+'" onclick="cierraFavs()">✕</button></div>'+(f.length?f.map(x=>{const enCat=ofertas.find(o=>o.u===x.u);const img=x.i||x.img||x.image||x.imageUrl||(enCat&&enCat.i)||'';const foto=img?'<img src="'+esc(urlSegura(img))+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sin-foto\');this.remove()">':'<span class="fav-ph" aria-hidden="true">🎁</span>';return '<div class="fav-fila"><div class="fav-foto'+(img?'':' sin-foto')+'">'+foto+'</div><div class="fav-info"><div class="fav-nombre">'+esc(x.n)+'</div><div class="fav-meta">'+esc(x.t||'')+(x.t?' · ':'')+fmt(x.p)+'</div>'+(enCat?'':'<div class="fav-no-disp">'+esc(t.noDisponible)+'</div>')+'</div><div class="fav-acciones"><a class="fav-ver" href="'+esc(urlSegura(x.u))+'" target="_blank" rel="noopener nofollow">'+esc(t.verCorto)+'</a><button type="button" class="fav-quitar" onclick="quitaFav(\''+esc(x.u).replace(/'/g,"\\'")+'\')">'+esc(t.quitar)+'</button></div></div>'}).join(''):'<p>'+esc(t.sinGuardados)+'</p>')}
 function cierraFavs(){const f=document.getElementById('favs-fondo');if(!f||f.hidden)return;f.hidden=true;document.body.classList.remove('favs-abierto');const b=document.getElementById('btn-favs');if(b){b.setAttribute('aria-expanded','false');b.focus()}}
 function alternaFavs(){const f=document.getElementById('favs-fondo');if(!f)return;if(!f.hidden){cierraFavs();return}pintaFavs();f.hidden=false;document.body.classList.add('favs-abierto');const b=document.getElementById('btn-favs');if(b)b.setAttribute('aria-expanded','true');const x=document.querySelector('.favs-cerrar');if(x)x.focus()}
